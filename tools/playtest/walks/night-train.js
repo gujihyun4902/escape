@@ -14,6 +14,33 @@ const { open } = require('../lib.js');
     await until(async () => (await T('height')) < 1.0, 20000);
   }
   const stand = () => T('hold', 'KeyC', false);
+  // 걸어서 지나가기: place()는 순간이동이라 좁은 문을 못 잡아요.
+  // 지점마다 매 프레임 그쪽을 보며 W를 눌러 걷고, 4초 동안 더 가까워지지 않으면 막힌 거예요.
+  async function walk(label, start, points, room) {
+    await T('place', ...start);
+    let stuck = null;
+    for (const [x, z] of points) {
+      const r = await page.evaluate((x, z) => new Promise((res) => {
+        const t = window.__test, nt = window.__nightTrain;
+        let best = Infinity, bestT = performance.now();
+        t.hold('KeyW', true);
+        const tick = () => {
+          t.aimAt(x, 1.6, z);
+          const [px, pz] = nt.pos(), d = Math.hypot(px - x, pz - z), now = performance.now();
+          if (d < 0.2) { t.hold('KeyW', false); return res(null); }
+          if (d < best - 0.02) { best = d; bestT = now; }
+          if (now - bestT > 4000) { t.hold('KeyW', false); return res([px, pz]); }
+          requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      }), x, z);
+      if (r) { stuck = r.map((v) => v.toFixed(2)).join(', ') + ' → ' + x + ', ' + z; break; }
+    }
+    const here = await page.evaluate(() => document.getElementById('roomName').textContent);
+    const ok = !stuck && here === room;
+    console.log((ok ? 'OK   ' : 'FAIL ') + label + ' (걸어서 · 지금 ' + here + ')' + (stuck ? ' 막힌 곳 ' + stuck : ''));
+    if (!ok) g.errors.push(label + ' — 걸어서 못 지나가요');
+  }
   // 서 있으면 안 보여야 하는 단서
   async function expectHidden(label, name) {
     const p = await T('where', name);
@@ -41,11 +68,14 @@ const { open } = require('../lib.js');
   await keys('1', '2', '0', '7', 'Enter');
   await sleep(2500);
   await shot('room2-open');
+  // 칸 사이 문은 걸어서 지나가져야 해요 (문 앞 탁자에 끼던 일, 12/2)
+  await walk('침대칸 → 식당칸', [-8.0, -0.5], [[-6.6, -0.85], [-4.8, -0.85], [-4.6, 0.0], [-2.0, 0.0]], '식당칸');
+  await walk('식당칸 → 침대칸 복도 → 전망칸', [-2.0, 0.0], [[-4.6, 0.0], [-4.8, -0.85], [-6.6, -0.85], [-16.5, -0.85], [-18.0, -0.85]], '전망칸');
 
   // ① 식당칸: 영수증(앉아서) + 메뉴판 → 금전등록기 5700 → 짐칸 열쇠
-  await T('place', -0.95, 0.2);
+  await T('place', -0.6, 0.2);
   await expectHidden('서서는 탁자 밑 영수증이 안 보여요', 'receipt');
-  await crouchAt(-0.95, -0.1);
+  await crouchAt(-0.6, -0.1);
   await step('2번 탁자 밑 영수증 (앉아서)', null, 'receipt', '영수증 보기');
   await shot('receipt-crouch');
   await keys('KeyE');
@@ -60,6 +90,7 @@ const { open } = require('../lib.js');
   // ② 짐칸 문 → 터널 속 야광 숫자 → 차장실 문 6381
   await step('짐칸 문', [4.2, -0.8], [4.7, 1.2, -0.8], '문 열기');
   await sleep(2500);
+  await walk('식당칸 → 짐칸', [1.5, 0.0], [[3.45, -0.8], [5.3, -0.8]], '짐칸');
   await step('차장실 문패', [10.9, -0.2], 'crewSign', '문패 읽기');
   await keys('KeyE');
   await NT('track', 100);                    // 열차를 터널 안으로 → 불이 다 꺼질 때까지
@@ -72,9 +103,10 @@ const { open } = require('../lib.js');
   await step('차장실 문', [12.1, -0.8], [12.6, 1.2, -0.8], '문 열기');
   await keys('6', '3', '8', '1', 'Enter');
   await sleep(2500);
+  await walk('짐칸 → 승무원칸', [8.3, -0.3], [[11.1, -0.4], [11.3, -0.8], [13.1, -0.8], [15.5, -0.3]], '승무원칸');
 
   // ③ 무전기 모스 부호 → 열쇠함 529 → 기관실 열쇠
-  await step('무전기', [14.2, -0.4], 'radio', '무전기 살펴보기');
+  await step('무전기', [14.5, -0.4], 'radio', '무전기 살펴보기');
   await step('열쇠함', [17.9, 0.3], [18.37, 1.5, 0.65], '열기');
   await keys('5', '2', '9', 'Enter');
   await waitFor('cabKey', [17.9, 0.3], '기관실 열쇠 줍기');
@@ -83,9 +115,9 @@ const { open } = require('../lib.js');
   // ④ 식당칸 탁자등: 1번 끄고 2·4번 켜기 → 찬장 → 1호실 열쇠
   await step('예약표', [-6.6, -0.1], 'reserve', '예약표 보기');
   await keys('KeyE');
-  await step('1번 등 끄기', [-3.7, -0.2], 'lamp1', '등 끄기');
-  await step('2번 등 켜기', [-1.3, -0.2], 'lamp2', '등 켜기');
-  await step('4번 등 켜기', [-1.3, 0.2], 'lamp4', '등 켜기');
+  await step('1번 등 끄기', [-3.35, -0.2], 'lamp1', '등 끄기');
+  await step('2번 등 켜기', [-0.95, -0.2], 'lamp2', '등 켜기');
+  await step('4번 등 켜기', [-0.95, 0.2], 'lamp4', '등 켜기');
   await sleep(1500);
   await step('찬장', [2.6, -0.5], [2.6, 0.7, -0.955], '열기');
   await waitFor('room1Key', [2.6, -0.5], '1호실 열쇠 줍기');
@@ -122,6 +154,7 @@ const { open } = require('../lib.js');
   // ⑦ 기관실 문 → 안전핀 꽂기
   await step('기관실 문', [19.0, -0.8], [19.5, 1.2, -0.8], '문 열기');
   await sleep(2500);
+  await walk('승무원칸 → 기관실', [16.0, -0.3], [[18.2, -0.8], [20.3, -0.8]], '기관실');
   await step('안전핀 꽂기', [22.45, -1.0], [22.9, 1.2, -0.95], '안전핀 꽂기');
 
   // ⑧ 신호등 (터널 앞) 보기 → 레버 ▲▼▼▲

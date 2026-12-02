@@ -352,25 +352,26 @@ function build(ctx) {
     return l;
   }
 
-  // 칸 사이 연결 통로 (주름막)
+  // 칸 사이 연결 통로 (주름막). 몸 반지름이 0.3m라 문(DW)과 통로(GW)를 넉넉히 둬요
+  const DW = 1.0, GW = 0.6;
   function gangway(x0, x1) {
-    B.floor(x0, DZ - 0.5, x1, DZ + 0.5, mat('#1B1A19', { roughness: 0.9 }));
-    box(scene, x1 - x0, 0.06, 1.0, mat('#1B1A19'), (x0 + x1) / 2, 2.12, DZ, false);
-    box(scene, x1 - x0, 2.1, 0.06, tm('bellows', 1, 1), (x0 + x1) / 2, 1.05, DZ - 0.46, false);
-    box(scene, x1 - x0, 2.1, 0.06, tm('bellows', 1, 1), (x0 + x1) / 2, 1.05, DZ + 0.46, false);
-    ctx.collider(x0 - 0.05, x1 + 0.05, DZ - 0.52, DZ - 0.43);
-    ctx.collider(x0 - 0.05, x1 + 0.05, DZ + 0.43, DZ + 0.52);
-    box(scene, x1 - x0 + 0.2, 0.015, 0.7, mat('#4A4A48', { metalness: 0.7, roughness: 0.4 }), (x0 + x1) / 2, 0.008, DZ, false);
+    B.floor(x0, DZ - GW - 0.02, x1, DZ + GW + 0.02, mat('#1B1A19', { roughness: 0.9 }));
+    box(scene, x1 - x0, 0.06, GW * 2 + 0.04, mat('#1B1A19'), (x0 + x1) / 2, 2.12, DZ, false);
+    box(scene, x1 - x0, 2.1, 0.06, tm('bellows', 1, 1), (x0 + x1) / 2, 1.05, DZ - GW, false);
+    box(scene, x1 - x0, 2.1, 0.06, tm('bellows', 1, 1), (x0 + x1) / 2, 1.05, DZ + GW, false);
+    ctx.collider(x0 - 0.05, x1 + 0.05, DZ - GW - 0.06, DZ - GW + 0.03);
+    ctx.collider(x0 - 0.05, x1 + 0.05, DZ + GW - 0.03, DZ + GW + 0.06);
+    box(scene, x1 - x0 + 0.2, 0.015, DW - 0.1, mat('#4A4A48', { metalness: 0.7, roughness: 0.4 }), (x0 + x1) / 2, 0.008, DZ, false);
   }
 
   // 칸 끝벽 (북쪽 복도 줄에 문). label: 잠긴 문 앞(−x 쪽)에 붙이는 이름
   function endWall(x, material, open = 1, lock = null, label = null) {
-    B.wall('z', x, -HW, HW, material, [{ at: DZ, w: 0.8, h: 2.05 }]);
-    const d = B.door({ axis: 'z', at: DZ, fixed: x, w: 0.8, h: 2.05, material: tm('wood', 0.8, 1), opensTo: '+x', startOpen: open, lock, title: lock && lock.title });
-    box(scene, 0.06, 0.05, 0.9, brass, x - 0.05, 2.07, DZ, false);
+    B.wall('z', x, -HW, HW, material, [{ at: DZ, w: DW, h: 2.05 }]);
+    const d = B.door({ axis: 'z', at: DZ, fixed: x, w: DW, h: 2.05, material: tm('wood', DW, 1), opensTo: '+x', startOpen: open, lock, title: lock && lock.title });
+    box(scene, 0.06, 0.05, DW + 0.1, brass, x - 0.05, 2.07, DZ, false);
     if (label) {
       const p = labelPlane(label, 0.34, 0.12, { bg: '#C49A52', color: '#2A1A0A', size: 70, font: "'Jua'" });
-      p.position.set(0.4, 1.72, 0.03);
+      p.position.set(DW / 2, 1.72, 0.03);
       d.hinge.add(p);
     }
     return d;
@@ -775,15 +776,17 @@ function build(ctx) {
   {
     const c = CARS[2], car = 'dining';
     carBase(c, 'carpet');
-    const wins = [-3.7, -1.3, 1.1];
+    // 탁자는 칸 앞쪽 문에서 띄워 둬요 (문으로 들어와 바로 돌아설 자리)
+    const T1 = -3.35, T2 = -0.95;
+    const wins = [T1, T2, 1.1];
     sideWall(c.x0, c.x1, -1, wins.map((at) => ({ at, w: 1.2 })));
-    sideWall(c.x0, c.x1, 1, [{ at: -3.7, w: 1.2 }, { at: -1.3, w: 1.2 }]);
+    sideWall(c.x0, c.x1, 1, [{ at: T1, w: 1.2 }, { at: T2, w: 1.2 }]);
     endWall(c.x0, tm('wood', 3, 3));
     endWall(c.x1, tm('wood', 3, 3));
     wins.forEach((x) => { curtain(x - 0.66, -1); curtain(x + 0.66, -1); });
-    [-3.7, -1.3].forEach((x) => { curtain(x - 0.66, 1); curtain(x + 0.66, 1); });
+    [T1, T2].forEach((x) => { curtain(x - 0.66, 1); curtain(x + 0.66, 1); });
     // ④ 탁자 4개 (번호패, 탁자등). 처음엔 1번 등만 켜져 있어요
-    const tables = [{ n: 1, x: -3.7, side: -1 }, { n: 2, x: -1.3, side: -1 }, { n: 3, x: -3.7, side: 1 }, { n: 4, x: -1.3, side: 1 }];
+    const tables = [{ n: 1, x: T1, side: -1 }, { n: 2, x: T2, side: -1 }, { n: 3, x: T1, side: 1 }, { n: 4, x: T2, side: 1 }];
     tables.forEach(({ n, x, side }) => {
       const z = side * 0.98;
       const g = new THREE.Group(); g.position.set(x, 0, z); scene.add(g);
@@ -840,7 +843,7 @@ function build(ctx) {
       g.fillStyle = '#000'; g.globalCompositeOperation = 'destination-out';
       g.beginPath(); g.moveTo(0, h); for (let x = 0; x <= w; x += 14) g.lineTo(x, 250 + (x / 14 % 2) * 14); g.lineTo(w, h); g.fill();
       g.globalCompositeOperation = 'source-over';
-    }), 0.1, 0.16, -0.95, 0.004, -1.2, 0.7, 'receipt');
+    }), 0.1, 0.16, T2 + 0.35, 0.004, -1.2, 0.7, 'receipt');
     receipt.material.transparent = true;
     B.readable(receipt, '영수증 보기', '밤 열차 식당칸 · 00:40\n\n커피 × 2\n케이크 × 1\n홍차 × 1   (줄로 지웠어요)\n\n합계 …… (찢겨 나갔어요)');
     // 바: 카운터, 의자, 술병 선반
@@ -1017,16 +1020,16 @@ function build(ctx) {
     const c = CARS[4], car = 'crew';
     carBase(c, 'lino', 'ceiling', darkMetal);
     const look = { lower: 'crewWall', upper: 'crewWall', pier: 'crewWall', tile: 1.2, frame: darkMetal, plain: true };
-    sideWall(c.x0, c.x1, -1, [{ at: 14.0, w: 1.0 }, { at: 16.6, w: 1.0 }], look);
+    sideWall(c.x0, c.x1, -1, [{ at: 14.3, w: 1.0 }, { at: 16.6, w: 1.0 }], look);
     sideWall(c.x0, c.x1, 1, [{ at: 14.0, w: 1.0 }], look);
     locked.crew = endWall(c.x0, tm('crewWall', 2.4, 1.2), 0, { code: ['6381'], title: '차장실 문' }, '차장실');
     endWall(c.x1, tm('crewWall', 2.4, 1.2));
-    // 책상 + 초록 갓 등 + 무전기 (북쪽 창 아래)
-    const desk = new THREE.Group(); desk.position.set(14.0, 0, -1.08); scene.add(desk);
+    // 책상 + 초록 갓 등 + 무전기 (북쪽 창 아래). 문으로 들어와 돌아설 자리를 비워 둬요
+    const desk = new THREE.Group(); desk.position.set(14.3, 0, -1.08); scene.add(desk);
     box(desk, 1.4, 0.04, 0.6, tm('woodH', 1.4, 0.4), 0, 0.76, 0);
     box(desk, 0.45, 0.74, 0.56, tm('wood', 0.5, 0.8), -0.45, 0.37, 0); box(desk, 0.04, 0.74, 0.56, tm('wood', 0.1, 0.8), 0.66, 0.37, 0);
     [0.2, 0.45, 0.62].forEach((y) => box(desk, 0.1, 0.02, 0.02, brass, -0.45, y, 0.29, false));
-    ctx.collider(13.25, 14.75, -HW, -0.76);
+    ctx.collider(13.55, 15.05, -HW, -0.76);
     const bl = new THREE.Group(); bl.position.set(-0.45, 0.78, -0.1); desk.add(bl);
     cylinder(bl, 0.07, 0.08, 0.02, brass, 0, 0.01, 0, 14); cylinder(bl, 0.008, 0.008, 0.28, brass, 0, 0.15, 0, 8);
     const gsm = new THREE.MeshStandardMaterial({ color: '#2E6A44', emissive: '#7AD08A', emissiveIntensity: 0.35, roughness: 0.25, side: THREE.DoubleSide });
@@ -1273,7 +1276,7 @@ function build(ctx) {
 
   // 자동 점검용: 열차 위치를 바로 옮겨요 (주소에 ?test가 있을 때만)
   const TEST = typeof location !== 'undefined' && /[?&]test\b/.test(location.search);
-  if (TEST) window.__nightTrain = { track(v) { tp = ((v % LOOP) + LOOP) % LOOP; }, fast(k) { timeScale = k; }, light: () => ({ ...levels }), tp: () => tp, speed: () => speed, state: () => ({ ...s, ups: ups.slice() }) };
+  if (TEST) window.__nightTrain = { track(v) { tp = ((v % LOOP) + LOOP) % LOOP; }, fast(k) { timeScale = k; }, light: () => ({ ...levels }), pos: () => { const p = ctx.player(); return [p.x, p.z]; }, tp: () => tp, speed: () => speed, state: () => ({ ...s, ups: ups.slice() }) };
 
   return {
     update(rdt, camera) {
