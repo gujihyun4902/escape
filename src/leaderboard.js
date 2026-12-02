@@ -1,5 +1,8 @@
 // 순위표: 구글 시트(SHEET_URL)가 있으면 거기에, 없으면 이 브라우저(localStorage)에 저장해요.
-import { SHEET_URL } from './config.js';
+import { SHEET_URL as CONFIG_URL } from './config.js';
+
+// 자동 시험(?test)일 때는 진짜 순위표를 더럽히지 않게 이 브라우저에만 저장해요
+const SHEET_URL = new URLSearchParams(location.search).has('test') ? '' : CONFIG_URL;
 
 const LOCAL_KEY = (theme) => 'escape_board_' + theme;
 const TOP = 20;

@@ -78,6 +78,11 @@ export function play(name) {
     case 'bell-hi': tone(1320, 2.2, 'sine', 0.2); tone(2650, 1.2, 'sine', 0.05); break;
     case 'bell-mid': tone(880, 2.6, 'sine', 0.22); tone(1770, 1.4, 'sine', 0.06); break;
     case 'bell-lo': tone(523, 3.0, 'sine', 0.25); tone(1050, 1.6, 'sine', 0.07); break;
+    case '도': tone(523, 0.9, 'triangle', 0.22); break;
+    case '레': tone(587, 0.9, 'triangle', 0.22); break;
+    case '미': tone(659, 0.9, 'triangle', 0.22); break;
+    case '파': tone(698, 0.9, 'triangle', 0.22); break;
+    case '솔': tone(784, 0.9, 'triangle', 0.22); break;
     case 'gears': for (let i = 0; i < 8; i++) noise(0.08, 0.2, 700 + i * 60, 'bandpass', i * 0.12, 4); break;
     case 'zap': noise(0.25, 0.35, 5000, 'highpass'); tone(120, 0.3, 'sawtooth', 0.1); break;
     // 놀래키기용: 크고 갑작스러운 소리

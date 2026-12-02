@@ -135,6 +135,7 @@ function disposeScene(scene) {
 
 async function startGame(name) {
   endGame();
+  padLocks = {};
   await document.fonts.ready;   // 캔버스에 글자를 그리기 전에 글꼴을 기다려요
   const theme = selectedTheme;
   const scene = new THREE.Scene();
@@ -241,9 +242,20 @@ $('noteClose').addEventListener('click', lockPointer);
 
 // ---------- 숫자 자물쇠 ----------
 let pad = null;
+let padLocks = {};          // 자물쇠마다 연속으로 틀린 횟수와 잠긴 시각
+const PAD_TRIES = 3, PAD_LOCK_MS = 30000;
+function padLock() {
+  const k = pad.title || 'pad';
+  return padLocks[k] || (padLocks[k] = { fails: 0, until: 0 });
+}
+function closePad() {
+  if (pad && pad.timer) clearInterval(pad.timer);
+  pad = null;
+}
 function openKeypad(opts) {
   releasePointer('overlay');
   pad = { ...opts, code: '' };
+  pad.timer = setInterval(() => { if (pad) drawPad(); }, 250);
   $('keypadTitle').textContent = opts.title || '비밀번호';
   drawPad();
   const grid = $('keypadGrid');
@@ -260,22 +272,37 @@ function openKeypad(opts) {
 }
 function drawPad(bad) {
   const d = $('keypadDisplay');
+  const left = padLock().until - Date.now();
+  if (left > 0) {
+    d.textContent = '잠김 ' + Math.ceil(left / 1000);
+    d.classList.add('bad');
+    return;
+  }
   d.textContent = pad.code.padEnd(pad.length, '_');
   d.classList.toggle('bad', !!bad);
 }
 function padKey(k) {
   if (!pad) return;
+  if (padLock().until > Date.now()) return;   // 잠긴 동안은 못 눌러요
   if (/^[0-9]$/.test(k) && pad.code.length < pad.length) { pad.code += k; audio.play('click'); }
   else if (k === 'Backspace') pad.code = pad.code.slice(0, -1);
   else if (k === 'Enter') {
     if (pad.code.length < pad.length) return;
     if (pad.check(pad.code)) {
       audio.play('unlock');
+      padLock().fails = 0;
       const done = pad.onSuccess;
-      pad = null;
+      closePad();
       lockPointer();
       done && done();
       return;
+    }
+    const lock = padLock();
+    lock.fails++;
+    if (lock.fails >= PAD_TRIES) {
+      lock.fails = 0;
+      lock.until = Date.now() + PAD_LOCK_MS;
+      toast(PAD_TRIES + '번 틀려서 ' + PAD_LOCK_MS / 1000 + '초 동안 잠겼어요.');
     }
     drawPad(true);
     audio.play('wrong');
@@ -285,7 +312,7 @@ function padKey(k) {
   }
   drawPad();
 }
-$('keypadClose').addEventListener('click', () => { pad = null; lockPointer(); });
+$('keypadClose').addEventListener('click', () => { closePad(); lockPointer(); });
 
 // ---------- 힌트 ----------
 function hintsLeft() {
@@ -388,7 +415,7 @@ document.addEventListener('keydown', (e) => {
     else if (!$('keypad').hidden) {
       if (/^[0-9]$/.test(e.key)) padKey(e.key);
       else if (e.key === 'Backspace' || e.key === 'Enter') { e.preventDefault(); padKey(e.key); }
-      else if (e.key === 'Escape') { pad = null; lockPointer(); }
+      else if (e.key === 'Escape') { closePad(); lockPointer(); }
     } else if (!$('hint').hidden && e.key === 'Escape') lockPointer();
   }
 });
@@ -471,6 +498,17 @@ function updateHud() {
     + (max == null ? '' : (game.hints ? ' · ' : '') + '남은 힌트 ' + hintsLeft());
 }
 
+// 넓은 지도에서는 지금 있는 방 이름을 보여 줘요 (테마의 rooms: [{ name, x0, x1, z0, z1 }])
+let lastRoom = null;
+function updateRoom() {
+  const rooms = game.theme.rooms;
+  if (!rooms) { if (lastRoom !== '') { $('roomName').textContent = ''; lastRoom = ''; } return; }
+  const p = camera.position;
+  const r = rooms.find((q) => p.x >= q.x0 && p.x <= q.x1 && p.z >= q.z0 && p.z <= q.z1);
+  const name = r ? '📍 ' + r.name : '';
+  if (name !== lastRoom) { $('roomName').textContent = name; lastRoom = name; }
+}
+
 // ---------- 매 프레임 ----------
 const clock = new THREE.Clock();
 function frame() {
@@ -490,6 +528,7 @@ function frame() {
     aimed = null;
   }
   if (mode !== 'done') updateHud();
+  updateRoom();
   renderer.render(game.scene, camera);
 }
 
@@ -512,6 +551,7 @@ if (TEST) {
     inventory: () => game ? game.inventory.map((i) => i.id) : [],
     pick(id) { selectedTheme = THEMES.find((t) => t.id === id); renderThemes(); loadBoard(); },
     yaw: () => yaw,
+    where(name) { const o = game.scene.getObjectByName(name); if (!o) return null; const v = new THREE.Vector3(); o.getWorldPosition(v); return [v.x, v.y, v.z]; },
     show(name, x, z) { const o = game.scene.getObjectByName(name); o.position.set(x, 0, z); o.lookAt(camera.position.x, 0, camera.position.z); o.visible = true; },
     hits() {
       ray.setFromCamera(center, camera);
