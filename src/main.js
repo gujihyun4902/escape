@@ -20,6 +20,16 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
+// 화면 밝기: 시작 화면과 멈춤 화면의 막대로 바꾸고, 이 브라우저에 기억해요
+const BRIGHT_KEY = 'escape_brightness';
+function setBrightness(v) {
+  v = Math.min(3, Math.max(0.8, Number(v) || 1.8));
+  renderer.toneMappingExposure = v;
+  localStorage.setItem(BRIGHT_KEY, String(v));
+  document.querySelectorAll('.brightness').forEach((el) => { el.value = String(v); });
+}
+setBrightness(localStorage.getItem(BRIGHT_KEY) || 1.8);
+document.querySelectorAll('.brightness').forEach((el) => el.addEventListener('input', () => setBrightness(el.value)));
 const camera = new THREE.PerspectiveCamera(70, 1, 0.05, 100);
 camera.rotation.order = 'YXZ';
 
@@ -146,6 +156,7 @@ async function startGame(name) {
     interactables: [], colliders: [], anims: [],
     inventory: [], hints: 0,
     startAt: 0, endAt: 0,
+    pausedMs: 0, pauseStart: 0,   // Esc로 멈춘 시간은 기록에서 빼요
   };
   const ctx = {
     THREE, scene, camera,
@@ -182,10 +193,14 @@ async function startGame(name) {
 }
 
 // ---------- 마우스 잠금 ----------
+function resumeClock() {
+  if (game && game.pauseStart) { game.pausedMs += performance.now() - game.pauseStart; game.pauseStart = 0; }
+}
+
 function lockPointer() {
   mode = 'play';
   hideAllOverlays();
-  if (TEST) { if (game && !game.startAt) game.startAt = performance.now(); return; }
+  if (TEST) { if (game && !game.startAt) game.startAt = performance.now(); resumeClock(); return; }
   try {
     const p = canvas.requestPointerLock();
     if (p && p.catch) p.catch(() => showPause());
@@ -194,6 +209,7 @@ function lockPointer() {
 document.addEventListener('pointerlockchange', () => {
   if (document.pointerLockElement === canvas) {
     if (game && !game.startAt) game.startAt = performance.now();   // 처음 들어간 순간부터 시간을 재요
+    resumeClock();
     mode = 'play';
   } else if (mode === 'play') {
     showPause();
@@ -214,6 +230,7 @@ function showPause() {
   if (!game || mode === 'done') return;
   mode = 'pause';
   keys.clear();
+  if (game.startAt && !game.pauseStart) game.pauseStart = performance.now();
   hideAllOverlays();
   $('pause').hidden = false;
 }
@@ -380,7 +397,9 @@ function toast(msg) {
 // ---------- 탈출 ----------
 function elapsedSec() {
   if (!game || !game.startAt) return 0;
-  return ((game.endAt || performance.now()) - game.startAt) / 1000;
+  const now = game.endAt || performance.now();
+  const paused = game.pausedMs + (game.pauseStart ? now - game.pauseStart : 0);
+  return (now - game.startAt - paused) / 1000;
 }
 function totalSec() { return elapsedSec() + (game ? game.hints * HINT_PENALTY_SEC : 0); }
 
@@ -517,8 +536,10 @@ function frame() {
   if (!game) return;
   if (mode === 'play') move(dt);
   camera.rotation.set(pitch, yaw, 0);
-  game.anims = game.anims.filter((fn) => !fn(dt));
-  if (game.logic.update) game.logic.update(dt, camera);
+  if (mode !== 'pause') {   // 멈춘 동안은 움직임·배터리도 멈춰요
+    game.anims = game.anims.filter((fn) => !fn(dt));
+    if (game.logic.update) game.logic.update(dt, camera);
+  }
   if (mode === 'play') {
     aimed = findAimed();
     $('crosshair').classList.toggle('on', !!aimed);
@@ -536,6 +557,9 @@ function frame() {
 if (TEST) {
   window.__test = {
     mode: () => mode,
+    pause() { showPause(); },
+    resume() { lockPointer(); },
+    elapsed: () => elapsedSec(),
     place(x, z) { camera.position.set(x, EYE, z); },
     aimAt(x, y, z) {
       const dx = x - camera.position.x, dy = y - camera.position.y, dz = z - camera.position.z;

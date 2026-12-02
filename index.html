@@ -54,6 +54,11 @@
       <span>놀래키는 장면 켜기 <small>(끄면 분위기만 무서워요)</small></span>
     </label>
 
+    <label class="bright">
+      <span>화면 밝기</span>
+      <input class="brightness" type="range" min="0.8" max="3" step="0.1" aria-label="화면 밝기">
+    </label>
+
     <p class="error" id="startError" role="alert"></p>
     <button id="startBtn" class="primary" type="button">들어가기</button>
     <p class="device-note" id="deviceNote" hidden>이 게임은 키보드와 마우스가 있는 컴퓨터에서 해 주세요.</p>
@@ -70,7 +75,11 @@
 <section id="pause" class="screen dim" hidden>
   <div class="panel center">
     <h2>멈췄어요</h2>
-    <p>시간은 계속 흘러요.</p>
+    <p>시간이 멈췄어요.</p>
+    <label class="bright">
+      <span>화면 밝기</span>
+      <input class="brightness" type="range" min="0.8" max="3" step="0.1" aria-label="화면 밝기">
+    </label>
     <button id="resumeBtn" class="primary" type="button">계속하기</button>
     <button id="quitBtn" class="ghost" type="button">처음 화면으로</button>
   </div>

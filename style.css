@@ -14,8 +14,9 @@ h1,h2,.hud-time,.hud-goal strong,kbd,.big{font-family:'Jua',sans-serif;font-weig
 /* 화면 공통 */
 .screen{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;gap:24px;padding:24px;flex-wrap:wrap;overflow:auto}
 .screen.dim{background:rgba(0,0,0,.55)}
+#pause{background:rgba(8,5,3,.94)}   /* 멈춘 동안 방을 보며 생각할 수 없게 가려요 */
 #start{background:radial-gradient(ellipse at center,#3A2A1C 0%,#120C08 75%)}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:28px 32px;max-width:100%}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:24px 32px;max-width:100%}
 .panel.center{text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px;min-width:340px}
 .panel h2{margin:0;font-size:30px}
 .panel p{margin:0;line-height:1.5}
@@ -28,14 +29,14 @@ h1,h2,.hud-time,.hud-goal strong,kbd,.big{font-family:'Jua',sans-serif;font-weig
 .ghost{min-height:44px;padding:0 20px;border:1px solid var(--line);border-radius:14px;background:transparent;font-size:17px}
 
 /* 시작 화면 */
-.start-panel{width:520px;display:flex;flex-direction:column;gap:18px}
-.start-panel h1{margin:0;font-size:52px}
+.start-panel{width:520px;display:flex;flex-direction:column;gap:12px}
+.start-panel h1{margin:0;font-size:44px}
 .sub{color:var(--muted);margin:-8px 0 0}
 .field{display:flex;flex-direction:column;gap:6px;font-size:17px}
 .field input{height:48px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:#2A1E16;font-size:20px;outline:none}
 .field input:focus{border-color:var(--gold)}
-.themes{display:flex;flex-direction:column;gap:10px}
-.theme{display:flex;align-items:center;gap:14px;width:100%;padding:14px 16px;border:2px solid var(--line);border-radius:14px;background:#2A1E16;text-align:left}
+.themes{display:flex;flex-direction:column;gap:8px}
+.theme{display:flex;align-items:center;gap:14px;width:100%;padding:10px 16px;border:2px solid var(--line);border-radius:14px;background:#2A1E16;text-align:left}
 .theme[aria-pressed=true]{border-color:var(--gold);background:#3A2A1C}
 .theme:disabled{opacity:.45;cursor:default}
 .theme .lv{flex:none;width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-family:'Jua',sans-serif;font-size:22px;color:var(--ink)}
@@ -43,6 +44,8 @@ h1,h2,.hud-time,.hud-goal strong,kbd,.big{font-family:'Jua',sans-serif;font-weig
 .theme .name{font-size:20px;font-weight:700}
 .theme .desc{font-size:15px;color:var(--muted)}
 .scare{display:flex;align-items:center;gap:10px;font-size:17px}
+.bright{display:flex;align-items:center;gap:12px;font-size:17px;width:100%}
+.bright input{flex:1;accent-color:var(--gold);height:28px}
 .scare input{width:22px;height:22px;accent-color:#C0392B}
 .error{min-height:1em;margin:0;color:#FF9A8A;font-size:16px}
 .device-note{margin:0;color:#FFB4A8;font-size:15px}

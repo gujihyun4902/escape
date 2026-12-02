@@ -19,6 +19,8 @@ node --check src/main.js            # 문법 확인 (파일마다)
 ## 구조
 
 - **소리 (`src/audio.js`)**: 파일 없이 WebAudio로 만들어요. `play(name)`은 한 번 나는 소리, `loop(name)`은 테마 배경음이에요. 테마의 `ambient`에 이름을 적으면 엔진이 틀어 줘요. 브라우저 정책 때문에 `audio.start()`는 시작 버튼 클릭 안에서 불러요.
+- **멈춤**: Esc(마우스 잠금 풀림)로 멈춘 시간(`pausedMs`, `pauseStart`)은 기록에서 빠지고, 그동안 애니메이션과 테마 `update`(배터리 등)도 멈춰요. 쪽지·자물쇠·힌트 화면은 멈춤이 아니라 시간이 흘러요. 멈춤 화면은 방이 안 보이게 거의 불투명해요.
+- **화면 밝기**: `renderer.toneMappingExposure`, 기본 1.8, 시작·멈춤 화면의 `.brightness` 막대로 바꾸고 `localStorage`에 기억해요.
 - **비밀번호 자물쇠**: 같은 자물쇠(`title` 기준)를 3번 연속 틀리면 30초 동안 잠겨요(`PAD_TRIES`, `PAD_LOCK_MS`). 화면 안내 문구는 '서랍 열기', '숫자판 누르기'처럼 중립적으로 쓰고, 필요한 물건이나 자릿수, 답을 알려 주지 않아요(난이도 때문).
 - **엔진 (`src/main.js`)**: 렌더러, 1인칭 이동(원과 상자 충돌, 방 경계), 마우스 잠금, 조준(화면 가운데 광선, 거리 `REACH`), 소지품 칸, 쪽지·숫자 자물쇠·힌트 화면, 타이머, 탈출 기록을 맡아요. `mode`(`start`|`play`|`overlay`|`pause`|`done`)로 상태를 나눠요. 화면을 띄울 때는 `releasePointer('overlay')`로 mode를 먼저 바꿔야 마우스 잠금이 풀리면서 멈춤 화면이 뜨지 않아요.
 - **테마 (`src/themes/*.js`)**: `{ id, level, name, desc, ready, scary?, goal, ambient?, maxHints?, room, spawn, build(ctx) }`를 내보내요. `build`는 장면을 만들고 `{ hint(), update?(dt, camera), dispose?() }`를 돌려줘요. 엔진이 넘겨주는 `ctx`는 다음과 같아요.

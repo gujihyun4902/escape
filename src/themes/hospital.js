@@ -19,7 +19,7 @@ export default {
   id: 'hospital',
   level: '상',
   name: '불 꺼진 폐병원',
-  desc: '손전등 하나로 버텨요. 공포 · 방 7개 · 퍼즐 10개 · 50~70분',
+  desc: '공포 · 손전등 · 방 7개 · 퍼즐 10개 · 50~70분',
   ready: true,
   scary: true,
   goal: '병원에서 나가기',
