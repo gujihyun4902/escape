@@ -1,12 +1,15 @@
 // 방탈출 엔진: 시작 화면, 1인칭 이동, 살펴보기, 소지품, 힌트, 탈출 기록
 import * as THREE from 'three';
-import { THEMES } from './themes/index.js';
+import { loadThemes, THEME_FILES } from './themes/index.js';
 import * as board from './leaderboard.js';
 import { HINT_PENALTY_SEC } from './config.js';
 import * as audio from './audio.js';
 
 const $ = (id) => document.getElementById(id);
 const EYE = 1.6;          // 눈높이 (m)
+const CROUCH_EYE = 0.95;  // 앉았을 때 눈높이
+const JUMP_V = 3.6;       // 점프 처음 속도 (m/s)
+const GRAVITY = 11;       // 중력 (m/s²)
 const RADIUS = 0.3;       // 몸 반지름 (m)
 const SPEED = 2.4;        // 걷는 속도 (m/s)
 const REACH = 2.4;        // 손이 닿는 거리 (m)
@@ -44,9 +47,14 @@ resize();
 // ---------- 상태 ----------
 let mode = 'start';       // start | play | overlay | pause | done
 let game = null;
+// 테마는 파일마다 따로 불러와요 (?theme=./my.js 를 붙이면 목록에 없는 테마도 시험해 볼 수 있어요)
+const extraTheme = new URLSearchParams(location.search).get('theme');
+const THEMES = await loadThemes(extraTheme && /^\.\/[\w-]+\.js$/.test(extraTheme) && !THEME_FILES.includes(extraTheme) ? [...THEME_FILES, extraTheme] : THEME_FILES);
 let selectedTheme = THEMES.find((t) => t.ready) || THEMES[0];
 const keys = new Set();
 let yaw = 0, pitch = 0;
+let baseY = EYE;          // 서 있거나 앉은 눈높이 (부드럽게 바뀌어요)
+let jumpY = 0, vy = 0;    // 점프 높이와 속도
 let aimed = null;          // 지금 조준한 살펴볼 거리
 
 // ---------- 시작 화면 ----------
@@ -64,13 +72,13 @@ function renderThemes() {
     b.disabled = !t.ready;
     b.setAttribute('aria-pressed', String(t === selectedTheme));
     const lv = document.createElement('span');
-    lv.className = 'lv'; lv.textContent = t.level; lv.style.background = LEVEL_COLOR[t.level];
+    lv.className = 'lv'; lv.textContent = t.level; lv.style.background = LEVEL_COLOR[t.level] || '#B8B0A0';
     const info = document.createElement('span');
     info.className = 'info';
     const name = document.createElement('span');
-    name.className = 'name'; name.textContent = t.name + (t.ready ? '' : ' (준비 중)');
+    name.className = 'name'; name.textContent = t.name + (t.broken ? '' : t.ready ? '' : ' (준비 중)');
     const desc = document.createElement('span');
-    desc.className = 'desc'; desc.textContent = t.desc;
+    desc.className = 'desc'; desc.textContent = t.desc + (t.author ? ' · 만든 사람 ' + t.author : '');
     info.append(name, desc);
     b.append(lv, info);
     b.addEventListener('click', () => { selectedTheme = t; renderThemes(); loadBoard(); });
@@ -177,7 +185,15 @@ async function startGame(name) {
     player: () => camera.position,
     finish: () => finishGame(),
   };
-  g.logic = theme.build(ctx);
+  try {
+    g.logic = theme.build(ctx) || {};
+  } catch (err) {
+    // 테마 코드에 오류가 있으면 시작 화면으로 돌아가요
+    console.error('테마를 만들다 오류가 났어요:', theme.id, err);
+    scene.remove(camera); camera.clear(); disposeScene(scene);
+    $('startError').textContent = '이 방에 오류가 있어서 들어갈 수 없어요. 만든 사람에게 알려 주세요.';
+    return;
+  }
   game = g;
   if (theme.ambient) audio.loop(theme.ambient);
 
@@ -185,6 +201,7 @@ async function startGame(name) {
   if (!$('goalText').textContent) $('goalText').textContent = '';
   yaw = theme.spawn.yaw; pitch = 0;
   camera.position.set(theme.spawn.x, EYE, theme.spawn.z);
+  baseY = EYE; jumpY = 0; vy = 0;
   renderHotbar();
   updateHud();
   $('start').hidden = true;
@@ -427,6 +444,7 @@ $('againBtn').addEventListener('click', quitToStart);
 document.addEventListener('keydown', (e) => {
   if (mode === 'play') {
     keys.add(e.code);
+    if (e.code === 'Space') { e.preventDefault(); if (jumpY === 0 && vy === 0) vy = crouching() ? JUMP_V * 0.6 : JUMP_V; }
     if (e.code === 'KeyE') interact();
     else if (e.code === 'KeyH') openHint();
   } else if (mode === 'overlay') {
@@ -479,13 +497,26 @@ function interact() {
   if (aimed) aimed.obj.userData.interact.use();
 }
 
+// ---------- 앉기·점프 ----------
+function crouching() { return keys.has('KeyC'); }
+function updateHeight(dt) {
+  const target = crouching() ? CROUCH_EYE : EYE;
+  baseY += (target - baseY) * Math.min(1, dt * 10);
+  if (vy !== 0 || jumpY > 0) {
+    jumpY += vy * dt;
+    vy -= GRAVITY * dt;
+    if (jumpY <= 0) { jumpY = 0; vy = 0; }
+  }
+  camera.position.y = baseY + jumpY;
+}
+
 // ---------- 이동 ----------
 function move(dt) {
   const f = (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0) - (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0);
   const s = (keys.has('KeyD') || keys.has('ArrowRight') ? 1 : 0) - (keys.has('KeyA') || keys.has('ArrowLeft') ? 1 : 0);
   if (!f && !s) return;
   const len = Math.hypot(f, s);
-  const sp = SPEED * dt * (keys.has('ShiftLeft') ? 1.5 : 1) / len;
+  const sp = SPEED * dt * (crouching() ? 0.5 : keys.has('ShiftLeft') ? 1.5 : 1) / len;
   const sin = Math.sin(yaw), cos = Math.cos(yaw);
   let x = camera.position.x + (-sin * f + cos * s) * sp;
   let z = camera.position.z + (-cos * f - sin * s) * sp;
@@ -534,7 +565,7 @@ function frame() {
   requestAnimationFrame(frame);
   const dt = Math.min(clock.getDelta(), 0.05);
   if (!game) return;
-  if (mode === 'play') move(dt);
+  if (mode === 'play') { move(dt); updateHeight(dt); }
   camera.rotation.set(pitch, yaw, 0);
   if (mode !== 'pause') {   // 멈춘 동안은 움직임·배터리도 멈춰요
     game.anims = game.anims.filter((fn) => !fn(dt));
@@ -560,7 +591,9 @@ if (TEST) {
     pause() { showPause(); },
     resume() { lockPointer(); },
     elapsed: () => elapsedSec(),
-    place(x, z) { camera.position.set(x, EYE, z); },
+    place(x, z) { camera.position.set(x, EYE, z); baseY = EYE; jumpY = 0; vy = 0; },
+    height: () => camera.position.y,
+    hold(code, on) { if (on) keys.add(code); else keys.delete(code); },
     aimAt(x, y, z) {
       const dx = x - camera.position.x, dy = y - camera.position.y, dz = z - camera.position.z;
       yaw = Math.atan2(-dx, -dz);
@@ -575,6 +608,8 @@ if (TEST) {
     inventory: () => game ? game.inventory.map((i) => i.id) : [],
     pick(id) { selectedTheme = THEMES.find((t) => t.id === id); renderThemes(); loadBoard(); },
     yaw: () => yaw,
+    themeIds: () => THEMES.map((t) => t.id),
+    quit() { quitToStart(); },
     where(name) { const o = game.scene.getObjectByName(name); if (!o) return null; const v = new THREE.Vector3(); o.getWorldPosition(v); return [v.x, v.y, v.z]; },
     show(name, x, z) { const o = game.scene.getObjectByName(name); o.position.set(x, 0, z); o.lookAt(camera.position.x, 0, camera.position.z); o.visible = true; },
     hits() {

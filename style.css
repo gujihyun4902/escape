@@ -35,7 +35,7 @@ h1,h2,.hud-time,.hud-goal strong,kbd,.big{font-family:'Jua',sans-serif;font-weig
 .field{display:flex;flex-direction:column;gap:6px;font-size:17px}
 .field input{height:48px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:#2A1E16;font-size:20px;outline:none}
 .field input:focus{border-color:var(--gold)}
-.themes{display:flex;flex-direction:column;gap:8px}
+.themes{display:flex;flex-direction:column;gap:8px;max-height:min(300px,38vh);overflow-y:auto;padding-right:4px}
 .theme{display:flex;align-items:center;gap:14px;width:100%;padding:10px 16px;border:2px solid var(--line);border-radius:14px;background:#2A1E16;text-align:left}
 .theme[aria-pressed=true]{border-color:var(--gold);background:#3A2A1C}
 .theme:disabled{opacity:.45;cursor:default}

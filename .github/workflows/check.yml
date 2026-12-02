@@ -1,0 +1,18 @@
+# 누가 올릴 때마다 자동으로 점검해요. 결과는 GitHub 저장소의 Actions 탭이나 커밋 옆 ✓/✗ 표시로 볼 수 있어요.
+name: 점검
+on: [push, pull_request]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 문법 검사
+        run: for f in src/*.js src/themes/*.js; do node --check "$f" || exit 1; done
+      - name: 모든 테마가 열리는지
+        working-directory: tools/playtest
+        run: |
+          npm install --no-audit --no-fund
+          CHROME_PATH=$(which google-chrome || which chromium) node smoke.js

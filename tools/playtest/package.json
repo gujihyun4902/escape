@@ -1,0 +1,12 @@
+{
+  "name": "escape-playtest",
+  "private": true,
+  "description": "방탈출 테마 자동 점검 도구",
+  "scripts": {
+    "smoke": "node smoke.js",
+    "sample": "node walks/sample.js"
+  },
+  "dependencies": {
+    "puppeteer-core": "^23.11.1"
+  }
+}

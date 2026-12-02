@@ -6,6 +6,15 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 회사 사람들이 각자 플레이하는 3D 1인칭 방탈출 웹 게임이에요. 빌드 도구와 패키지 매니저 없이, 정적 파일(`index.html` + ES 모듈)을 그대로 GitHub Pages에 올려요. Three.js는 `vendor/three.module.js`(r160, 한 파일)에 넣어 두었고, `index.html`의 import map이 `three`를 이 파일로 연결해요. 화면 문구와 코드 주석은 한국어 해요체로 써요.
 
+## 다른 사람이 테마를 만들 때
+
+회사 동료들이 협업자로 이 저장소에 직접 올려요. **새 테마를 만들어 달라는 요청을 받으면 `docs/테마-만들기.md`를 먼저 읽고 그대로 따르세요.** 고칠 수 있는 파일은 그 사람의 테마 파일(`src/themes/<id>.js`), `src/themes/index.js`의 목록 한 줄, 점검 파일(`tools/playtest/walks/<id>.js`)뿐이에요. 공용 파일과 다른 사람 테마는 저장소 주인이 요청할 때만 고쳐요. 제미나이용은 `GEMINI.md`, 다른 AI 도구용은 `AGENTS.md`에 같은 안내가 있어요.
+
+- 테마는 `themes/index.js`의 `THEME_FILES`에서 파일마다 따로 불러와요(`loadThemes`). 하나가 문법 오류면 그 테마만 "오류로 쉬는 중"이 되고, `build()`에서 오류가 나면 시작 화면에 안내만 떠요.
+- `?theme=./파일.js`를 붙이면 목록에 없는 테마도 열 수 있어요(견본 `_sample.js` 등).
+- 자동 점검 도구: `tools/playtest/` (`npm install` 한 번). `lib.js`의 `open()`, `walks/<id>.js`(테마별 풀이), `smoke.js`(모든 테마가 열리는지), `serve.js`(파이썬 없이 띄우기). GitHub Actions(`.github/workflows/check.yml`)가 올릴 때마다 문법 검사와 `smoke.js`를 돌려요.
+- 순위표 Apps Script는 테마 id 규칙(`^[a-z0-9][a-z0-9-]{1,29}$`)만 맞으면 새 테마 기록도 받아요.
+
 ## 실행과 확인
 
 ```sh

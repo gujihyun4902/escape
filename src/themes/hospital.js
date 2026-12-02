@@ -569,15 +569,35 @@ function build(ctx) {
 
   ctx.setGoal('불 꺼진 병원에 혼자 남았어요. 비상구로 나가요.');
 
+  // 손전등이 가까운 곳을 비추면 하얗게 날아가지 않게 빛을 줄여요 (멀수록 원래 밝기)
+  const torchRay = new THREE.Raycaster();
+  torchRay.far = 6;
+  const torchDir = new THREE.Vector3();
+  let near = 1, nearT = 0;
+  function nearFactor(dt) {
+    nearT -= dt;
+    if (nearT <= 0) {
+      nearT = 0.1;
+      camera.getWorldDirection(torchDir);
+      torchRay.set(camera.position, torchDir);
+      const hit = torchRay.intersectObjects(scene.children, true).find((h) => h.object.visible && h.object.material && h.object.material.visible !== false);
+      const d = hit ? hit.distance : 6;
+      near = Math.min(1, Math.max(0.1, (d / 2.4) * (d / 2.4)));
+    }
+    return near;
+  }
+  let nearSmooth = 1;
+
   let flick = 0, ambientT = 4;
   return {
     update(dt) {
+      nearSmooth += (nearFactor(dt) - nearSmooth) * Math.min(1, dt * 8);
       battery = Math.max(0, battery - DRAIN * dt);
       let k = 1;
       if (battery <= 0) k = 0.08;
       else if (battery < 20) { flick -= dt; if (flick < 0) flick = Math.random() * 0.6; k = flick < 0.08 ? 0.15 : 0.55 + battery / 50; }
       if (blackout > 0) { blackout -= dt; k = 0; }
-      torch.intensity = 45 * k;
+      torch.intensity = 45 * k * nearSmooth;
       ctx.setStatus(battery <= 0 ? '🔦 배터리 없음' : '🔦 손전등 ' + Math.ceil(battery) + '%');
       if (!s.power) {
         ambientT -= dt;

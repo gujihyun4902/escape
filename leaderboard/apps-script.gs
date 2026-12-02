@@ -4,7 +4,8 @@
 
 const SHEET_NAME = '기록';
 const HEADER = ['시각', '테마', '닉네임', '시간(초)', '힌트', '놀래키기'];
-const THEMES = ['study', 'clocktower', 'hospital'];
+// 테마 id: 영어 소문자·숫자·- 로 된 2~30자 (새 테마도 따로 등록하지 않아도 받아요)
+const THEME_ID = /^[a-z0-9][a-z0-9-]{1,29}$/;
 
 function sheet_() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -42,7 +43,7 @@ function doPost(e) {
   const time = Math.round(Number(d.time));
   const hints = Math.round(Number(d.hints) || 0);
   // 너무 이상한 기록은 받지 않아요 (10초 미만, 3시간 초과)
-  if (THEMES.indexOf(theme) < 0 || !name || !(time >= 10 && time <= 3 * 60 * 60) || hints < 0 || hints > 50) {
+  if (!THEME_ID.test(theme) || !name || !(time >= 10 && time <= 3 * 60 * 60) || hints < 0 || hints > 50) {
     return json_({ ok: false, error: 'invalid' });
   }
   const lock = LockService.getScriptLock();
