@@ -359,7 +359,7 @@ function openHint() {
   releasePointer('overlay');
   const left = hintsLeft();
   if (left <= 0) {
-    $('hintText').textContent = '이 방에서는 힌트를 다 썼어요.';
+    $('hintText').textContent = game.theme.maxHints === 0 ? '이 방은 힌트가 없어요. 스스로 풀어야 해요.' : '이 방에서는 힌트를 다 썼어요.';
     $('hintCost').textContent = '';
     $('hintYes').hidden = true;
     $('hint').hidden = false;
@@ -545,7 +545,7 @@ function updateHud() {
   if (sec !== lastHudSec) { $('timer').textContent = board.formatTime(sec); lastHudSec = sec; }
   const max = game.theme.maxHints;
   $('hintCount').textContent = (game.hints ? '힌트 ' + game.hints + '번 (+' + board.formatTime(game.hints * HINT_PENALTY_SEC) + ')' : '')
-    + (max == null ? '' : (game.hints ? ' · ' : '') + '남은 힌트 ' + hintsLeft());
+    + (max == null ? '' : max === 0 ? '힌트 없음' : (game.hints ? ' · ' : '') + '남은 힌트 ' + hintsLeft());
 }
 
 // 넓은 지도에서는 지금 있는 방 이름을 보여 줘요 (테마의 rooms: [{ name, x0, x1, z0, z1 }])
@@ -609,6 +609,7 @@ if (TEST) {
     pick(id) { selectedTheme = THEMES.find((t) => t.id === id); renderThemes(); loadBoard(); },
     yaw: () => yaw,
     themeIds: () => THEMES.map((t) => t.id),
+    ghostVisible: () => { const o = game && game.scene.getObjectByName('ghost'); return !!(o && o.visible); },
     quit() { quitToStart(); },
     where(name) { const o = game.scene.getObjectByName(name); if (!o) return null; const v = new THREE.Vector3(); o.getWorldPosition(v); return [v.x, v.y, v.z]; },
     show(name, x, z) { const o = game.scene.getObjectByName(name); o.position.set(x, 0, z); o.lookAt(camera.position.x, 0, camera.position.z); o.visible = true; },
