@@ -1,0 +1,42 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## 프로젝트 개요
+
+회사 사람들이 각자 플레이하는 3D 1인칭 방탈출 웹 게임이에요. 빌드 도구와 패키지 매니저 없이, 정적 파일(`index.html` + ES 모듈)을 그대로 GitHub Pages에 올려요. Three.js는 `vendor/three.module.js`(r160, 한 파일)에 넣어 두었고, `index.html`의 import map이 `three`를 이 파일로 연결해요. 화면 문구와 코드 주석은 한국어 해요체로 써요.
+
+## 실행과 확인
+
+```sh
+python -m http.server 8765          # escape 폴더에서. file://로는 모듈이 안 열려요
+node --check src/main.js            # 문법 확인 (파일마다)
+```
+
+- 주소에 `?test`를 붙이면 마우스 잠금 없이 진행되고 `window.__test`가 생겨요. `place(x,z)`, `aimAt(x,y,z)`(조준한 물건의 안내 문구를 돌려줌), `use()`, `key(k)`, `inventory()`, `hits()`(광선이 맞은 물체 목록)를 쓸 수 있어요. puppeteer-core와 설치된 Chrome(`--use-angle=swiftshader --enable-unsafe-swiftshader`)으로 퍼즐을 처음부터 끝까지 자동으로 풀어 보며 확인해요.
+- 자동 브라우저는 소프트웨어로 그려서 초당 몇 프레임밖에 안 나와요. 애니메이션(서랍, 금고 문)은 프레임마다 `dt`(최대 0.05초)만큼 움직이니까, 움직임이 끝나야 조준되는 물건은 몇 초 기다린 뒤 확인하세요.
+
+## 구조
+
+- **소리 (`src/audio.js`)**: 파일 없이 WebAudio로 만들어요. `play(name)`은 한 번 나는 소리, `loop(name)`은 테마 배경음이에요. 테마의 `ambient`에 이름을 적으면 엔진이 틀어 줘요. 브라우저 정책 때문에 `audio.start()`는 시작 버튼 클릭 안에서 불러요.
+- **엔진 (`src/main.js`)**: 렌더러, 1인칭 이동(원과 상자 충돌, 방 경계), 마우스 잠금, 조준(화면 가운데 광선, 거리 `REACH`), 소지품 칸, 쪽지·숫자 자물쇠·힌트 화면, 타이머, 탈출 기록을 맡아요. `mode`(`start`|`play`|`overlay`|`pause`|`done`)로 상태를 나눠요. 화면을 띄울 때는 `releasePointer('overlay')`로 mode를 먼저 바꿔야 마우스 잠금이 풀리면서 멈춤 화면이 뜨지 않아요.
+- **테마 (`src/themes/*.js`)**: `{ id, level, name, desc, ready, scary?, goal, ambient?, maxHints?, room, spawn, build(ctx) }`를 내보내요. `build`는 장면을 만들고 `{ hint(), update?(dt, camera), dispose?() }`를 돌려줘요. 엔진이 넘겨주는 `ctx`는 다음과 같아요.
+  - `interact(obj, { prompt, use })`: `prompt()`가 `null`이면 지금은 살펴볼 수 없다는 뜻이에요.
+  - `collider(minX, maxX, minZ, maxZ)`: 돌려준 객체의 `off = true`면 지나갈 수 있어요(열린 문). `room`은 바깥 경계일 뿐이라, 여러 방은 벽마다 collider를 둬요(hospital.js).
+  - `anim(fn)`: `fn(dt)`가 `true`를 돌려주면 끝나요.
+  - `inv.add/has/remove`, `ui.note/keypad/toast`, `setGoal`, `setStatus`(타이머 아래 한 줄, 예: 배터리), `finish()`
+  - `camera`(엔진이 장면에 넣어 둬서 손전등처럼 카메라에 붙인 빛도 보여요. 게임이 끝나면 `camera.clear()`), `player()`, `scare`(놀래키기 켜짐), `sound`(audio.js)
+  - `setTimeout`을 쓰면 `dispose()`에서 지워야 해요. 게임을 나간 뒤에 실행되면 안 되니까요.
+  - 퍼즐 상태와 단계별 힌트는 테마 안의 상태 객체 `s` 하나로 관리해요.
+- **조준 규칙**: 광선에 처음 맞은 보이는 물체에서 부모 쪽으로 올라가며 `userData.interact`를 찾아요. 살펴볼 수 없는 물체(벽, 가구)에 맞으면 거기서 멈춰요. 숨긴 물체(`visible = false`)는 건너뛰어요. 작은 물건은 보이지 않는 큰 상자를 붙여 조준하기 쉽게 해요(`makeKey` 참고). 안에 든 물건을 보여야 하는 가구(금고)는 속이 빈 판자로 만들어요.
+- **새 테마 추가**: `src/themes/`에 파일을 만들고 `themes/index.js`의 목록 항목을 바꿔요. 퍼즐을 늘리면 `hint()` 단계도 함께 늘려요. 테마 `id`는 `leaderboard/apps-script.gs`의 `THEMES`에도 있어야 기록이 저장돼요. 공포 테마는 `scary: true`로 두면 시작 화면에 "놀래키기 켜기"가 나와요. 테마는 `ctx.scare`를 보고 놀래키는 장면을 넣거나 작은 소리로 바꾸고, 엔진은 그 값을 순위표 기록(🔥)에 남겨요.
+
+## 순위표
+
+`src/config.js`의 `SHEET_URL`이 비어 있으면 `localStorage`에, 있으면 구글 Apps Script 웹 앱(`leaderboard/apps-script.gs`)에 저장해요. 저장은 `Content-Type: text/plain`으로 POST해요(CORS 사전 확인을 피하려고). 기록은 `걸린 시간 + 힌트 수 × HINT_PENALTY_SEC`예요. 서버는 10초 미만이나 3시간을 넘는 기록, 모르는 테마는 받지 않아요. Apps Script 코드를 고치면 사용자가 새 버전으로 다시 배포해야 반영돼요.
+
+## 테마별 정답 (시험할 때 참고)
+
+- **하 — 할머니의 서재 (`study.js`)**: 방은 x −3~3, z −2.5~2.5예요. 쪽지 → 빨간 책 → 작은 열쇠 → 서랍 → 카드 → 벽시계 9:15 → 금고 `0915`(`2115`도 정답) → 큰 열쇠 → 문.
+- **중 — 멈춘 시계탑 (`clocktower.js`)**: 방은 x −4~4, z −4~4예요. 메모 → 종 숫자 작은→큰 `583` → 공구함 렌치 → 밸브 상자 작은 톱니 → 받침대 시계 4:30 → 중간 톱니 → 저울에 7kg(2+5 또는 1+2+4) → 큰 톱니 → 톱니판 → 큰 시계 10:50 → 문 `1050`(`2250`도 정답).
+- **상 — 불 꺼진 폐병원 (`hospital.js`)**: 복도(z −1.2~1.2)의 북쪽에 방 세 개가 있어요(서→동: 301호, 진료실, 약품실). 환자 기록 → 베개 밑 진료실 열쇠 → 진료실 문(놀래키기 ①) → 협탁 퓨즈 → 두꺼비집 → 엑스레이 `2741` → 약품실 문 → 처방전 초록·빨강·파랑 = `963` → 냉장고 카드키(놀래키기 ②) → 비상구 카드 단말기. 손전등 배터리는 초당 0.17%씩 줄고, 건전지 두 개가 각각 +45%예요. 놀래키는 인물은 빛을 받지 않는 검은 실루엣(`MeshBasicMaterial`)이에요.

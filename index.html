@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>방탈출</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.module.js" } }
+</script>
+</head>
+<body>
+
+<canvas id="view" aria-label="게임 화면"></canvas>
+
+<!-- 게임 중 화면 위 표시 -->
+<div id="hud" hidden>
+  <div class="hud-goal">
+    <strong id="goalTitle">방에서 나가기</strong>
+    <span id="goalText"></span>
+  </div>
+  <div class="hud-right">
+    <span class="hud-time" id="timer">00:00</span>
+    <span class="hud-hints" id="hintCount"></span>
+    <span class="hud-status" id="status"></span>
+  </div>
+  <div class="crosshair" id="crosshair"></div>
+  <div class="prompt" id="prompt" hidden><kbd>E</kbd><span id="promptText"></span></div>
+  <div class="hotbar" id="hotbar"></div>
+  <div class="controls-help">WASD 걷기 · 마우스 둘러보기 · E 살펴보기 · H 힌트 · Esc 멈추기</div>
+  <div class="toast" id="toast" hidden></div>
+</div>
+
+<!-- 시작 화면 -->
+<section id="start" class="screen">
+  <div class="panel start-panel">
+    <h1>방탈출</h1>
+    <p class="sub">닉네임을 정하고 들어갈 방을 골라요.</p>
+
+    <label class="field">
+      <span>닉네임</span>
+      <input id="nickname" type="text" maxlength="12" placeholder="최대 12자" autocomplete="nickname">
+    </label>
+
+    <div class="themes" id="themes"></div>
+
+    <label class="scare" id="scareRow" hidden>
+      <input id="scare" type="checkbox" checked>
+      <span>놀래키는 장면 켜기 <small>(끄면 분위기만 무서워요)</small></span>
+    </label>
+
+    <p class="error" id="startError" role="alert"></p>
+    <button id="startBtn" class="primary" type="button">들어가기</button>
+    <p class="device-note" id="deviceNote" hidden>이 게임은 키보드와 마우스가 있는 컴퓨터에서 해 주세요.</p>
+  </div>
+
+  <div class="panel board-panel">
+    <h2>순위표 <span id="boardTheme"></span></h2>
+    <ol class="board" id="board"></ol>
+    <p class="board-note" id="boardNote"></p>
+  </div>
+</section>
+
+<!-- 멈춤 화면 -->
+<section id="pause" class="screen dim" hidden>
+  <div class="panel center">
+    <h2>멈췄어요</h2>
+    <p>시간은 계속 흘러요.</p>
+    <button id="resumeBtn" class="primary" type="button">계속하기</button>
+    <button id="quitBtn" class="ghost" type="button">처음 화면으로</button>
+  </div>
+</section>
+
+<!-- 쪽지 읽기 -->
+<section id="note" class="screen dim" hidden>
+  <div class="paper">
+    <p id="noteText"></p>
+    <button id="noteClose" class="primary" type="button">닫기 (E)</button>
+  </div>
+</section>
+
+<!-- 숫자 자물쇠 -->
+<section id="keypad" class="screen dim" hidden>
+  <div class="panel center keypad">
+    <h2 id="keypadTitle">비밀번호</h2>
+    <div class="keypad-display" id="keypadDisplay" aria-live="polite"></div>
+    <div class="keypad-grid" id="keypadGrid"></div>
+    <button id="keypadClose" class="ghost" type="button">닫기 (Esc)</button>
+  </div>
+</section>
+
+<!-- 힌트 -->
+<section id="hint" class="screen dim" hidden>
+  <div class="panel center">
+    <h2>힌트</h2>
+    <p id="hintText"></p>
+    <p class="small" id="hintCost"></p>
+    <div class="row">
+      <button id="hintYes" class="primary" type="button">힌트 보기</button>
+      <button id="hintNo" class="ghost" type="button">닫기</button>
+    </div>
+  </div>
+</section>
+
+<!-- 탈출 -->
+<section id="done" class="screen dim" hidden>
+  <div class="panel center">
+    <h2>탈출했어요!</h2>
+    <p class="big" id="doneTime"></p>
+    <p id="doneDetail"></p>
+    <p class="small" id="doneSaved"></p>
+    <ol class="board" id="doneBoard"></ol>
+    <button id="againBtn" class="primary" type="button">처음 화면으로</button>
+  </div>
+</section>
+
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
