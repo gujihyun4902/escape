@@ -154,8 +154,75 @@ function build(ctx) {
   B.floor(X0, Z0, X1, Z1, mat(0xffffff, { map: floorTex, roughness: 0.82 }));
   B.floor(X0, Z0, X1, Z1, mat(0xffffff, { map: ceilTex, roughness: 0.95 }), H, true);
 
-  // ---------- 외벽 & 내벽 ----------
-  B.wall('x', Z1, X0, X1, wallMat);
+  // ---------- 외벽 & 내벽 (남쪽 외벽 Z1에 실제 3D 창문 개구부 2개 뚫기!) ----------
+  // 남쪽 외벽: 교무실(x=-3)과 방송실(x=6)에 진짜 뚫린 창문 자리 (너비 2.0m, y=1.0~2.35m)
+  B.wall('x', Z1, X0, X1, wallMat, [
+    { at: -3.0, w: 2.0, h: 2.35 },
+    { at: 6.0, w: 2.0, h: 2.35 },
+  ]);
+  // 창문 아래쪽 허리벽(y=0~1.0) + 창틀 + 반투명 유리 + 바깥 충돌 막기
+  [-3.0, 6.0].forEach((wx) => {
+    box(scene, 2.0, 1.0, 0.12, wallMat(2.0), wx, 0.5, Z1, false);
+    ctx.collider(wx - 1.0, wx + 1.0, Z1 - 0.1, Z1 + 0.1);
+    // 3D 나무 창틀 & 창살
+    box(scene, 2.04, 0.08, 0.18, darkMat, wx, 1.02, Z1, false);
+    box(scene, 2.04, 0.06, 0.16, darkMat, wx, 2.34, Z1, false);
+    box(scene, 0.06, 1.35, 0.16, darkMat, wx - 0.98, 1.68, Z1, false);
+    box(scene, 0.06, 1.35, 0.16, darkMat, wx + 0.98, 1.68, Z1, false);
+    box(scene, 0.04, 1.32, 0.05, darkMat, wx, 1.68, Z1, false);
+    box(scene, 1.96, 0.04, 0.05, darkMat, wx, 1.68, Z1, false);
+    // 반투명 어두운 유리창
+    const glass = new THREE.Mesh(
+      new THREE.PlaneGeometry(1.96, 1.3),
+      new THREE.MeshStandardMaterial({ color: '#1A2428', transparent: true, opacity: 0.24, roughness: 0.12, metalness: 0.3 })
+    );
+    glass.position.set(wx, 1.68, Z1);
+    glass.rotation.y = Math.PI;
+    glass.raycast = () => {};
+    scene.add(glass);
+  });
+
+  // 실제 3D 창밖 야간 학교 운동장 (z = 6.0 ~ 16.0)
+  B.floor(X0 - 4, Z1, X1 + 4, Z1 + 11, mat('#161414', { roughness: 0.95 }), -0.05);
+  // 창밖 어두운 학교 담장 & 죽은 나무 실루엣 & 붉은 달
+  box(scene, 22, 1.6, 0.15, mat('#1A1616'), 1.5, 0.75, Z1 + 7.5, false);
+  [-5.2, -1.2, 3.5, 8.2].forEach((tx, idx) => {
+    cylinder(scene, 0.12, 0.18, 3.6, mat('#120E0E'), tx, 1.8, Z1 + 4.8 + (idx % 2) * 1.4, 8);
+    const branch = box(scene, 1.3, 0.08, 0.08, mat('#120E0E'), tx + (idx % 2 ? 0.5 : -0.5), 2.8, Z1 + 4.8 + (idx % 2) * 1.4, false);
+    branch.rotation.z = idx % 2 ? 0.45 : -0.45;
+  });
+  const outerMoon = new THREE.Mesh(
+    new THREE.CircleGeometry(1.1, 24),
+    new THREE.MeshBasicMaterial({ color: '#A82622', fog: false })
+  );
+  outerMoon.position.set(-2.2, 6.2, Z1 + 18);
+  outerMoon.rotation.y = Math.PI;
+  scene.add(outerMoon);
+
+  // 창밖 야간 번개 조명 (가끔 번쩍이며 창밖 운동장과 교복 귀신 실루엣을 비춰요!)
+  const lightningLight = new THREE.PointLight(0xdce8ff, 0, 22, 1.5);
+  lightningLight.position.set(1.5, 3.6, Z1 + 3.2);
+  scene.add(lightningLight);
+  let lightningT = 9.0;
+  let lightningFlash = 0;
+
+  // 창밖 3D 빗줄기 입자 (실제로 창밖에서 비가 내려요!)
+  const rainCount = 140;
+  const rainPos = new Float32Array(rainCount * 3);
+  for (let i = 0; i < rainCount; i++) {
+    rainPos[i * 3] = X0 - 1 + Math.random() * (X1 - X0 + 2);
+    rainPos[i * 3 + 1] = Math.random() * 4.2;
+    rainPos[i * 3 + 2] = Z1 + 0.4 + Math.random() * 5.0;
+  }
+  const rainGeo = new THREE.BufferGeometry();
+  rainGeo.setAttribute('position', new THREE.BufferAttribute(rainPos, 3));
+  const rainPoints = new THREE.Points(
+    rainGeo,
+    new THREE.PointsMaterial({ color: '#9AB0C4', size: 0.045, transparent: true, opacity: 0.45 })
+  );
+  rainPoints.raycast = () => {};
+  scene.add(rainPoints);
+
   B.wall('x', Z0, X0, X1, wallMat);
   B.wall('z', X0, Z0, Z1, wallMat);
   B.wall('z', X1, Z0, Z1, wallMat);
@@ -175,27 +242,21 @@ function build(ctx) {
   B.sign('방송실', 2.92, 2.38, 3, '-x', 0.6, 0.18, { bg: '#C6BCB0', color: '#1A1210' });
   B.sign('숙직실', 2.92, 2.38, -3, '-x', 0.6, 0.18, { bg: '#C6BCB0', color: '#1A1210' });
 
-  // 창문 (바깥에서 귀신이 스르르 올라왔다 사라지는 입체 창틀 구조!)
-  const winTex = nightWindowTexture();
-  const winFaculty = B.plate(winTex, 1.85, 1.32, -3.0, 1.65, 5.93, '-z', darkMat);
-  const winRadio = B.plate(winTex, 1.85, 1.32, 6.0, 1.65, 5.93, '-z', darkMat);
-  // 창문 안쪽 창살(귀신이 창살 뒤에서 올라오도록 입체감 부여)
-  [-3.0, 6.0].forEach((wx) => {
-    box(scene, 0.05, 1.32, 0.03, darkMat, wx, 1.65, 5.89, false);
-    box(scene, 1.85, 0.05, 0.03, darkMat, wx, 1.65, 5.89, false);
-  });
-  // 창밖에서 스르르 올라왔다 사라지는 움직이는 귀신 판
+  // 창밖 운동장(z = 6.55)에서 실제로 걸어와 창문을 들여다보는 교복 귀신!
   const winGhostMat = new THREE.MeshStandardMaterial({
     map: fallbackGhostTexture(),
     transparent: true,
     alphaTest: 0.16,
+    side: THREE.DoubleSide,
     roughness: 0.9,
-    emissive: new THREE.Color('#D89090'),
+    emissive: new THREE.Color('#D8A8A8'),
     emissiveMap: fallbackGhostTexture(),
-    emissiveIntensity: 0.35,
+    emissiveIntensity: 0.25,
   });
-  const winGhost = new THREE.Mesh(new THREE.PlaneGeometry(0.75, 0.9), winGhostMat);
-  winGhost.position.set(-3.0, 1.0, 5.91);
+  const winGhostGeo = new THREE.PlaneGeometry(1.1, 1.95);
+  winGhostGeo.translate(0, 0.975, 0);
+  const winGhost = new THREE.Mesh(winGhostGeo, winGhostMat);
+  winGhost.position.set(-3.0, 0.05, Z1 + 0.65);
   winGhost.rotation.y = Math.PI;
   winGhost.visible = false;
   winGhost.raycast = () => {};
@@ -205,21 +266,24 @@ function build(ctx) {
 
   function triggerWindowGhost(wx) {
     if (!ctx.scare) return;
-    winGhost.position.set(wx, 0.95, 5.91);
+    // 창밖 왼쪽 어둠 속에서 걸어와 창문 정중앙에 멈춰 안을 들여다보다가, 번개와 함께 사라져요!
+    winGhost.position.set(wx - 1.5, 0.08, Z1 + 0.62);
     winGhost.visible = true;
+    lightningFlash = 0.28;
+    sound.play('creak');
     let t = 0;
     ctx.anim((dt) => {
       t += dt;
-      if (t < 1.1) {
-        // 창턱 아래에서 스르르 고개를 내밀며 올라옴
-        winGhost.position.y = 0.95 + (t / 1.1) * 0.62;
-      } else if (t < 2.4) {
-        // 유리창 너머로 미세하게 고개를 까딱이며 응시
-        winGhost.position.y = 1.57;
-        winGhost.rotation.z = Math.sin((t - 1.1) * 5) * 0.06;
-      } else if (t < 2.75) {
-        // 갑자기 휙 아래로 떨어지며 사라짐!
-        winGhost.position.y = 1.57 - ((t - 2.4) / 0.35) * 0.7;
+      if (t < 1.2) {
+        winGhost.position.x = (wx - 1.5) + (t / 1.2) * 1.5;
+        winGhost.position.y = 0.08 + Math.abs(Math.sin(t * 6)) * 0.04;
+      } else if (t < 2.6) {
+        winGhost.position.x = wx;
+        winGhost.position.y = 0.08;
+        winGhost.rotation.z = Math.sin((t - 1.2) * 4.5) * 0.05;
+      } else if (t < 3.1) {
+        if (t > 2.6 && t < 2.75) lightningFlash = 0.22;
+        winGhost.position.z = Z1 + 0.62 + ((t - 2.6) / 0.5) * 2.2;
       } else {
         winGhost.visible = false;
         winGhost.rotation.z = 0;
@@ -228,8 +292,6 @@ function build(ctx) {
       return false;
     });
   }
-
-  B.look(winFaculty, '창밖 보기', '빗줄기가 유리창을 타고 흘러내려요. 어둠 너머로 무언가 움직인 것 같아요.');
 
   // 바닥에 흩어진 낡은 시험지들 (화이트데이 구관 분위기 — 조준에 방해 안 되게 raycast 비활성)
   [
@@ -247,9 +309,8 @@ function build(ctx) {
     scene.add(p);
   });
 
-  // ---------- AI 생성 독창적 공포 존재 2종 (교복 귀신 + 붉은 등불 야간 배회자) ----------
+  // ---------- AI 생성 구관 교복 귀신 (학교 테마에 맞게 전부 교복 귀신으로 통일!) ----------
   let ghostTex = fallbackGhostTexture();
-  let stalkerTex = fallbackGhostTexture();
   const ghostMat = new THREE.MeshStandardMaterial({
     map: ghostTex,
     transparent: true,
@@ -260,8 +321,8 @@ function build(ctx) {
     emissiveMap: ghostTex,
     emissiveIntensity: 0.42,
   });
-  const ghostGeo = new THREE.PlaneGeometry(1.22, 1.98);
-  ghostGeo.translate(0, 0.99, 0);
+  const ghostGeo = new THREE.PlaneGeometry(1.18, 1.96);
+  ghostGeo.translate(0, 0.98, 0);
   const ghost = new THREE.Mesh(ghostGeo, ghostMat);
   ghost.visible = false;
   ghost.name = 'ghost';
@@ -273,17 +334,15 @@ function build(ctx) {
     ghostMat.map = ghostTex;
     ghostMat.emissiveMap = ghostTex;
     ghostMat.needsUpdate = true;
-    // 문틀 빼꼼 귀신 & 창밖 올라오는 귀신 텍스처
+    // 창밖 운동장을 걸어와 들여다보는 교복 귀신 전신
+    winGhostMat.map = ghostTex;
+    winGhostMat.emissiveMap = ghostTex;
+    winGhostMat.needsUpdate = true;
+    // 문틀 빼꼼 귀신 텍스처
     const pTex = peekerGhostTexture(img);
     peekerMat.map = pTex;
     peekerMat.emissiveMap = pTex;
     peekerMat.needsUpdate = true;
-    winGhostMat.map = pTex;
-    winGhostMat.emissiveMap = pTex;
-    winGhostMat.needsUpdate = true;
-  });
-  loadImage('assets/school-nightmare/stalker.jpg', (img) => {
-    stalkerTex = chromaKeyBlackTexture(img, 512, 768, 20);
   });
 
   // 시선 반응 "문틀 빼꼼 귀신" (복도 벽에서 고개만 빼꼼 내밀다, 손전등으로 똑바로 쳐다보면 휙 숨어요!)
@@ -333,15 +392,14 @@ function build(ctx) {
     return [p.x + dir.x * d, p.z + dir.z * d];
   };
 
-  // 움직이는 귀신 연출: 다가오기(creep), 가로질러 지나가기(cross), 돌진(rush)
+  // 움직이는 교복 귀신 연출: 다가오기(creep), 가로질러 지나가기(cross), 돌진(rush)
   function startGhostMove(spec) {
     if (!ctx.scare) {
       sound.play('whisper');
       return;
     }
-    const chosen = spec.stalker ? stalkerTex : ghostTex;
-    ghostMat.map = chosen;
-    ghostMat.emissiveMap = chosen;
+    ghostMat.map = ghostTex;
+    ghostMat.emissiveMap = ghostTex;
     ghostMat.needsUpdate = true;
     ghost.position.set(spec.x, 0, spec.z);
     ghost.visible = true;
@@ -1521,6 +1579,27 @@ function build(ctx) {
         L.l.intensity = L.base * v;
         L.tube.material.emissiveIntensity = L.base > 0 ? 1.15 * v : 0;
       });
+
+      // 창밖 3D 빗줄기 낙하 + 간헐적 번개 번쩍임
+      const rAttr = rainGeo.attributes.position;
+      for (let i = 0; i < rainCount; i++) {
+        let ry = rAttr.getY(i) - dt * 6.5;
+        if (ry < 0) ry = 4.2;
+        rAttr.setY(i, ry);
+      }
+      rAttr.needsUpdate = true;
+
+      lightningT -= dt;
+      if (lightningT <= 0) {
+        lightningT = 14 + Math.random() * 18;
+        lightningFlash = 0.22;
+      }
+      if (lightningFlash > 0) {
+        lightningFlash = Math.max(0, lightningFlash - dt);
+        lightningLight.intensity = Math.random() < 0.7 ? 26 : 6;
+      } else {
+        lightningLight.intensity = 0;
+      }
 
       // CCTV 녹화 불빛 깜빡임 + 벽시계 역회전(공포 경보 시) + 붉은 재 입자 부유
       const now = performance.now();
