@@ -976,21 +976,27 @@ function build(ctx) {
   let postDoor = null;
   {
     const g = new THREE.Group(); g.position.set(-0.3, 0, 7.25); g.rotation.y = Math.PI; scene.add(g);
-    // 앞: 우체통 사진. 몸통은 빨간 철판 상자 + 둥근 지붕 (앞면은 비워서 문을 열면 속이 보여요)
+    // 앞: 우체통 사진. 문 자리만 비우고 위·아래·양옆 네 조각으로 붙여요 (문을 열면 구멍 너머로 속이 보이고 손이 닿아요)
+    // 몸통은 빨간 철판 상자 + 둥근 지붕 (몸통 앞면은 비워 둬요)
     const PW = 0.62, PH = 1.46;
-    const front = cutPlane('postbox.webp', PW, PH, { roughness: 0.45, metalness: 0.15 }); front.position.set(0, PH / 2, 0.226); g.add(front);
+    const U0 = 0.145, U1 = 0.86, V0 = 0.15, V1 = 0.44;   // 사진 속 수거문 자리
+    for (const [u0, u1, v0, v1] of [[0, 1, 0, V0], [0, 1, V1, 1], [0, U0, V0, V1], [U1, 1, V0, V1]]) {
+      const pc = uvCrop(cutPlane('postbox.webp', PW * (u1 - u0), PH * (v1 - v0), { roughness: 0.45, metalness: 0.15 }), u0, u1, v0, v1);
+      pc.position.set(-PW / 2 + PW * (u0 + u1) / 2, PH * (v0 + v1) / 2, 0.226); g.add(pc);
+    }
     const none = new THREE.MeshBasicMaterial({ visible: false });
     const bodyM = redSet(1, 1.4);
     const body = new THREE.Mesh(new THREE.BoxGeometry(0.56, 1.18, 0.45), [bodyM, bodyM, bodyM, bodyM, none, bodyM]); body.position.y = 0.59; body.castShadow = true; g.add(body);
+    body.geometry.groups = body.geometry.groups.filter((gr) => gr.materialIndex !== 4);   // 앞면은 아예 빼요 (안 보이는 면도 조준 광선을 막으니까요)
     const dome = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.45, 24, 1, false, -Math.PI / 2, Math.PI), redPaint); dome.rotation.x = Math.PI / 2; dome.position.y = 1.18; g.add(dome);
     box(g, 0.6, 0.12, 0.48, blackIron, 0, 0.06, 0, false);
     // 속 (문을 열면 보이는 어두운 안쪽)
     const inner = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.44, 0.4), mat('#1a0806', { roughness: 0.9, side: THREE.BackSide })); inner.position.set(0, 0.43, 0.02); g.add(inner);
     const pl = paperBoard(0.2, 0.12, 300, (gg, W, Hh) => { gg.globalCompositeOperation = 'multiply'; gg.fillStyle = 'rgba(181,31,26,0.95)'; gg.font = 'bold 60px ' + SERIF; gg.textAlign = 'center'; gg.fillText('우 편', W / 2, Hh * 0.5); gg.fillStyle = 'rgba(40,32,28,0.9)'; gg.font = '34px ' + SERIF; gg.fillText('수거 09:00', W / 2, Hh * 0.88); gg.globalCompositeOperation = 'source-over'; }); pl.position.set(0, 0.97, 0.232); g.add(pl);
     // 수거문: 사진에서 문 자리만 잘라 같은 자리에 겹쳐 두고, 오른쪽 경첩으로 열려요
-    const DW = 0.44, DH = 0.42, DY = 0.43;
-    const hinge = new THREE.Group(); hinge.position.set(0.222, DY, 0.23); g.add(hinge);
-    postDoor = uvCrop(cutPlane('postbox.webp', DW, DH, { roughness: 0.45, metalness: 0.15 }), 0.145, 0.86, 0.15, 0.44);
+    const DW = PW * (U1 - U0), DH = PH * (V1 - V0), DY = PH * (V0 + V1) / 2;
+    const hinge = new THREE.Group(); hinge.position.set(-PW / 2 + PW * U1, DY, 0.23); g.add(hinge);
+    postDoor = uvCrop(cutPlane('postbox.webp', DW, DH, { roughness: 0.45, metalness: 0.15 }), U0, U1, V0, V1);
     postDoor.position.set(-DW / 2, 0, 0); hinge.add(postDoor);
     const doorBack = new THREE.Mesh(new THREE.PlaneGeometry(DW, DH), redSet(0.4, 0.4)); doorBack.rotation.y = Math.PI; doorBack.position.set(-DW / 2, 0, -0.003); hinge.add(doorBack);
     const dh = hitBox(g, 0.56, 1.2, 0.2, 0, 0.7, 0.25); dh.name = 'postbox';
