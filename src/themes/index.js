@@ -13,6 +13,7 @@ export const THEME_FILES = [
   './bikini-abyss.js',
   './smart-home.js',
   './pyongyang-hotel.js',
+  './sky-bakery.js',
 ];
 
 // 각 파일을 불러와서 테마 목록을 돌려줘요. 불러오지 못한 테마는 "오류로 쉬는 중"으로 남겨요.
