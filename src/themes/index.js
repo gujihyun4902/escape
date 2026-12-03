@@ -7,6 +7,8 @@ export const THEME_FILES = [
   './school-nightmare.js',
   './night-train.js',
   './mudang.js',
+  './deep-station.js',
+  './royal-archive.js',
 ];
 
 // 각 파일을 불러와서 테마 목록을 돌려줘요. 불러오지 못한 테마는 "오류로 쉬는 중"으로 남겨요.
