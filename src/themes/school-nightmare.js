@@ -1033,17 +1033,48 @@ function build(ctx) {
   fallenChair.rotation.x = Math.PI / 2 - 0.15;
   fallenChair.position.y = 0.24;
 
-  // 입체 3D 조각 석고상 (어깨 단면·목·각진 턱·코·눈썹뼈·곱슬머리까지 입체로 조각! 사물함 열쇠를 집으면 내 바로 등 뒤로 순간이동!)
-  box(scene, 0.44, 0.92, 0.44, woodMat, -5.45, 0.46, -5.35);
-  ctx.collider(-5.7, -5.2, -5.6, -5.1);
-  const plasterHead = buildSculptedBust3D(THREE);
-  plasterHead.position.set(-5.45, 0.92, -5.35);
+  // 실사 고전 석고상 + 받침대 그룹 (사물함 열쇠를 집으면 받침대째 내 바로 등 뒤로 이동 + 눈이 텅 비고 금이 간 저주 버전으로 변해요!)
+  const bustGroup = new THREE.Group();
+  bustGroup.position.set(-5.45, 0, -5.35);
+  scene.add(bustGroup);
+  box(bustGroup, 0.44, 0.92, 0.44, woodMat, 0, 0.46, 0);
+  const bustCol = ctx.collider(-5.7, -5.2, -5.6, -5.1);
+
+  let bustNormalTex = fallbackGhostTexture();
+  let bustCursedTex = fallbackGhostTexture();
+  const bustMat = new THREE.MeshStandardMaterial({
+    map: bustNormalTex,
+    transparent: true,
+    alphaTest: 0.2,
+    side: THREE.DoubleSide,
+    roughness: 0.72,
+    emissive: new THREE.Color('#5A1212'),
+    emissiveMap: bustNormalTex,
+    emissiveIntensity: 0.0,
+  });
+  const plasterHead = new THREE.Mesh(new THREE.PlaneGeometry(0.58, 0.74), bustMat);
+  plasterHead.position.set(0, 1.29, 0);
   plasterHead.name = 'plasterHead';
-  scene.add(plasterHead);
+  bustGroup.add(plasterHead);
+
+  // 뒤돌아 석고상을 마주치는 순간 턱 아래에서 붉게 번쩍이는 공포 하부 조명!
+  const bustLight = new THREE.PointLight(0xff1e18, 0, 3.8, 2);
+  bustLight.position.set(0, 1.02, 0.35);
+  bustGroup.add(bustLight);
+  let bustShocked = false;
+
+  loadImage('assets/school-nightmare/bust.jpg', (img) => {
+    bustNormalTex = bustPhotoTexture(img, false);
+    bustCursedTex = bustPhotoTexture(img, true);
+    const tex = deskShifted && ctx.scare ? bustCursedTex : bustNormalTex;
+    bustMat.map = tex;
+    bustMat.emissiveMap = tex;
+    bustMat.needsUpdate = true;
+  });
   B.look(plasterHead, '석고상 보기', () =>
     deskShifted && ctx.scare
-      ? '분명 저쪽 구석 받침대에 있던 석고상인데… 어느새 내 바로 등 뒤까지 다가와 있어요!'
-      : '미술실 고전 석고상이에요… 방금 전보다 고개가 이쪽으로 돌아가 있는 것 같아요.'
+      ? '석고상에 금이 가고 두 눈이 검게 파인 채… 내 바로 등 뒤까지 다가와 있어요!'
+      : '코가 깨진 고전 석고상이에요… 방금 전보다 고개가 이쪽으로 돌아가 있는 것 같아요.'
   );
 
   // 좌석 배정표
@@ -1181,11 +1212,16 @@ function build(ctx) {
     when: () => lockerCab.isOpen,
     onTake: () => {
       s.radioKey = true;
-      // 열쇠를 집고 뒤돌아보면: 석고상이 받침대에서 사라져 내 바로 등 뒤에 서 있고, 칠판과 의자 배치가 변해 있어요!
+      // 열쇠를 집고 뒤돌아보면: 석고상이 받침대째 사라져 내 바로 등 뒤로 이동 + 눈이 검게 파이고 금이 간 저주 버전으로 변형!
       if (ctx.scare && !deskShifted) {
         deskShifted = true;
-        plasterHead.position.set(-1.35, 0.92, -3.45);
-        plasterHead.rotation.y = Math.PI;
+        bustCol.off = true;
+        bustGroup.position.set(-1.35, 0, -3.45);
+        bustGroup.rotation.y = Math.PI;
+        bustMat.map = bustCursedTex;
+        bustMat.emissiveMap = bustCursedTex;
+        bustMat.emissiveIntensity = 0.28;
+        bustMat.needsUpdate = true;
         classChair1.position.set(-3.2, 0, -1.6);
         classChair1.rotation.y = Math.PI;
         fallenChair.rotation.x = 0;
@@ -1194,8 +1230,8 @@ function build(ctx) {
         board.material.map = makeBoardTex(true);
         board.material.needsUpdate = true;
         broadcastPA('치지직… 아직 1학년 교실에 남아 있는 분… 뒤를 돌아보지 말고 나오세요…', lampClass, 2000);
-        // 석고상 순간이동으로 시선을 뺏고, 50% 확률로만 뒤돌아볼 때 돌진 (예측 불가!)
-        armBehindAmbush(0.5);
+        // 석고상 등 뒤 공포 효과로 놀래키고, 45% 확률로 귀신 돌진도 추가!
+        armBehindAmbush(0.45);
       }
     },
   });
@@ -1752,11 +1788,29 @@ function build(ctx) {
           }
         }
 
-        // 시선 반응 1: 1학년 교실 석고상 — 내가 석고상을 안 보고 있을 때 몰래 고개를 돌려 나를 쳐다봐요!
+        // 시선 반응 1: 1학년 교실 실사 석고상 — 안 볼 때 몰래 나를 향해 돌아서고, 뒤돌아 마주치는 순간 붉은 하부조명+고개 꺾임+충격음!
         if (p.x < 0 && p.z < 0) {
-          peekerTo.set(plasterHead.position.x - p.x, 0, plasterHead.position.z - p.z).normalize();
-          if (peekerDir.x * peekerTo.x + peekerDir.z * peekerTo.z < 0.25) {
-            plasterHead.rotation.y = Math.atan2(p.x - plasterHead.position.x, p.z - plasterHead.position.z);
+          peekerTo.set(bustGroup.position.x - p.x, 0, bustGroup.position.z - p.z).normalize();
+          const bDot = peekerDir.x * peekerTo.x + peekerDir.z * peekerTo.z;
+          if (bDot < 0.25) {
+            bustGroup.rotation.y = Math.atan2(p.x - bustGroup.position.x, p.z - bustGroup.position.z);
+          } else if (deskShifted && !bustShocked && ctx.scare && bDot > 0.72) {
+            // 등 뒤로 이동한 저주받은 석고상과 정면으로 눈이 마주친 순간!
+            bustShocked = true;
+            redAlert = Math.max(redAlert, 1.5);
+            sound.play('bang');
+            sound.play('sting');
+            plasterHead.rotation.z = -0.24; // 고개가 뚝 꺾여요!
+            let bt = 0;
+            ctx.anim((d) => {
+              bt += d;
+              bustLight.intensity = bt < 1.3 ? (Math.random() < 0.65 ? 9 : 1.5) : 0;
+              if (bt >= 1.3) {
+                bustLight.intensity = 1.6;
+                return true;
+              }
+              return false;
+            });
           }
         }
 
@@ -1962,66 +2016,14 @@ function windowScareTexture(img) {
   });
 }
 
-// 입체 3D 조각 석고상 (어깨·가슴 흉상 + 목 + 각진 얼굴·눈썹뼈·콧대·광대·깊은 음영 눈구멍·곱슬머리 조각)
-function buildSculptedBust3D(THREE) {
-  const g = new THREE.Group();
-  const stone = mat('#C4BEB2', { roughness: 0.82, flatShading: true });
-  const shade = mat('#221C1A', { roughness: 0.95 });
-
-  // 원형 대좌 + 허리 기둥
-  cylinder(g, 0.13, 0.15, 0.06, stone, 0, 0.03, 0, 16);
-  cylinder(g, 0.08, 0.11, 0.08, stone, 0, 0.1, 0, 14);
-  // 흉상 어깨/가슴 단면
-  const chest = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.18, 0.18), stone);
-  chest.position.set(0, 0.22, 0);
-  g.add(chest);
-  [-0.17, 0.17].forEach((sx) => {
-    const sh = new THREE.Mesh(new THREE.SphereGeometry(0.095, 10, 8), stone);
-    sh.scale.set(0.9, 0.95, 0.9);
-    sh.position.set(sx, 0.23, 0);
-    g.add(sh);
-  });
-  // 목
-  cylinder(g, 0.055, 0.068, 0.12, stone, 0, 0.35, 0.01, 12);
-  // 각진 두상 + 턱선
-  const head = new THREE.Mesh(new THREE.IcosahedronGeometry(0.115, 1), stone);
-  head.scale.set(0.84, 1.15, 0.94);
-  head.position.set(0, 0.49, 0.015);
-  g.add(head);
-  const jaw = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.08, 0.11), stone);
-  jaw.position.set(0, 0.415, 0.04);
-  g.add(jaw);
-  // 눈썹뼈 + 오뚝한 콧대 + 입술선
-  box(g, 0.14, 0.024, 0.04, stone, 0, 0.525, 0.105, false);
-  const nose = box(g, 0.024, 0.068, 0.042, stone, 0, 0.485, 0.12, false);
-  nose.rotation.x = -0.18;
-  box(g, 0.058, 0.012, 0.02, shade, 0, 0.425, 0.106, false);
-  // 눈썹뼈 아래 깊게 패인 어두운 눈구멍
-  [-0.036, 0.036].forEach((ex) => {
-    box(g, 0.032, 0.02, 0.024, shade, ex, 0.505, 0.106, false);
-  });
-  // 조각된 곱슬머리 볼륨 (윗머리 + 뒷머리)
-  [
-    [0, 0.59, 0, 0.11], [-0.075, 0.56, 0.01, 0.065], [0.075, 0.56, 0.01, 0.065],
-    [-0.05, 0.58, 0.06, 0.055], [0.05, 0.58, 0.06, 0.055], [0, 0.54, -0.07, 0.085],
-  ].forEach(([hx, hy, hz, hr]) => {
-    const tuft = new THREE.Mesh(new THREE.DodecahedronGeometry(hr, 0), stone);
-    tuft.position.set(hx, hy, hz);
-    g.add(tuft);
-  });
-  hitBox(g, 0.42, 0.7, 0.34, 0, 0.35, 0);
-  return g;
-}
-
-// 실사 고전 석고상 사진: 어두운 스튜디오 배경을 가장자리부터 깔끔하게 투명 처리해요
-function bustPhotoTexture(img) {
+// 실사 고전 석고상 사진: 어두운 배경 투명화 + cursed면 두 눈이 텅 빈 검은 구멍으로 파이고 금이 가며 검은 눈물이 흘러요!
+function bustPhotoTexture(img, cursed = false) {
   return canvasTexture(480, 620, (g, w, h) => {
     g.drawImage(img, 0, 0, w, h);
     const data = g.getImageData(0, 0, w, h);
     const d = data.data;
     const isBg = (idx) => {
       const r = d[idx], gr = d[idx + 1], b = d[idx + 2];
-      // 어둡고 차가운 회청색 스튜디오 배경만 골라내요 (따뜻한 상아색 석고상은 보존!)
       return r < 86 && gr < 90 && b < 96 && b >= r - 6;
     };
     const vis = new Uint8Array(w * h);
@@ -2042,6 +2044,45 @@ function bustPhotoTexture(img) {
       if (y < h - 1) stack.push(p + w);
     }
     g.putImageData(data, 0, 0);
+
+    if (cursed) {
+      // 저주 변형: 석고상 얼굴에 금이 가고, 두 눈이 검게 파이며 바늘 같은 눈동자와 검은 눈물이 흘러내려요
+      g.save();
+      g.globalCompositeOperation = 'source-atop';
+      g.fillStyle = 'rgba(45, 16, 16, 0.34)';
+      g.fillRect(0, 0, w, h);
+      // 텅 빈 검은 눈구멍 + 바늘 같은 흰 눈동자 + 흘러내리는 검은 눈물
+      [[188, 160], [242, 162]].forEach(([ex, ey]) => {
+        const sock = g.createRadialGradient(ex, ey, 2, ex, ey, 20);
+        sock.addColorStop(0, 'rgba(0,0,0,1)');
+        sock.addColorStop(0.65, 'rgba(4,2,2,0.96)');
+        sock.addColorStop(1, 'rgba(0,0,0,0)');
+        g.fillStyle = sock;
+        g.beginPath();
+        g.ellipse(ex, ey, 19, 13, 0, 0, Math.PI * 2);
+        g.fill();
+        g.fillStyle = '#F2F4F0';
+        g.beginPath();
+        g.arc(ex, ey, 2.6, 0, Math.PI * 2);
+        g.fill();
+        // 검은 눈물
+        g.strokeStyle = 'rgba(10,6,6,0.9)';
+        g.lineWidth = 4;
+        g.lineCap = 'round';
+        g.beginPath();
+        g.moveTo(ex, ey + 9);
+        g.bezierCurveTo(ex - 4, ey + 45, ex + 3, ey + 85, ex - 2, ey + 130);
+        g.stroke();
+      });
+      // 이마와 볼에 깊게 갈라진 균열
+      g.strokeStyle = 'rgba(12,6,6,0.88)';
+      g.lineWidth = 2.4;
+      g.beginPath();
+      g.moveTo(222, 85); g.lineTo(212, 128); g.lineTo(224, 152); g.lineTo(208, 198); g.lineTo(216, 232);
+      g.moveTo(265, 175); g.lineTo(250, 210); g.lineTo(262, 245);
+      g.stroke();
+      g.restore();
+    }
   });
 }
 
