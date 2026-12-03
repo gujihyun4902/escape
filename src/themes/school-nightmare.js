@@ -1,20 +1,28 @@
-// 난이도 중 — 밤의 구관 교사 (공포 · 붉은 그림자 복도 분위기 · 손전등 · 방 5개 · 퍼즐 8개)
+// 난이도 최상 — 밤의 구관 교사 (공포 · 붉은 그림자 복도 · 손전등 배터리 · 힌트 없음 · 방 5개 · 퍼즐 10개)
 // 교무실(시작) · 1학년 교실 · 중앙 복도 · 방송실 · 숙직실, 출구는 중앙 복도 북쪽 현관 출구예요.
 //
-// 퍼즐 순서와 정답:
-//  1. 교무실: 책상 위 황동 열쇠 줍기 + 방송 점검표(1번 회로를 먼저 켬) + 기념패(1997. 05. 12) + 야간 자율학습 안내(4반)
+// 퍼즐 순서와 정답 (총 10개):
+//  1. 교무실 철제 서류함(766): 기념패(1997. 05. 12) + 당직 인계서("개교 연도 뒤 세 자리를 거꾸로 읽고, 9는 6으로 뒤집음")
+//     → 997 → 거꾸로 799 → 9를 6으로 766 (폐교 공고 1994는 미끼) → 황동 열쇠
 //  2. 1학년 교실 문: 황동 열쇠로 열기
-//  3. 중앙 복도 문(0512): 1학년 교실 칠판 메모("구관 개교 월·일 네 자리") + 교무실 기념패(05.12) → 복도 키패드 또는 문에 0512
-//  4. 1학년 교실 사물함(483): 사물함 안내("학급 · 사물함 · 분단 순") + 교무실 안내판(4반) + 복도 공지(8번) + 1학년 교실 자리표(3번 분단) → 방송실 열쇠
+//  3. 중앙 복도 출입 번호(4956): 1학년 교실 책상 밑 숨겨진 쪽지(앉아서 확인, "개교 월·일 각 자리에 자율학습 학급 번호를 더함")
+//     + 교무실 기념패(0512) + 교무실 안내판(4반, 취소된 7반은 미끼) → 0+4, 5+4, 1+4, 2+4 = 4956
+//  4. 1학년 교실 사물함 바퀴 자물쇠(834): 사물함 옆 시간표("복도 사물함 → 교실 분단 → 교무실 학급 순")
+//     + 복도 공지(8번, 폐쇄 2번은 미끼) + 자리표(3번 분단) + 교무실 안내판(4반) → 834 → 방송실 열쇠
 //  5. 방송실 문: 방송실 열쇠로 열기
-//  6. 방송실 배전반(1 → 3 → 2): 교무실 점검표(1번 먼저) + 방송실 메모(1번 다음 3번) + 복도 공지(2번 마지막) → 보조등 점등 & 벽면 표식(19) 드러남
-//  7. 숙직실 문(1994): 방송실 벽면 표식(앞자리 19) + 1학년 교실 시력 측정표(94) → 숙직실 키패드 또는 문에 1994
-//  8. 숙직실 호출 벨(3 → 1 → 4 → 2): 야간 순찰 일지 순서대로 호출 벨 누르기 → 철제 금고 열림 → 현관 카드키 → 중앙 복도 북쪽 현관 출구 단말기
+//  6. 방송실 배전반 4회로 순서(4 → 1 → 3 → 2): 교무실 점검표("1번은 4번 바로 다음") + 복도 공지("2번은 마지막")
+//     + 방송실 메모("3번은 1번과 2번 사이") → 붉은 비상등 점등 & 거울 반전 벽면 표식(37) 드러남
+//  7. 숙직실 출입 번호(3784): 방송실 거울 반전 표식(좌우 뒤집힌 37) + 1학년 교실 시력표(오른쪽 눈 기준 84, 왼쪽 94는 미끼) → 3784
+//  8. 숙직실 현관 전력 차단기 레버(▲▼▼▲): 칠판·복도 암호("1번 올림, 2·3번은 1번과 반대, 4번은 2번과 반대") → 현관 단말기 전력 복구
+//  9. 숙직실 호출 벨(2 → 4 → 1 → 3): 순찰 일지("1학년 교실 → 숙직실 → 교무실 → 방송실")
+//     + 벨 배선표(교무실 1 · 1학년 교실 2 · 방송실 3 · 숙직실 4) → 철제 금고 열림 → 현관 카드키
+// 10. 중앙 복도 북쪽 현관 출구: 전력 복구 + 현관 카드키로 카드 단말기 해제 → 탈출
 import { canvasTexture, mat, box, cylinder, tween, hitBox, labelPlane } from '../kit.js';
 import { builder, keyMesh, paperMesh } from '../build.js';
 
 const H = 3.0;
 const X0 = -6, X1 = 9, Z0 = -6, Z1 = 6;
+const DRAIN = 0.14; // 손전등 배터리 소모 속도 (%/초)
 
 const ROOMS = [
   { name: '교무실', x0: -6, x1: 0, z0: 0, z1: 6 },
@@ -26,9 +34,9 @@ const ROOMS = [
 
 export default {
   id: 'school-nightmare',
-  level: '중',
+  level: '최상',
   name: '밤의 구관 교사',
-  desc: '공포 · 붉은 어둠 · 손전등 · 방 5개 · 퍼즐 8개 · 30~40분',
+  desc: '공포 · 최상 · 붉은 어둠 · 손전등 배터리 · 방 5개 · 퍼즐 10개 · 50~70분',
   author: '구관 야간 당직',
   ready: true,
   scary: true,
@@ -45,33 +53,40 @@ function build(ctx) {
   const { THREE, scene, camera, sound } = ctx;
   const B = builder(ctx, { H });
   const s = {
+    facultyBox: false,
     classKey: false,
     corridor: false,
     locker: false,
     radioKey: false,
     power: false,
     duty: false,
+    exitPower: false,
     bell: false,
     gateKey: false,
     exit: false,
     scareHall: false,
     scareRadio: false,
+    scareEscape: false,
   };
+  let battery = 100;
   let blackout = 0;
+  let redAlert = 0; // 깜놀 직후 붉은 조명 광란 점멸 + 카메라 떨림 타이머
+  let ghostRush = null; // 플레이어 쪽으로 돌진하는 귀신 상태
+  let stalkT = 45; // 랜덤 공포 이벤트 타이머 (첫 발동 45초, 이후 55~95초 간격)
   const timers = [];
   const later = (ms, fn) => timers.push(setTimeout(fn, ms));
 
-  // 공포 배경음 레이어 (공용 audio.js를 건드리지 않고 테마 내부에서 절차적으로 생성해요)
+  // 공포 배경음 레이어 (불협화음 드론 + 어긋난 차임벨 + 발소리 + 심장 박동)
   const horrorAudio = createHorrorAudio();
 
   // ---------- 그림자 복도 스타일 짙은 검붉은 어둠 & 안개 ----------
-  scene.background = new THREE.Color('#090102');
-  scene.fog = new THREE.FogExp2(0x160204, 0.11);
+  scene.background = new THREE.Color('#080102');
+  scene.fog = new THREE.FogExp2(0x160204, 0.115);
 
-  scene.add(new THREE.HemisphereLight(0x6e1418, 0x0d0203, 0.18));
+  scene.add(new THREE.HemisphereLight(0x661016, 0x0a0102, 0.16));
 
-  // 따뜻한 호박색 손전등(그림자 1개) — 붉은 어둠을 가르는 등불 느낌이에요
-  const torch = new THREE.SpotLight(0xffc478, 48, 18, 0.46, 0.56, 2);
+  // 따뜻한 호박색 손전등(그림자 1개)
+  const torch = new THREE.SpotLight(0xffc070, 50, 18, 0.45, 0.56, 2);
   torch.position.set(0.12, -0.12, 0);
   torch.castShadow = true;
   torch.shadow.mapSize.set(512, 512);
@@ -81,13 +96,13 @@ function build(ctx) {
   camera.add(torch, torchTarget);
   torch.target = torchTarget;
 
-  // 방마다 붉게 깜빡이는 천장등 (그림자 복도 스타일 붉은 비상등/저주받은 불빛)
+  // 방마다 붉게 깜빡이는 천장등
   const lamps = [];
-  function addRedLamp(x, z, base = 3.2, alongZ = false, tint = 0xe01c22) {
+  function addRedLamp(x, z, base = 3.0, alongZ = false, tint = 0xe01820) {
     const tubeMat = new THREE.MeshStandardMaterial({
-      color: '#4A1818',
+      color: '#481414',
       emissive: new THREE.Color(tint),
-      emissiveIntensity: base > 0 ? 1.1 : 0,
+      emissiveIntensity: base > 0 ? 1.15 : 0,
     });
     const tube = box(scene, alongZ ? 0.14 : 1.0, 0.05, alongZ ? 1.0 : 0.14, tubeMat, x, H - 0.04, z, false);
     const l = new THREE.PointLight(tint, base, 9.5, 2);
@@ -97,20 +112,42 @@ function build(ctx) {
     lamps.push(L);
     return L;
   }
-  addRedLamp(-3.0, 3.0, 3.2, false, 0xd8221e);      // 교무실
-  addRedLamp(-3.0, -3.0, 2.8, false, 0xc8161a);     // 1학년 교실
-  addRedLamp(1.5, 2.5, 3.6, true, 0xe8141c);        // 중앙 복도 남쪽
-  addRedLamp(1.5, -3.2, 4.4, true, 0xf01820);       // 중앙 복도 북쪽(출구 앞 강한 붉은 빛)
-  const lampRadio = addRedLamp(6.0, 3.0, 0.0, false, 0xff5a48); // 방송실 (배전반을 풀면 켜져요)
-  addRedLamp(6.0, -3.0, 3.0, false, 0xd82c20);      // 숙직실
+  addRedLamp(-3.0, 3.0, 3.0, false, 0xd81e1a);
+  addRedLamp(-3.0, -3.0, 2.6, false, 0xc81418);
+  addRedLamp(1.5, 2.5, 3.6, true, 0xe8121a);
+  addRedLamp(1.5, -3.2, 4.5, true, 0xf2161e);
+  const lampRadio = addRedLamp(6.0, 3.0, 0.0, false, 0xff5242);
+  addRedLamp(6.0, -3.0, 2.8, false, 0xd8281e);
+
+  // 손전등 예비 건전지 (방 3곳에 배치)
+  function addBattery(x, y, z, name, parent = scene) {
+    const b = new THREE.Group();
+    b.position.set(x, y + 0.018, z);
+    b.rotation.z = Math.PI / 2;
+    b.name = name;
+    parent.add(b);
+    cylinder(b, 0.018, 0.018, 0.075, mat('#C89828', { metalness: 0.55 }), 0, 0, 0, 12);
+    cylinder(b, 0.019, 0.019, 0.026, mat('#1E1E1E'), 0, -0.025, 0, 12);
+    hitBox(b, 0.16, 0.16, 0.16);
+    ctx.interact(b, {
+      prompt: () => (b.visible ? '건전지 줍기' : null),
+      use: () => {
+        b.visible = false;
+        battery = Math.min(100, battery + 45);
+        sound.play('pickup');
+        ctx.ui.toast('손전등 건전지를 갈아 끼웠어요. (+45%)');
+      },
+    });
+    return b;
+  }
 
   // ---------- 낡고 어두운 구관 목재·벽지 텍스처 ----------
   const floorTex = darkSchoolFloorTexture();
   const ceilTex = darkCeilingTexture();
   const wallMat = (len) => mat(0xffffff, { map: darkSchoolWallTexture(Math.max(1, len / 2.4)), roughness: 0.92 });
   const woodMat = mat(0xffffff, { map: darkWoodTexture(), roughness: 0.8 });
-  const metalMat = mat('#3A3E42', { metalness: 0.55, roughness: 0.5 });
-  const darkMat = mat('#161416', { metalness: 0.65, roughness: 0.45 });
+  const metalMat = mat('#363A3E', { metalness: 0.55, roughness: 0.5 });
+  const darkMat = mat('#141214', { metalness: 0.65, roughness: 0.45 });
   const doorTex = darkSchoolDoorTexture();
   const doorMat = mat(0xffffff, { map: doorTex, roughness: 0.75 });
 
@@ -131,61 +168,193 @@ function build(ctx) {
   ]);
   B.wall('x', 0, 3, 9, wallMat);
 
-  // 방 명패
-  B.sign('1학년 교실', -3, 2.38, 0.08, '+z', 0.72, 0.18, { bg: '#C8BEB0', color: '#1A1210' });
-  B.sign('교무실', -3, 2.38, -0.08, '-z', 0.6, 0.18, { bg: '#C8BEB0', color: '#1A1210' });
-  B.sign('중앙 복도', -0.08, 2.38, 3, '-x', 0.68, 0.18, { bg: '#C8BEB0', color: '#1A1210' });
-  B.sign('교무실', 0.08, 2.38, 3, '+x', 0.6, 0.18, { bg: '#C8BEB0', color: '#1A1210' });
-  B.sign('방송실', 2.92, 2.38, 3, '-x', 0.6, 0.18, { bg: '#C8BEB0', color: '#1A1210' });
-  B.sign('숙직실', 2.92, 2.38, -3, '-x', 0.6, 0.18, { bg: '#C8BEB0', color: '#1A1210' });
+  B.sign('1학년 교실', -3, 2.38, 0.08, '+z', 0.72, 0.18, { bg: '#C6BCB0', color: '#1A1210' });
+  B.sign('교무실', -3, 2.38, -0.08, '-z', 0.6, 0.18, { bg: '#C6BCB0', color: '#1A1210' });
+  B.sign('중앙 복도', -0.08, 2.38, 3, '-x', 0.68, 0.18, { bg: '#C6BCB0', color: '#1A1210' });
+  B.sign('교무실', 0.08, 2.38, 3, '+x', 0.6, 0.18, { bg: '#C6BCB0', color: '#1A1210' });
+  B.sign('방송실', 2.92, 2.38, 3, '-x', 0.6, 0.18, { bg: '#C6BCB0', color: '#1A1210' });
+  B.sign('숙직실', 2.92, 2.38, -3, '-x', 0.6, 0.18, { bg: '#C6BCB0', color: '#1A1210' });
 
-  // 밤창문 장식
   const winTex = nightWindowTexture();
-  B.plate(winTex, 1.8, 1.3, -3.0, 1.65, 5.93, '-z', darkMat);
-  B.plate(winTex, 1.8, 1.3, 6.0, 1.65, 5.93, '-z', darkMat);
+  let winScareTex = winTex;
+  const winFaculty = B.plate(winTex, 1.85, 1.32, -3.0, 1.65, 5.93, '-z', darkMat);
+  const winRadio = B.plate(winTex, 1.85, 1.32, 6.0, 1.65, 5.93, '-z', darkMat);
+  B.look(winFaculty, '창밖 보기', () =>
+    (s.facultyBox || s.corridor) && ctx.scare
+      ? '창문 바깥에 누군가 얼굴과 두 손을 유리창에 바짝 대고 안을 들여다보고 있어요…'
+      : '빗줄기가 유리창을 타고 흘러내려요. 바깥은 붉은 안개뿐이에요.'
+  );
+  loadImage('assets/school-nightmare/window-scare.jpg', (img) => {
+    winScareTex = windowScareTexture(img);
+    if ((s.facultyBox || s.corridor) && ctx.scare) {
+      winFaculty.material.map = winScareTex;
+      winFaculty.material.emissive = new THREE.Color('#4A1818');
+      winFaculty.material.emissiveMap = winScareTex;
+      winFaculty.material.emissiveIntensity = 0.45;
+      winFaculty.material.needsUpdate = true;
+    }
+    if (s.power && ctx.scare) {
+      winRadio.material.map = winScareTex;
+      winRadio.material.emissive = new THREE.Color('#4A1818');
+      winRadio.material.emissiveMap = winScareTex;
+      winRadio.material.emissiveIntensity = 0.45;
+      winRadio.material.needsUpdate = true;
+    }
+  });
 
-  // ---------- AI 생성 공포 이미지 기반 귀신·클로즈업·복도 가면 ----------
-  // 1) 구관 교복 귀신 전신 빌보드 (assets/school-nightmare/ghost.jpg, 불러오기 전에는 폴백 사용)
+  // 바닥에 흩어진 낡은 시험지들 (화이트데이 구관 분위기 — 조준에 방해 안 되게 raycast 비활성)
+  [
+    [-3.8, 3.7, 0.4], [-2.1, 1.8, -0.7], [-4.1, -1.5, 0.9], [-1.7, -2.1, -0.3],
+    [1.1, 1.4, 0.5], [1.9, -0.8, -1.1], [1.3, -3.8, 0.2], [5.1, 2.8, 0.6], [6.4, -2.2, -0.8],
+  ].forEach(([px, pz, rot]) => {
+    const p = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.24, 0.32),
+      new THREE.MeshStandardMaterial({ color: '#CFC6B4', roughness: 0.95 })
+    );
+    p.rotation.x = -Math.PI / 2;
+    p.rotation.z = rot;
+    p.position.set(px, 0.004, pz);
+    p.raycast = () => {};
+    scene.add(p);
+  });
+
+  // ---------- AI 생성 독창적 공포 존재 2종 (교복 귀신 + 붉은 등불 야간 배회자) ----------
+  let ghostTex = fallbackGhostTexture();
+  let stalkerTex = fallbackGhostTexture();
   const ghostMat = new THREE.MeshStandardMaterial({
-    map: fallbackGhostTexture(),
+    map: ghostTex,
     transparent: true,
-    alphaTest: 0.18,
+    alphaTest: 0.16,
     side: THREE.DoubleSide,
     roughness: 0.9,
-    emissive: new THREE.Color('#D8A8A8'),
-    emissiveMap: fallbackGhostTexture(),
-    emissiveIntensity: 0.28,
+    emissive: new THREE.Color('#E8A4A4'),
+    emissiveMap: ghostTex,
+    emissiveIntensity: 0.42,
   });
-  const ghostGeo = new THREE.PlaneGeometry(1.15, 1.92);
-  ghostGeo.translate(0, 0.96, 0);
+  const ghostGeo = new THREE.PlaneGeometry(1.22, 1.98);
+  ghostGeo.translate(0, 0.99, 0);
   const ghost = new THREE.Mesh(ghostGeo, ghostMat);
   ghost.visible = false;
   ghost.name = 'ghost';
+  ghost.raycast = () => {};
   scene.add(ghost);
 
   loadImage('assets/school-nightmare/ghost.jpg', (img) => {
-    const tex = chromaKeyBlackTexture(img, 512, 768);
-    ghostMat.map = tex;
-    ghostMat.emissiveMap = tex;
+    ghostTex = chromaKeyBlackTexture(img, 512, 768, 22);
+    ghostMat.map = ghostTex;
+    ghostMat.emissiveMap = ghostTex;
     ghostMat.needsUpdate = true;
+    // 문틀 빼꼼 귀신 텍스처 (상반신·얼굴만 크롭해서 옆으로 빼꼼 내밀게)
+    const pTex = peekerGhostTexture(img);
+    peekerMat.map = pTex;
+    peekerMat.emissiveMap = pTex;
+    peekerMat.needsUpdate = true;
+  });
+  loadImage('assets/school-nightmare/stalker.jpg', (img) => {
+    stalkerTex = chromaKeyBlackTexture(img, 512, 768, 20);
   });
 
-  function showGhost(x, z, ms = 850, snd = 'bang') {
+  // 시선 반응 "문틀 빼꼼 귀신" (복도 벽에서 고개만 빼꼼 내밀다, 손전등으로 똑바로 쳐다보면 휙 숨어요!)
+  const peekerMat = new THREE.MeshStandardMaterial({
+    map: fallbackGhostTexture(),
+    transparent: true,
+    alphaTest: 0.16,
+    side: THREE.DoubleSide,
+    roughness: 0.9,
+    emissive: new THREE.Color('#E0A8A8'),
+    emissiveMap: fallbackGhostTexture(),
+    emissiveIntensity: 0.45,
+  });
+  const peeker = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.72), peekerMat);
+  peeker.position.set(0.28, 1.62, -2.05);
+  peeker.rotation.z = -0.32;
+  peeker.visible = ctx.scare;
+  peeker.raycast = () => {};
+  scene.add(peeker);
+  let peekerState = 'wait'; // wait → hiding → gone
+  const peekerDir = new THREE.Vector3();
+  const peekerTo = new THREE.Vector3();
+
+  // 공중에 천천히 떠다니는 붉은 재/먼지 입자 (사일런트 힐·그림자 복도 분위기)
+  const dustCount = 120;
+  const dustPos = new Float32Array(dustCount * 3);
+  for (let i = 0; i < dustCount; i++) {
+    dustPos[i * 3] = X0 + Math.random() * (X1 - X0);
+    dustPos[i * 3 + 1] = 0.25 + Math.random() * (H - 0.5);
+    dustPos[i * 3 + 2] = Z0 + Math.random() * (Z1 - Z0);
+  }
+  const dustGeo = new THREE.BufferGeometry();
+  dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
+  const dustPoints = new THREE.Points(
+    dustGeo,
+    new THREE.PointsMaterial({ color: '#FF5248', size: 0.032, transparent: true, opacity: 0.48 })
+  );
+  dustPoints.raycast = () => {};
+  scene.add(dustPoints);
+
+  const aheadPos = (d) => {
+    const p = ctx.player();
+    const dir = new THREE.Vector3();
+    camera.getWorldDirection(dir);
+    dir.y = 0;
+    dir.normalize();
+    return [p.x + dir.x * d, p.z + dir.z * d];
+  };
+
+  function showGhost(x, z, ms = 850, snd = 'bang', alertSec = 1.2, useStalker = false) {
     if (!ctx.scare) {
       sound.play('whisper');
       return;
     }
+    const chosen = useStalker ? stalkerTex : ghostTex;
+    ghostMat.map = chosen;
+    ghostMat.emissiveMap = chosen;
+    ghostMat.needsUpdate = true;
     ghost.position.set(x, 0, z);
     const p = ctx.player();
     ghost.rotation.y = Math.atan2(p.x - x, p.z - z);
     ghost.visible = true;
+    redAlert = Math.max(redAlert, alertSec);
     if (snd) sound.play(snd);
     later(ms, () => {
       ghost.visible = false;
     });
   }
 
-  // 2) 클라이맥스 화면 가득 클로즈업 얼굴 + 복도 끝 그림자 복도 스타일 공포 얼굴
+  // 눈앞으로 돌진하는 깜놀 (정전 후 눈앞에 귀신이 서 있다가 0.5초 만에 사라짐)
+  function ambushScare(dist = 1.15, delayMs = 700, snd = 'sting', useStalker = false) {
+    if (!ctx.scare) {
+      sound.play('whisper');
+      return;
+    }
+    blackout = delayMs / 1000;
+    sound.play('whisper');
+    later(delayMs, () => {
+      const [gx, gz] = aheadPos(dist);
+      showGhost(gx, gz, 580, snd, 1.8, useStalker);
+    });
+  }
+
+  // 멀리서 플레이어 코앞까지 빠른 속도로 돌진하는 귀신 (그림자 복도·아웃라스트 스타일!)
+  function rushScare(useStalker = false) {
+    if (!ctx.scare || ghost.visible) return;
+    const chosen = useStalker ? stalkerTex : ghostTex;
+    ghostMat.map = chosen;
+    ghostMat.emissiveMap = chosen;
+    ghostMat.needsUpdate = true;
+    const [sx, sz] = aheadPos(4.8);
+    ghost.position.set(
+      Math.max(X0 + 0.5, Math.min(X1 - 0.5, sx)),
+      0,
+      Math.max(Z0 + 0.5, Math.min(Z1 - 0.5, sz))
+    );
+    ghost.visible = true;
+    redAlert = 2.0;
+    sound.play('sting');
+    ghostRush = { t: 0, dur: 0.62 };
+  }
+
+  // 화면 가득 클로즈업 공포 얼굴 + 중앙 복도 끝 붉은 얼굴
   const faceMat = new THREE.MeshBasicMaterial({
     map: fallbackFaceTexture(),
     depthTest: false,
@@ -196,19 +365,19 @@ function build(ctx) {
   closeFace.renderOrder = 999;
   closeFace.visible = false;
   closeFace.name = 'closeFace';
+  closeFace.raycast = () => {};
   camera.add(closeFace);
 
-  // 중앙 복도 끝(현관 출구 위쪽)에 어둠 속에서 내려다보는 붉은 공포 얼굴
   const hallMaskMat = new THREE.MeshStandardMaterial({
     map: fallbackFaceTexture(),
     transparent: true,
     alphaTest: 0.12,
     roughness: 0.7,
-    emissive: new THREE.Color('#A81818'),
+    emissive: new THREE.Color('#B81616'),
     emissiveMap: fallbackFaceTexture(),
-    emissiveIntensity: 0.75,
+    emissiveIntensity: 0.85,
   });
-  const hallMask = new THREE.Mesh(new THREE.PlaneGeometry(0.72, 0.72), hallMaskMat);
+  const hallMask = new THREE.Mesh(new THREE.PlaneGeometry(0.76, 0.76), hallMaskMat);
   hallMask.position.set(1.5, 2.02, -5.8);
   hallMask.visible = ctx.scare;
   hallMask.raycast = () => {};
@@ -224,26 +393,33 @@ function build(ctx) {
     hallMaskMat.needsUpdate = true;
   });
 
+  function flashCloseFace(ms = 420) {
+    if (!ctx.scare) {
+      sound.play('whisper');
+      return;
+    }
+    closeFace.visible = true;
+    redAlert = 2.0;
+    sound.play('sting');
+    sound.play('bang');
+    later(ms, () => {
+      closeFace.visible = false;
+    });
+  }
+
   function climaxScare() {
     if (!ctx.scare) {
       sound.play('whisper');
       ctx.ui.toast('등 뒤에서 차가운 숨결이 스쳐 지나갔어요…');
       return;
     }
-    blackout = 1.25;
+    blackout = 1.3;
     sound.play('whisper');
-    later(1250, () => {
-      closeFace.visible = true;
-      sound.play('sting');
-      sound.play('bang');
-      later(550, () => {
-        closeFace.visible = false;
-      });
-    });
+    later(1300, () => flashCloseFace(600));
   }
 
-  // ---------- 공포 데칼 (피 없이 손톱 긁힌 자국·목탄 경고 문구) ----------
-  const addDecal = (tex, w, hgt, x, y, z, face, rot = 0, parent = scene) => {
+  // ---------- 공포 데칼 (젖어 흘러내리는 먹물 공포 글씨 · 손톱 긁힌 자국) ----------
+  const addDecal = (tex, w, hgt, x, y, z, face, rot = 0, parent = scene, wet = false) => {
     const m = new THREE.Mesh(
       new THREE.PlaneGeometry(w, hgt),
       new THREE.MeshStandardMaterial({
@@ -252,7 +428,8 @@ function build(ctx) {
         depthWrite: false,
         polygonOffset: true,
         polygonOffsetFactor: -2,
-        roughness: 0.9,
+        roughness: wet ? 0.14 : 0.88,
+        metalness: wet ? 0.15 : 0,
       })
     );
     m.position.set(x, y, z);
@@ -263,21 +440,36 @@ function build(ctx) {
     return m;
   };
 
-  // 벽에 거칠게 휘갈겨 쓴 경고 문구
-  addDecal(warningTextTexture('아직 종이 안 쳤어'), 1.65, 0.45, -4.55, 2.1, 0.075, '+z', -0.04);
-  addDecal(warningTextTexture('뒤돌아보지 마'), 1.5, 0.48, -1.2, 2.1, -0.075, '-z', 0.05);
-  addDecal(warningTextTexture('복도 끝에 누가 서 있어'), 1.85, 0.48, 0.075, 2.08, -3.4, '+x', -0.03);
-  addDecal(warningTextTexture('불이 꺼지면 움직이지 마'), 1.85, 0.45, 2.925, 2.05, 0.4, '-x', 0.04);
-  addDecal(warningTextTexture('그 애 목소리가 들려'), 1.65, 0.46, 4.4, 2.1, 5.925, '-z', -0.05);
-  addDecal(warningTextTexture('나가고 싶어'), 1.25, 0.42, 1.5, 1.52, -5.85, '+z', 0.03);
+  addDecal(warningTextTexture('아직 종이 안 쳤어', 1), 1.95, 0.95, -4.45, 1.78, 0.075, '+z', -0.05, scene, true);
+  addDecal(warningTextTexture('뒤에 있어', 2), 1.85, 0.92, -1.25, 1.82, -0.075, '-z', 0.06, scene, true);
+  addDecal(warningTextTexture('도망쳐', 3), 1.7, 0.92, 0.075, 1.8, -3.4, '+x', -0.04, scene, true);
+  addDecal(warningTextTexture('불 꺼지면 멈춰', 4), 1.95, 0.92, 2.925, 1.78, 0.4, '-x', 0.05, scene, true);
+  addDecal(warningTextTexture('눈을 마주치지 마', 5), 1.95, 0.92, 4.4, 1.82, 5.925, '-z', -0.05, scene, true);
+  addDecal(warningTextTexture('살려줘', 6), 1.45, 0.86, 1.5, 1.38, -5.85, '+z', 0.04, scene, true);
 
-  // 벽을 깊게 긁은 손톱 자국들
   addDecal(scratchDecalTexture(11), 0.95, 0.72, -5.925, 1.35, -4.4, '+x', 0.05);
   addDecal(scratchDecalTexture(15), 0.85, 0.65, -0.075, 1.38, 1.2, '-x', -0.08);
   addDecal(scratchDecalTexture(19), 0.9, 0.68, 0.075, 1.32, -3.6, '+x', 0.1);
   addDecal(scratchDecalTexture(22), 0.95, 0.7, 8.925, 1.25, -2.0, '-x', -0.08);
 
   // ---------- 문 & 키패드 ----------
+  let cctvEmptyTex = fallbackPortraitTexture();
+  let cctvGhostTex = fallbackPortraitTexture();
+
+  const triggerCctvGhost = () => {
+    if (ctx.scare) {
+      cctvScreen.material.map = cctvGhostTex;
+      cctvScreen.material.needsUpdate = true;
+      winFaculty.material.map = winScareTex;
+      winFaculty.material.emissive = new THREE.Color('#4A1818');
+      winFaculty.material.emissiveMap = winScareTex;
+      winFaculty.material.emissiveIntensity = 0.45;
+      winFaculty.material.needsUpdate = true;
+      sound.play('zap');
+    }
+  };
+
+  // 퍼즐 2: 1학년 교실 문 (열면 어둠 속에 교복 귀신이 잠깐 나타나요!)
   const doorClass = B.door({
     axis: 'x',
     at: -3,
@@ -286,33 +478,27 @@ function build(ctx) {
     material: doorMat,
     opensTo: '-z',
     lock: { key: 'classKey', lockedText: '열쇠로 잠겨 있어요.' },
+    onOpen: () => {
+      later(550, () => showGhost(-3.1, -2.4, 620, 'bang', 1.4, false));
+    },
   });
   doorClass.hinge.name = 'doorClass';
 
-  let portraitNormal = fallbackPortraitTexture();
-  let portraitCursed = fallbackPortraitTexture();
-
-  const cursePortrait = () => {
-    if (ctx.scare) {
-      founderPortrait.material.map = portraitCursed;
-      founderPortrait.material.needsUpdate = true;
-    }
-  };
-
+  // 퍼즐 3: 중앙 복도 출입 번호 (4956)
   const unlockCorridor = () => {
     s.corridor = true;
     padHallLed.material.color.set('#3FBF6F');
     sound.play('unlock');
     ctx.ui.toast('철컥— 중앙 복도 문 잠금이 풀렸어요.');
     doorHall.open();
-    cursePortrait();
+    triggerCctvGhost();
   };
 
   const openHallKeypad = () => {
     ctx.ui.keypad({
       title: '구관 복도 출입 번호',
       length: 4,
-      check: (code) => code === '0512',
+      check: (code) => code === '4956',
       onSuccess: unlockCorridor,
     });
   };
@@ -324,12 +510,12 @@ function build(ctx) {
     h: 2.2,
     material: doorMat,
     opensTo: '+x',
-    lock: { code: ['0512'], title: '구관 복도 출입 번호' },
+    lock: { code: ['4956'], title: '구관 복도 출입 번호' },
     onOpen: () => {
       if (!s.corridor) {
         s.corridor = true;
         padHallLed.material.color.set('#3FBF6F');
-        cursePortrait();
+        triggerCctvGhost();
       }
     },
   });
@@ -343,6 +529,7 @@ function build(ctx) {
     use: openHallKeypad,
   });
 
+  // 퍼즐 5: 방송실 문
   const doorRadio = B.door({
     axis: 'z',
     at: 3,
@@ -354,7 +541,6 @@ function build(ctx) {
   });
   doorRadio.hinge.name = 'doorRadio';
 
-  // 방송실 문 간유리 너머 그림자
   const shadowMat = new THREE.MeshBasicMaterial({
     map: doorSilhouetteTexture(),
     transparent: true,
@@ -366,20 +552,21 @@ function build(ctx) {
   radioDoorShadow.rotation.y = Math.PI;
   doorRadio.hinge.add(radioDoorShadow);
 
+  // 퍼즐 7: 숙직실 출입 번호 (3784)
   const unlockDuty = () => {
     s.duty = true;
     padDutyLed.material.color.set('#3FBF6F');
     sound.play('unlock');
     ctx.ui.toast('숙직실 문 잠금이 풀렸어요.');
     doorDuty.open();
-    later(650, () => showGhost(7.3, -3.1, 820, 'bang'));
+    later(600, () => showGhost(7.3, -3.1, 780, 'bang', 1.6, true));
   };
 
   const openDutyKeypad = () => {
     ctx.ui.keypad({
       title: '숙직실 출입 번호',
       length: 4,
-      check: (code) => code === '1994',
+      check: (code) => code === '3784',
       onSuccess: unlockDuty,
     });
   };
@@ -391,12 +578,12 @@ function build(ctx) {
     h: 2.2,
     material: doorMat,
     opensTo: '+x',
-    lock: { code: ['1994'], title: '숙직실 출입 번호' },
+    lock: { code: ['3784'], title: '숙직실 출입 번호' },
     onOpen: () => {
       if (!s.duty) {
         s.duty = true;
         padDutyLed.material.color.set('#3FBF6F');
-        later(650, () => showGhost(7.3, -3.1, 820, 'bang'));
+        later(600, () => showGhost(7.3, -3.1, 780, 'bang', 1.6, true));
       }
     },
   });
@@ -416,28 +603,69 @@ function build(ctx) {
   box(scene, 0.45, 2.1, 1.8, woodMat, -5.7, 1.05, 1.2);
   ctx.collider(-5.94, -5.45, 0.3, 2.1);
 
-  const classKey = keyMesh('#D4AF37', 0.95);
-  classKey.position.set(-4.5, 0.85, 2.45);
-  classKey.name = 'classKey';
-  scene.add(classKey);
-  B.item(classKey, {
-    id: 'classKey',
-    name: '황동 열쇠',
-    icon: '🔑',
-    onTake: () => {
-      s.classKey = true;
-    },
-  });
+  // 예비 건전지 ① (교무실 책상 위 구석)
+  addBattery(-5.0, 0.82, 2.7, 'bat1');
 
-  const noteFaculty = paperMesh('방송 점검표', -3.6, 0.835, 2.5, -Math.PI / 2, '#E4DCC8', 0.28, 0.2);
+  // 당직 인계서 (퍼즐 1 단서)
+  const noteHandover = paperMesh('당직 인계서', -4.5, 0.835, 2.45, 0.15, '#E4DCC8', 0.28, 0.2);
+  noteHandover.name = 'noteHandover';
+  scene.add(noteHandover);
+  B.readable(
+    noteHandover,
+    '인계서 읽기',
+    '[교무실 야간 당직 인계서]\n\n교실 열쇠는 철제 서류함에 잠가 두었어요.\n\n서류함 비밀번호는 구관 개교 연도의\n뒤 세 자리를 거꾸로 읽은 숫자예요.\n단, 숫자 9는 거꾸로 뒤집어서 읽어야 해요.'
+  );
+
+  // 방송 점검표 (퍼즐 6 단서 ①)
+  const noteFaculty = paperMesh('방송 점검표', -3.55, 0.835, 2.5, -Math.PI / 2, '#E4DCC8', 0.28, 0.2);
   noteFaculty.name = 'noteFaculty';
   scene.add(noteFaculty);
   B.readable(
     noteFaculty,
     '점검표 읽기',
-    '[교내 방송 설비 점검표]\n\n1번 회로는 야간 안내 송출을 위해\n가장 먼저 켜 두어야 해요.\n\n나머지 회로 순서는 복도 공지와\n방송실 메모를 확인해 주세요.'
+    '[교내 방송 설비 점검표]\n\n1번 회로는 반드시 4번 회로 바로 다음에\n눌러야 전력이 안정돼요.\n\n나머지 순서 조건은 복도 공지와\n방송실 벽면 메모를 함께 확인하세요.'
   );
 
+  // 퍼즐 1: 교무실 철제 서류함 (766 → 황동 열쇠)
+  const facultyBox = B.cabinet({
+    x: -2.0,
+    z: 5.58,
+    w: 0.64,
+    h: 0.9,
+    d: 0.52,
+    face: '-z',
+    material: mat('#2E3236', { metalness: 0.55, roughness: 0.5 }),
+    doorMaterial: mat('#3A4044', { metalness: 0.5, roughness: 0.48 }),
+    shelves: [0.45],
+    lock: { code: ['766'], title: '교무실 철제 서류함' },
+    prompt: '서류함 열기',
+    onOpen: () => {
+      s.facultyBox = true;
+      ctx.ui.toast('덜컥— 철제 서류함이 열렸어요.');
+      triggerCctvGhost();
+      if (ctx.scare) {
+        blackout = 0.45;
+        sound.play('whisper');
+      }
+    },
+  });
+  facultyBox.door.name = 'facultyBoxDoor';
+
+  const classKey = keyMesh('#D4AF37', 0.95);
+  classKey.position.set(0, 0.48, 0.02);
+  classKey.name = 'classKey';
+  facultyBox.inside.add(classKey);
+  B.item(classKey, {
+    id: 'classKey',
+    name: '황동 열쇠',
+    icon: '🔑',
+    when: () => facultyBox.isOpen,
+    onTake: () => {
+      s.classKey = true;
+    },
+  });
+
+  // 구관 준공 기념패 (서쪽 벽: 1997. 05. 12)
   const plaque = B.plate(
     canvasTexture(512, 256, (g, w, h) => {
       g.fillStyle = '#241B16';
@@ -464,8 +692,30 @@ function build(ctx) {
   plaque.name = 'plaque';
   B.look(plaque, '기념패 보기', '구관 교사가 지어진 날짜가 새겨져 있어요.');
 
+  // 미끼 공고문 (서쪽 벽 남쪽: 1994년 미끼 연도)
+  const decoyNotice = B.plate(
+    canvasTexture(360, 220, (g, w, h) => {
+      g.fillStyle = '#CCC4B6';
+      g.fillRect(0, 0, w, h);
+      g.fillStyle = '#2A1816';
+      g.font = "bold 26px 'Gowun Dodum', sans-serif";
+      g.textAlign = 'center';
+      g.fillText('[구관 안전 점검 기록]', w / 2, 74);
+      g.fillText('최초 설계 : 1994년', w / 2, 148);
+      addFilmGrain(g, w, h, 20);
+    }),
+    0.72,
+    0.44,
+    -5.92,
+    1.62,
+    5.1,
+    '+x'
+  );
+  B.look(decoyNotice, '점검 기록 보기', '개교 전 설계 시기가 적힌 낡은 기록이에요.');
+
+  // 야간 자율학습 안내판 (남쪽 벽: 대상 학급 4반, 보충 학급 7반 취소 미끼)
   const classNo = B.plate(
-    canvasTexture(384, 256, (g, w, h) => {
+    canvasTexture(420, 280, (g, w, h) => {
       g.fillStyle = '#D2CCC0';
       g.fillRect(0, 0, w, h);
       g.strokeStyle = '#2B221E';
@@ -474,14 +724,20 @@ function build(ctx) {
       g.fillStyle = '#181412';
       g.font = "bold 30px 'Gowun Dodum', sans-serif";
       g.textAlign = 'center';
-      g.fillText('야간 자율학습 안내', w / 2, 88);
-      g.font = "bold 40px 'Gowun Dodum', sans-serif";
-      g.fillText('대상 학급 : 4반', w / 2, 168);
+      g.fillText('야간 자율학습 안내', w / 2, 74);
+      g.font = "bold 38px 'Gowun Dodum', sans-serif";
+      g.fillText('대상 학급 : 4반', w / 2, 148);
+      g.fillStyle = '#6A5E58';
+      g.font = "24px 'Gowun Dodum', sans-serif";
+      g.fillText('보충 학급 : 7반 (취소)', w / 2, 218);
+      g.strokeStyle = '#6E1E1E';
+      g.lineWidth = 4;
+      g.beginPath(); g.moveTo(75, 212); g.lineTo(345, 212); g.stroke();
       addFilmGrain(g, w, h, 18);
     }),
-    0.9,
-    0.58,
-    -1.2,
+    0.96,
+    0.62,
+    -0.85,
     1.72,
     5.92,
     '-z',
@@ -490,24 +746,68 @@ function build(ctx) {
   classNo.name = 'classNo';
   B.look(classNo, '안내판 보기', '야간 자율학습 대상 학급이 적혀 있어요.');
 
-  // 진짜 AI 생성 흑백 영정/교장 사진 (assets/school-nightmare/portrait.jpg)
-  const founderPortrait = B.plate(portraitNormal, 0.56, 0.74, -1.2, 1.72, 0.08, '+z', mat('#140E0C'));
-  founderPortrait.name = 'founderPortrait';
-  B.look(founderPortrait, '초상화 보기', () =>
-    s.corridor && ctx.scare
-      ? '방금 전과 달라요… 두 눈이 텅 빈 검은 구멍으로 변해 이쪽을 노려보고 있어요.'
-      : '오래된 초대 교장의 흑백 사진이에요. 눈빛이 묘하게 이쪽을 따라오는 것 같아요.'
+  // 교무실 야간 방범 CRT CCTV 모니터 (빈 복도 → 서류함 해제 시 렌즈를 노려보는 귀신 화면!)
+  const cctvGroup = new THREE.Group();
+  cctvGroup.position.set(-1.2, 1.72, 0.14);
+  scene.add(cctvGroup);
+  box(cctvGroup, 0.86, 0.64, 0.16, darkMat, 0, 0, -0.04, false);
+  const cctvScreen = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.76, 0.54),
+    new THREE.MeshBasicMaterial({ map: cctvEmptyTex })
   );
-  loadImage('assets/school-nightmare/portrait.jpg', (img) => {
-    portraitNormal = photoPortraitTexture(img, false);
-    portraitCursed = photoPortraitTexture(img, true);
-    founderPortrait.material.map = s.corridor && ctx.scare ? portraitCursed : portraitNormal;
-    founderPortrait.material.needsUpdate = true;
+  cctvScreen.position.set(0, 0.01, 0.045);
+  cctvScreen.name = 'cctvScreen';
+  cctvGroup.add(cctvScreen);
+  const cctvRecLed = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.035, 0.035),
+    new THREE.MeshBasicMaterial({ color: '#FF2020' })
+  );
+  cctvRecLed.position.set(0.35, -0.28, 0.045);
+  cctvGroup.add(cctvRecLed);
+  B.look(cctvScreen, '방범 CCTV 보기', () =>
+    (s.facultyBox || s.corridor) && ctx.scare
+      ? '방금 전까지 비어 있던 중앙 복도 카메라 바로 앞에서… 누군가 이쪽을 노려보고 있어요.'
+      : '중앙 복도를 비추는 야간 방범 모니터예요. 지지직거리며 녹화 불빛이 깜빡여요.'
+  );
+  loadImage('assets/school-nightmare/cctv-empty.jpg', (img) => {
+    cctvEmptyTex = cctvScreenTexture(img, 'CAM-02 중앙 복도  02:14');
+    if (!(s.facultyBox || s.corridor)) {
+      cctvScreen.material.map = cctvEmptyTex;
+      cctvScreen.material.needsUpdate = true;
+    }
+  });
+  loadImage('assets/school-nightmare/cctv-ghost.jpg', (img) => {
+    cctvGhostTex = cctvScreenTexture(img, 'CAM-02 신호 이상  ERR');
+    if ((s.facultyBox || s.corridor) && ctx.scare) {
+      cctvScreen.material.map = cctvGhostTex;
+      cctvScreen.material.needsUpdate = true;
+    }
   });
 
+  // 공포 경보 시 거꾸로 미친 듯이 회전하는 3D 구관 벽시계 (교무실 북쪽 벽 왼쪽)
+  const schoolClock = new THREE.Group();
+  schoolClock.position.set(-4.6, 2.38, 0.09);
+  scene.add(schoolClock);
+  cylinder(schoolClock, 0.24, 0.24, 0.04, darkMat, 0, 0, 0, 20).rotation.x = Math.PI / 2;
+  const clockDial = new THREE.Mesh(
+    new THREE.CircleGeometry(0.21, 20),
+    new THREE.MeshStandardMaterial({ color: '#D2C8B8', roughness: 0.85 })
+  );
+  clockDial.position.z = 0.024;
+  schoolClock.add(clockDial);
+  const clockHour = new THREE.Group();
+  clockHour.position.z = 0.03;
+  box(clockHour, 0.02, 0.11, 0.008, darkMat, 0, 0.045, 0, false);
+  schoolClock.add(clockHour);
+  const clockMin = new THREE.Group();
+  clockMin.position.z = 0.035;
+  box(clockMin, 0.014, 0.16, 0.008, mat('#6E1414'), 0, 0.07, 0, false);
+  schoolClock.add(clockMin);
+
   // ====================== 2. 1학년 교실 (x -6~0, z -6~0) ======================
+  // 칠판 (퍼즐 3 안내 + 퍼즐 8 차단기 암호 일부)
   const board = B.plate(
-    canvasTexture(720, 340, (g, w, h) => {
+    canvasTexture(740, 360, (g, w, h) => {
       g.fillStyle = '#14241C';
       g.fillRect(0, 0, w, h);
       for (let i = 0; i < 18; i++) {
@@ -515,20 +815,21 @@ function build(ctx) {
         g.fillRect(30 + (i * 39) % (w - 120), 25 + (i * 53) % (h - 70), 90, 26);
       }
       g.fillStyle = '#E2E4DC';
-      g.font = "bold 30px 'Gowun Dodum', sans-serif";
+      g.font = "bold 28px 'Gowun Dodum', sans-serif";
       g.textAlign = 'center';
-      g.fillText('출입 비밀번호 안내 메모', w / 2, 84);
-      g.fillText('구관 개교 월·일 네 자리로 설정해 둠', w / 2, 154);
+      g.fillText('복도 출입 번호 변경 안내', w / 2, 74);
+      g.font = "24px 'Gowun Dodum', sans-serif";
+      g.fillText('바뀐 계산법은 첫 번째 학생 책상 아래에 붙여 둠', w / 2, 134);
       g.fillStyle = '#B8C0B6';
-      g.font = "26px 'Gowun Dodum', sans-serif";
-      g.fillText('(교무실 벽면 기념패 확인)', w / 2, 224);
+      g.fillText('[현관 전력 차단기 규칙]', w / 2, 212);
+      g.fillText('1번은 올림(▲) · 2번과 3번은 1번과 반대 · 4번은 2번과 반대', w / 2, 266);
       g.fillStyle = 'rgba(220,210,200,0.45)';
       g.font = "22px 'Gowun Dodum', sans-serif";
-      g.fillText('나가지 마…', 110, 305);
+      g.fillText('뒤돌아보지 마…', 130, 326);
       addFilmGrain(g, w, h, 18);
     }),
     2.1,
-    1.0,
+    1.02,
     -3.2,
     1.62,
     -5.92,
@@ -536,16 +837,57 @@ function build(ctx) {
     woodMat
   );
   board.name = 'board';
-  B.look(board, '칠판 보기', '칠판에 출입 번호 안내가 분필로 적혀 있어요.');
+  B.look(board, '칠판 보기', '복도 번호 안내와 현관 차단기 규칙이 분필로 적혀 있어요.');
   box(scene, 2.14, 0.05, 0.1, woodMat, -3.2, 1.09, -5.88);
 
+  // 학생 책상과 의자 (첫 번째 책상 밑에 앉아서 보는 숨겨진 쪽지!)
   makeDesk(-4.6, -3.4, 0.85, 0.76, 0.56);
-  makeChair(-4.6, -2.85, 0.18);
+  makeChair(-4.05, -2.75, 0.45);
+  const underDeskNote = labelPlane('복도 번호\n계산 쪽지', 0.28, 0.18, { bg: '#E4DCC8', color: '#1A1412', size: 42 });
+  underDeskNote.position.set(-4.6, 0.56, -3.105);
+  underDeskNote.name = 'underDeskNote';
+  hitBox(underDeskNote, 0.34, 0.24, 0.1);
+  scene.add(underDeskNote);
+  B.readable(
+    underDeskNote,
+    '책상 밑 쪽지 읽기',
+    '[복도 출입 번호 계산법]\n\n교무실 기념패의 개교 월·일 네 자리에서\n각 자리 숫자에 교무실 자율학습 학급 번호를\n하나씩 더해 네 자리를 만들어요.\n(취소된 보충 학급은 제외해요)'
+  );
+
   makeDesk(-2.4, -3.4, 0.85, 0.76, 0.56);
+  // 화이트데이 스타일: 빈 책상 위 하얀 천과 국화꽃 화병 (소리 없이도 등골이 서늘한 학교 괴담 연출)
+  box(scene, 0.52, 0.012, 0.36, mat('#CFCBC2', { roughness: 0.95 }), -2.4, 0.766, -3.4, false);
+  cylinder(scene, 0.04, 0.05, 0.16, mat('#D8D4CC', { roughness: 0.4 }), -2.4, 0.85, -3.42, 12);
+  [[-0.025, 0.96, -3.43], [0.025, 0.98, -3.4], [0, 1.0, -3.45]].forEach(([dx, fy, fz]) => {
+    const fl = new THREE.Mesh(new THREE.DodecahedronGeometry(0.036, 0), mat('#ECEAE0', { roughness: 0.9 }));
+    fl.position.set(-2.4 + dx, fy, fz);
+    scene.add(fl);
+  });
   const fallenChair = makeChair(-2.3, -2.55, -0.4);
   fallenChair.rotation.x = Math.PI / 2 - 0.15;
   fallenChair.position.y = 0.24;
 
+  // 눈을 뗄 때마다 몰래 플레이어 쪽으로 고개가 돌아가는 1학년 교실 석고상!
+  const bustPedestal = box(scene, 0.44, 0.92, 0.44, woodMat, -5.45, 0.46, -5.35);
+  ctx.collider(-5.7, -5.2, -5.6, -5.1);
+  const plasterMat = mat('#C8C4BA', { roughness: 0.85 });
+  const plasterHead = new THREE.Group();
+  plasterHead.position.set(-5.45, 1.08, -5.35);
+  scene.add(plasterHead);
+  cylinder(plasterHead, 0.06, 0.14, 0.24, plasterMat, 0, -0.02, 0, 14);
+  const skull = new THREE.Mesh(new THREE.SphereGeometry(0.135, 16, 14), plasterMat);
+  skull.scale.set(0.86, 1.15, 0.95);
+  skull.position.y = 0.22;
+  plasterHead.add(skull);
+  // 텅 빈 어두운 눈구멍 (고개가 돌아간 방향이 선명하게 보여요)
+  [-0.045, 0.045].forEach((ex) => {
+    const sock = new THREE.Mesh(new THREE.SphereGeometry(0.024, 10, 8), mat('#100A0A'));
+    sock.position.set(ex, 0.24, 0.115);
+    plasterHead.add(sock);
+  });
+  B.look(plasterHead, '석고상 보기', '미술실 석고상이에요… 방금 전보다 고개가 이쪽으로 돌아가 있는 것 같아요.');
+
+  // 좌석 배정표
   const seatSign = B.plate(
     canvasTexture(300, 150, (g, w, h) => {
       g.fillStyle = '#DCD6C6';
@@ -569,8 +911,9 @@ function build(ctx) {
   seatSign.name = 'seatSign';
   B.look(seatSign, '자리표 보기', '분단 좌석 배정표가 붙어 있어요.');
 
+  // 시력 측정표 (퍼즐 7 단서: 오른쪽 눈 기준 84, 왼쪽 눈 94는 미끼)
   const eyeChart = B.plate(
-    canvasTexture(320, 512, (g, w, h) => {
+    canvasTexture(340, 520, (g, w, h) => {
       g.fillStyle = '#DFDCD0';
       g.fillRect(0, 0, w, h);
       g.strokeStyle = '#2B2624';
@@ -579,22 +922,24 @@ function build(ctx) {
       g.fillStyle = '#141212';
       g.font = "bold 34px 'Gowun Dodum', sans-serif";
       g.textAlign = 'center';
-      g.fillText('시력 측정표', w / 2, 74);
-      g.font = 'bold 72px sans-serif';
-      g.fillText('C  E', w / 2, 168);
-      g.font = 'bold 48px sans-serif';
-      g.fillText('3  8  5', w / 2, 240);
-      g.font = 'bold 30px sans-serif';
-      g.fillText('E  C  U  M', w / 2, 305);
+      g.fillText('시력 측정표', w / 2, 70);
+      g.font = 'bold 68px sans-serif';
+      g.fillText('C  E', w / 2, 160);
+      g.font = 'bold 44px sans-serif';
+      g.fillText('3  8  5', w / 2, 226);
       g.fillStyle = '#2A2624';
-      g.fillRect(40, 345, w - 80, 3);
-      g.font = "bold 32px 'Gowun Dodum', sans-serif";
-      g.fillText('기준 판독 번호', w / 2, 404);
-      g.font = 'bold 54px Georgia, serif';
-      g.fillText('94', w / 2, 468);
+      g.fillRect(36, 266, w - 72, 3);
+      g.font = "bold 26px 'Gowun Dodum', sans-serif";
+      g.fillText('왼쪽 눈 기록 : 94', w / 2, 326);
+      g.fillStyle = '#6E1616';
+      g.font = "bold 30px 'Gowun Dodum', sans-serif";
+      g.fillText('오른쪽 눈(기준) : 84', w / 2, 412);
+      g.strokeStyle = '#6E1616';
+      g.lineWidth = 4;
+      g.beginPath(); g.ellipse(w / 2, 404, 134, 34, 0, 0, Math.PI * 2); g.stroke();
       addFilmGrain(g, w, h, 18);
     }),
-    0.66,
+    0.68,
     1.04,
     -5.92,
     1.62,
@@ -602,26 +947,26 @@ function build(ctx) {
     '+x'
   );
   eyeChart.name = 'eyeChart';
-  B.look(eyeChart, '시력표 보기', '벽에 오래된 시력 측정표가 붙어 있어요.');
+  B.look(eyeChart, '시력표 보기', '오른쪽 눈 기준 번호에 붉은 동그라미가 쳐져 있어요.');
 
-  // 진짜 AI 생성 저주받은 학급 단체사진 (assets/school-nightmare/class-photo.jpg)
-  let classPhotoNormal = fallbackPortraitTexture();
-  let classPhotoCursed = fallbackPortraitTexture();
-  const classPhoto = B.plate(classPhotoNormal, 0.94, 0.7, -0.08, 1.68, -3.2, '-x', mat('#140E0C'));
-  classPhoto.name = 'classPhoto';
-  B.look(classPhoto, '단체 사진 보기', () =>
+  // 1학년 교실 금 간 저주받은 벽거울 (사물함을 열면 거울 속 붉은 그림자 너머 귀신이 또렷해져요!)
+  let mirrorDimTex = fallbackPortraitTexture();
+  let mirrorClearTex = fallbackPortraitTexture();
+  const hauntedMirror = B.plate(mirrorDimTex, 0.66, 0.96, -0.08, 1.62, -3.2, '-x', mat('#1A100C'));
+  hauntedMirror.name = 'hauntedMirror';
+  B.look(hauntedMirror, '금 간 거울 보기', () =>
     s.locker && ctx.scare
-      ? '사진 전체가 검붉게 변해 있고, 가운데 학생이 다가오는 것 같은 기분이 들어요…'
-      : '빛바랜 학급 단체 사진이에요. 가운데 학생 얼굴만 검게 긁혀 지워져 있어요.'
+      ? '거울 속에 내 모습이 없어요… 대신 붉은 어둠 속에서 고개가 꺾인 누군가가 나를 쳐다보고 있어요.'
+      : '먼지가 두껍게 쌓인 금 간 벽거울이에요. 어둠 너머로 무언가 희미하게 비치는 것 같아요.'
   );
-  loadImage('assets/school-nightmare/class-photo.jpg', (img) => {
-    classPhotoNormal = photoClassTexture(img, false);
-    classPhotoCursed = photoClassTexture(img, true);
-    classPhoto.material.map = s.locker && ctx.scare ? classPhotoCursed : classPhotoNormal;
-    classPhoto.material.needsUpdate = true;
+  loadImage('assets/school-nightmare/mirror.jpg', (img) => {
+    mirrorDimTex = mirrorTexture(img, false);
+    mirrorClearTex = mirrorTexture(img, true);
+    hauntedMirror.material.map = s.locker && ctx.scare ? mirrorClearTex : mirrorDimTex;
+    hauntedMirror.material.needsUpdate = true;
   });
 
-  // 철제 사물함 (내부에 방송실 열쇠)
+  // 퍼즐 4: 철제 사물함 + 3자리 숫자 바퀴 자물쇠 (834 → 방송실 열쇠 + 예비 건전지 ②)
   const lockerCab = B.cabinet({
     x: -1.1,
     z: -5.64,
@@ -632,29 +977,42 @@ function build(ctx) {
     material: mat('#32363A', { metalness: 0.5, roughness: 0.55 }),
     doorMaterial: mat('#3E4448', { metalness: 0.45, roughness: 0.52 }),
     shelves: [0.9],
-    lock: { code: ['483'], title: '사물함 자물쇠' },
+    lock: { when: () => false, lockedText: '오른쪽 벽 숫자 바퀴 자물쇠로 잠겨 있어요.' },
     prompt: '사물함 열기',
-    onOpen: () => {
-      s.locker = true;
-      ctx.ui.toast('덜컥— 사물함 문이 열렸어요.');
-      if (ctx.scare) {
-        classPhoto.material.map = classPhotoCursed;
-        classPhoto.material.needsUpdate = true;
-      }
-    },
   });
   lockerCab.door.name = 'lockerDoor';
-  const lockerNote = labelPlane('잠금 순서\n학급·사물함·분단', 0.44, 0.18, {
+  const lockerNote = labelPlane('바퀴 순서\n사물함·분단·학급', 0.46, 0.2, {
     bg: '#DDD5BE',
     color: '#1A1614',
-    size: 46,
+    size: 42,
     weight: 'bold',
   });
   lockerNote.position.set(0.36, 1.38, 0.03);
   lockerCab.door.add(lockerNote);
 
+  const lockerWheelPanel = new THREE.Group();
+  lockerWheelPanel.position.set(-0.45, 1.32, -5.91);
+  lockerWheelPanel.name = 'lockerWheelPanel';
+  scene.add(lockerWheelPanel);
+  box(lockerWheelPanel, 0.34, 0.22, 0.03, darkMat, 0, 0, 0, false);
+  B.wheels({
+    parent: lockerWheelPanel,
+    z: 0.025,
+    n: 3,
+    answer: '834',
+    onSolve: () => {
+      s.locker = true;
+      lockerCab.open();
+      ctx.ui.toast('덜컥— 사물함 문이 열렸어요.');
+      if (ctx.scare) {
+        hauntedMirror.material.map = mirrorClearTex;
+        hauntedMirror.material.needsUpdate = true;
+      }
+    },
+  });
+
   const radioKey = keyMesh('#8CB4CC', 0.95);
-  radioKey.position.set(0, 0.93, 0.02);
+  radioKey.position.set(-0.1, 0.93, 0.02);
   radioKey.name = 'radioKey';
   lockerCab.inside.add(radioKey);
   B.item(radioKey, {
@@ -664,47 +1022,47 @@ function build(ctx) {
     when: () => lockerCab.isOpen,
     onTake: () => {
       s.radioKey = true;
-      if (ctx.scare) {
-        blackout = 0.65;
-        later(650, () => showGhost(-3.3, -3.8, 820, 'bang'));
-      } else {
-        sound.play('creak');
-      }
+      // 열쇠를 집으면 정전 후 바로 눈앞에 귀신 깜놀!
+      ambushScare(1.2, 700, 'bang');
     },
   });
+  addBattery(0.16, 0.91, 0.02, 'bat2', lockerCab.inside);
 
   // ====================== 3. 중앙 복도 (x 0~3, z -6~6) ======================
   const hallNotice = B.plate(
-    canvasTexture(512, 384, (g, w, h) => {
+    canvasTexture(540, 400, (g, w, h) => {
       g.fillStyle = '#261E1C';
       g.fillRect(0, 0, w, h);
       g.strokeStyle = '#5A3A28';
       g.lineWidth = 14;
       g.strokeRect(7, 7, w - 14, h - 14);
       g.fillStyle = '#E8DFD6';
-      g.font = "bold 28px 'Gowun Dodum', sans-serif";
+      g.font = "bold 26px 'Gowun Dodum', sans-serif";
       g.textAlign = 'center';
-      g.fillText('[복도 사물함·회로 공지]', w / 2, 74);
-      g.fillText('지정 사물함 번호 : 8번', w / 2, 148);
+      g.fillText('[복도 사물함·회로 공지]', w / 2, 68);
+      g.fillText('지정 사물함 : 8번 (2번은 폐쇄)', w / 2, 134);
       g.fillStyle = '#D6C8BE';
-      g.fillText('2번 회로는 가장 마지막에', w / 2, 232);
-      g.fillText('조작하도록 주의하세요.', w / 2, 286);
+      g.fillText('방송실 2번 회로는 가장 마지막에', w / 2, 214);
+      g.fillText('조작하도록 주의하세요.', w / 2, 260);
+      g.fillStyle = '#C8A89A';
+      g.font = "22px 'Gowun Dodum', sans-serif";
+      g.fillText('숙직실 번호 뒷자리는 교실 시력표 기준값', w / 2, 336);
       addFilmGrain(g, w, h, 18);
     }),
-    1.22,
-    0.88,
+    1.26,
+    0.92,
     0.08,
     1.62,
     -1.2,
     '+x'
   );
   hallNotice.name = 'hallNotice';
-  B.look(hallNotice, '복도 공지 보기', '사물함 번호와 회로 조작 주의사항이 적혀 있어요.');
+  B.look(hallNotice, '복도 공지 보기', '사물함 번호와 방송실 회로, 숙직실 번호 안내가 적혀 있어요.');
 
   box(scene, 0.95, 1.75, 0.45, metalMat, 1.5, 0.875, 5.45);
   ctx.collider(1.02, 1.98, 5.2, 5.7);
 
-  // 북쪽 현관 출구
+  // 북쪽 현관 출구 (퍼즐 10: 전력 복구 + 현관 카드키)
   const exitSign = labelPlane('현관 출구', 0.8, 0.24, {
     bg: '#165E32',
     color: '#E8FFE8',
@@ -730,13 +1088,18 @@ function build(ctx) {
   gateReader.name = 'gateReader';
   const gateLed = new THREE.Mesh(
     new THREE.PlaneGeometry(0.12, 0.035),
-    new THREE.MeshBasicMaterial({ color: '#D02820' })
+    new THREE.MeshBasicMaterial({ color: '#380C0A' })
   );
   gateLed.position.set(0, 0.09, 0.038);
   gateReader.add(gateLed);
   ctx.interact(gateReader, {
     prompt: () => (s.exit ? null : '카드 단말기 확인'),
     use: () => {
+      if (!s.exitPower) {
+        sound.play('click');
+        ctx.ui.toast('단말기 전원이 꺼져 있어요. 숙직실 차단기를 먼저 올려야 해요.');
+        return;
+      }
       if (!ctx.inv.has('gateKey')) {
         sound.play('wrong');
         ctx.ui.toast('빨간 불이 깜빡여요. 현관 카드키가 필요해요.');
@@ -761,6 +1124,7 @@ function build(ctx) {
   const micHead = new THREE.Mesh(new THREE.SphereGeometry(0.038, 12, 10), darkMat);
   micHead.position.set(7.7, 1.08, 4.25);
   scene.add(micHead);
+  addBattery(6.45, 0.8, 4.15, 'bat3');
 
   const radioNote = B.plate(
     canvasTexture(440, 260, (g, w, h) => {
@@ -770,8 +1134,8 @@ function build(ctx) {
       g.font = "bold 26px 'Gowun Dodum', sans-serif";
       g.textAlign = 'center';
       g.fillText('불이 꺼져서 아무것도 안 보여요…', w / 2, 68);
-      g.fillText('1번 다음에는 3번 회로를', w / 2, 134);
-      g.fillText('바로 켜 주셔야 해요.', w / 2, 192);
+      g.fillText('3번 회로는 1번과 2번 사이에', w / 2, 134);
+      g.fillText('눌러야 보조등이 켜져요.', w / 2, 192);
       addFilmGrain(g, w, h, 20);
     }),
     0.98,
@@ -784,27 +1148,28 @@ function build(ctx) {
   radioNote.name = 'radioNote';
   B.look(radioNote, '방송실 메모 보기', '벽에 급하게 적어 둔 메모가 붙어 있어요.');
 
+  // 퍼즐 6: 방송실 배전반 4회로 순서 (4 → 1 → 3 → 2)
   const breakerPanel = new THREE.Group();
   breakerPanel.position.set(5.8, 1.42, 0.08);
   breakerPanel.name = 'breakerPanel';
   scene.add(breakerPanel);
-  box(breakerPanel, 0.96, 0.46, 0.08, metalMat, 0, 0, 0, false);
-  const brTitle = labelPlane('⚡ 방송실 배전반', 0.48, 0.1, {
+  box(breakerPanel, 1.18, 0.46, 0.08, metalMat, 0, 0, 0, false);
+  const brTitle = labelPlane('⚡ 방송실 배전반', 0.5, 0.1, {
     bg: '#D8B638',
     color: '#181818',
-    size: 56,
+    size: 54,
     weight: 'bold',
   });
   brTitle.position.set(0, 0.16, 0.045);
   breakerPanel.add(brTitle);
 
-  const breakerButtons = ['1', '2', '3'].map((num, i) => {
+  const breakerButtons = ['1', '2', '3', '4'].map((num, i) => {
     const bgp = new THREE.Group();
-    bgp.position.set(-0.26 + i * 0.26, -0.05, 0.05);
+    bgp.position.set(-0.39 + i * 0.26, -0.05, 0.05);
     bgp.name = 'breaker' + num;
     breakerPanel.add(bgp);
     const btnMesh = box(bgp, 0.14, 0.14, 0.05, mat('#2C282A', { metalness: 0.5 }), 0, 0, 0, false);
-    const lab = labelPlane(num + '번', 0.13, 0.09, { bg: '#E6DDD0', color: '#181414', size: 76, weight: 'bold' });
+    const lab = labelPlane(num + '번', 0.13, 0.09, { bg: '#E6DDD0', color: '#181414', size: 74, weight: 'bold' });
     lab.position.set(0, 0, 0.028);
     bgp.add(lab);
     hitBox(bgp, 0.18, 0.2, 0.14);
@@ -822,36 +1187,48 @@ function build(ctx) {
 
   B.sequence({
     buttons: breakerButtons,
-    answer: ['1', '3', '2'],
+    answer: ['4', '1', '3', '2'],
     onSolve: () => {
       s.power = true;
       lampRadio.base = 5.4;
       lampRadio.l.intensity = 5.4;
-      lampRadio.tube.material.emissiveIntensity = 1.2;
+      lampRadio.tube.material.emissiveIntensity = 1.25;
       hiddenPlate.visible = true;
+      if (ctx.scare) {
+        winRadio.material.map = winScareTex;
+        winRadio.material.emissive = new THREE.Color('#4A1818');
+        winRadio.material.emissiveMap = winScareTex;
+        winRadio.material.emissiveIntensity = 0.45;
+        winRadio.material.needsUpdate = true;
+      }
       sound.play('zap');
       sound.play('unlock');
-      ctx.ui.toast('지직— 붉은 비상등이 켜지며 벽면 표식이 드러났어요.');
-      later(450, () => showGhost(7.6, 2.2, 820, 'sting'));
+      ctx.ui.toast('지직— 붉은 비상등이 켜지며 벽면 거울 표식이 드러났어요.');
+      later(400, () => showGhost(7.6, 2.2, 820, 'sting', 1.8, true));
     },
   });
 
+  // 좌우로 뒤집힌 거울 글씨 표식 (37)
   const hiddenPlate = B.plate(
-    canvasTexture(400, 220, (g, w, h) => {
+    canvasTexture(420, 220, (g, w, h) => {
       g.fillStyle = '#DBD2C8';
       g.fillRect(0, 0, w, h);
       g.strokeStyle = '#6E1E1E';
       g.lineWidth = 8;
       g.strokeRect(8, 8, w - 16, h - 16);
       g.fillStyle = '#381010';
-      g.font = "bold 28px 'Gowun Dodum', sans-serif";
+      g.font = "bold 24px 'Gowun Dodum', sans-serif";
       g.textAlign = 'center';
-      g.fillText('[조명 반사 표식]', w / 2, 74);
-      g.font = "bold 36px 'Gowun Dodum', sans-serif";
-      g.fillText('숙직실 앞자리 : 19', w / 2, 152);
+      g.fillText('[거울 반사 표식 — 숙직실 앞자리]', w / 2, 62);
+      g.save();
+      g.translate(w, 0);
+      g.scale(-1, 1);
+      g.font = 'bold 78px Georgia, serif';
+      g.fillText('3 7', w / 2, 168);
+      g.restore();
       addFilmGrain(g, w, h, 14);
     }),
-    0.94,
+    0.98,
     0.52,
     6.0,
     1.72,
@@ -860,7 +1237,7 @@ function build(ctx) {
   );
   hiddenPlate.name = 'hiddenPlate';
   hiddenPlate.visible = false;
-  B.look(hiddenPlate, '벽면 표식 보기', '붉은 조명에 반사되어 숫자가 뚜렷하게 보여요.');
+  B.look(hiddenPlate, '벽면 표식 보기', '거울에 비친 것처럼 숫자가 좌우로 뒤집혀 적혀 있어요.');
 
   // ====================== 5. 숙직실 (x 3~9, z -6~0) ======================
   makeDesk(5.8, -4.4, 1.7, 0.78, 0.85);
@@ -869,15 +1246,74 @@ function build(ctx) {
   box(scene, 0.55, 0.1, 0.34, mat('#B8AFA2'), 8.2, 0.62, -0.9);
   ctx.collider(7.68, 8.75, -2.65, -0.58);
 
+  // 야간 순찰 일지 (방 이름 순서로만 적혀 있음 → 벽면 배선표와 조합!)
   const noteDuty = paperMesh('야간 순찰 일지', 5.7, 0.795, -4.4, -Math.PI / 2, '#E4DCC8', 0.28, 0.2);
   noteDuty.name = 'noteDuty';
   scene.add(noteDuty);
   B.readable(
     noteDuty,
     '순찰 일지 읽기',
-    '[숙직실 야간 순찰 일지]\n\n철제 금고를 열기 전에\n호출 벨을 아래 순서대로 눌러 확인해요.\n\n1단계 : 3번 벨\n2단계 : 1번 벨\n3단계 : 4번 벨\n4단계 : 2번 벨'
+    '[숙직실 야간 순찰 일지]\n\n철제 금고를 열기 전에 아래 순찰 순서대로\n호출 벨을 눌러 확인해요.\n\n1단계 : 1학년 교실\n2단계 : 숙직실\n3단계 : 교무실\n4단계 : 방송실'
   );
 
+  // 벨 배선표 (남쪽 벽: 방 이름 ↔ 벨 번호 매핑)
+  const bellMap = B.plate(
+    canvasTexture(360, 260, (g, w, h) => {
+      g.fillStyle = '#D8CFC2';
+      g.fillRect(0, 0, w, h);
+      g.strokeStyle = '#3A2824';
+      g.lineWidth = 8;
+      g.strokeRect(8, 8, w - 16, h - 16);
+      g.fillStyle = '#1C1414';
+      g.font = "bold 26px 'Gowun Dodum', sans-serif";
+      g.textAlign = 'center';
+      g.fillText('[호출 벨 배선표]', w / 2, 54);
+      g.font = "bold 24px 'Gowun Dodum', sans-serif";
+      g.fillText('1번 : 교무실    2번 : 1학년 교실', w / 2, 128);
+      g.fillText('3번 : 방송실    4번 : 숙직실', w / 2, 192);
+      addFilmGrain(g, w, h, 18);
+    }),
+    0.86,
+    0.6,
+    5.4,
+    1.62,
+    -0.08,
+    '-z'
+  );
+  bellMap.name = 'bellMap';
+  B.look(bellMap, '배선표 보기', '각 호출 벨 번호가 어느 방과 연결돼 있는지 적혀 있어요.');
+
+  // 퍼즐 8: 현관 전력 차단기 레버 4개 (▲▼▼▲ → 현관 단말기 전력 복구 + 깜놀!)
+  const exitBreaker = new THREE.Group();
+  exitBreaker.position.set(7.4, 1.42, -0.08);
+  exitBreaker.rotation.y = Math.PI;
+  exitBreaker.name = 'exitBreaker';
+  scene.add(exitBreaker);
+  box(exitBreaker, 1.06, 0.62, 0.04, darkMat, 0, 0, -0.02, false);
+  const ebTitle = labelPlane('현관 전력 차단기', 0.56, 0.1, {
+    bg: '#D8B638',
+    color: '#181414',
+    size: 52,
+    weight: 'bold',
+  });
+  ebTitle.position.set(0, 0.24, 0.01);
+  exitBreaker.add(ebTitle);
+  B.levers({
+    parent: exitBreaker,
+    z: 0.02,
+    answer: [true, false, false, true],
+    labels: ['1', '2', '3', '4'],
+    onSolve: () => {
+      s.exitPower = true;
+      gateLed.material.color.set('#E03020');
+      sound.play('zap');
+      sound.play('unlock');
+      ctx.ui.toast('웅— 현관 출구 카드 단말기에 전력이 들어왔어요.');
+      ambushScare(1.4, 650, 'bang');
+    },
+  });
+
+  // 철제 금고 (내부에 현관 카드키)
   const dutySafe = B.cabinet({
     x: 8.35,
     z: -4.6,
@@ -919,6 +1355,7 @@ function build(ctx) {
     },
   });
 
+  // 퍼즐 9: 숙직실 호출 벨 (2 → 4 → 1 → 3)
   const bellPanel = new THREE.Group();
   bellPanel.position.set(6.0, 1.44, -5.92);
   bellPanel.name = 'bellPanel';
@@ -949,7 +1386,7 @@ function build(ctx) {
 
   B.sequence({
     buttons: bellButtons,
-    answer: ['3', '1', '4', '2'],
+    answer: ['2', '4', '1', '3'],
     onSolve: () => {
       s.bell = true;
       sound.play('chime');
@@ -958,7 +1395,7 @@ function build(ctx) {
     },
   });
 
-  ctx.setGoal('붉은 어둠이 깔린 구관 교사에 갇혔어요. 현관으로 빠져나가요.');
+  ctx.setGoal('붉은 어둠이 깔린 구관 교사에 갇혔어요. 단서를 조합해 현관으로 빠져나가요.');
 
   // 손전등 근거리 밝기 자동 보정
   const torchRay = new THREE.Raycaster();
@@ -980,33 +1417,89 @@ function build(ctx) {
     return near;
   }
 
-  let flickT = 3.2;
+  let flickT = 3.0;
+  let batFlick = 0;
   let shadowShown = false;
 
   return {
     update(dt) {
       nearSmooth += (nearFactor(dt) - nearSmooth) * Math.min(1, dt * 8);
+      battery = Math.max(0, battery - DRAIN * dt);
       if (blackout > 0) blackout = Math.max(0, blackout - dt);
+      if (redAlert > 0) redAlert = Math.max(0, redAlert - dt);
 
-      const torchK = blackout > 0 ? 0 : 1;
-      torch.intensity = 48 * torchK * nearSmooth;
+      // 손전등 배터리 상태 + 깜빡임
+      let torchK = 1;
+      if (battery <= 0) {
+        torchK = 0.08;
+      } else if (battery < 22) {
+        batFlick -= dt;
+        if (batFlick < 0) batFlick = Math.random() * 0.55;
+        torchK = batFlick < 0.08 ? 0.14 : 0.55 + battery / 50;
+      }
+      if (blackout > 0) torchK = 0;
+      torch.intensity = 50 * torchK * nearSmooth;
+      ctx.setStatus(battery <= 0 ? '🔦 배터리 없음' : '🔦 손전등 ' + Math.ceil(battery) + '%');
 
-      // 귀신은 항상 플레이어를 바라보며 미세하게 떨려요
+      // 귀신은 항상 플레이어를 바라보며 떨려요 + 돌진 깜놀 처리
       if (ghost.visible) {
         ghost.rotation.y = Math.atan2(camera.position.x - ghost.position.x, camera.position.z - ghost.position.z);
-        ghost.rotation.z = Math.sin(performance.now() / 500) * 0.02;
+        ghost.rotation.z = Math.sin(performance.now() / 360) * 0.035;
+      }
+      if (ghostRush) {
+        ghostRush.t += dt;
+        const p = ctx.player();
+        const dx = p.x - ghost.position.x;
+        const dz = p.z - ghost.position.z;
+        const dist = Math.hypot(dx, dz);
+        if (dist > 0.72) {
+          ghost.position.x += (dx / dist) * 7.8 * dt;
+          ghost.position.z += (dz / dist) * 7.8 * dt;
+        }
+        if (ghostRush.t >= ghostRush.dur || dist <= 0.75) {
+          ghostRush = null;
+          ghost.visible = false;
+          blackout = 0.45;
+          sound.play('bang');
+        }
       }
 
-      // 복도 끝 붉은 공포 얼굴이 미세하게 숨 쉬듯 흔들려요
+      // 공포 경보 중 화면 공포 떨림(카메라 셰이크)
+      if (redAlert > 0 && ctx.scare) {
+        const amp = Math.min(1, redAlert) * 0.042;
+        camera.rotation.z = (Math.random() - 0.5) * amp;
+      }
+
+      // 플레이 중 55~95초마다 방심한 틈을 노리는 동적 공포 이벤트 (돌진 / 순간 얼굴 번쩍임 / 정전 매복)
+      if (ctx.scare && !s.exit) {
+        stalkT -= dt;
+        if (stalkT <= 0) {
+          stalkT = 55 + Math.random() * 40;
+          if (!ghost.visible && !closeFace.visible && blackout <= 0) {
+            const roll = Math.random();
+            if (roll < 0.36) {
+              rushScare(Math.random() < 0.5);
+            } else if (roll < 0.7) {
+              flashCloseFace(170); // 0.17초 찰나의 서브리미널 얼굴 번쩍임!
+            } else {
+              ambushScare(1.1, 600, 'bang', Math.random() < 0.5);
+            }
+          }
+        }
+      }
+
+      // 복도 끝 붉은 공포 얼굴이 숨 쉬듯 흔들리고, 경보 시 커져요
       if (hallMask.visible) {
-        hallMask.position.y = 2.02 + Math.sin(performance.now() / 900) * 0.03;
+        hallMask.position.y = 2.02 + Math.sin(performance.now() / 850) * 0.035;
+        const sc = redAlert > 0 ? 1.18 + Math.random() * 0.14 : 1.0;
+        hallMask.scale.setScalar(sc);
       }
 
-      // 붉은 천장등 깜빡임 + 맥동
-      const pulse = 0.88 + Math.sin(performance.now() / 750) * 0.12;
+      // 붉은 천장등 맥동 + 깜빡임 + 깜놀 경보 광란 점멸
+      const pulse = 0.86 + Math.sin(performance.now() / 700) * 0.14;
       flickT -= dt;
       if (flickT <= 0) {
-        flickT = 3.8 + Math.random() * 5.5;
+        flickT = 3.2 + Math.random() * 4.8;
         const activeLamps = lamps.filter((L) => L.base > 0);
         if (activeLamps.length) {
           const L = activeLamps[Math.floor(Math.random() * activeLamps.length)];
@@ -1017,45 +1510,97 @@ function build(ctx) {
       lamps.forEach((L) => {
         if (L.flick > 0) L.flick = Math.max(0, L.flick - dt);
         let v = L.base > 0 ? pulse : 0;
-        if (L.flick > 0) v = Math.random() < 0.45 ? 0.12 : 1.25;
+        if (L.flick > 0) v = Math.random() < 0.45 ? 0.1 : 1.3;
+        if (redAlert > 0 && L.base > 0) v = Math.random() < 0.5 ? 0.05 : 1.7;
         if (blackout > 0) v = 0;
         L.l.intensity = L.base * v;
-        L.tube.material.emissiveIntensity = L.base > 0 ? 1.1 * v : 0;
+        L.tube.material.emissiveIntensity = L.base > 0 ? 1.15 * v : 0;
       });
+
+      // CCTV 녹화 불빛 깜빡임 + 벽시계 역회전(공포 경보 시) + 붉은 재 입자 부유
+      const now = performance.now();
+      cctvRecLed.visible = Math.floor(now / 600) % 2 === 0;
+      if (redAlert > 0) {
+        clockMin.rotation.z += dt * 11.0;
+        clockHour.rotation.z += dt * 3.2;
+      } else {
+        clockMin.rotation.z += dt * 0.08;
+      }
+      const dAttr = dustGeo.attributes.position;
+      for (let i = 0; i < dustCount; i++) {
+        let ny = dAttr.getY(i) + dt * (0.05 + (i % 5) * 0.015);
+        if (ny > H - 0.2) ny = 0.2;
+        dAttr.setY(i, ny);
+      }
+      dAttr.needsUpdate = true;
 
       const p = ctx.player();
       if (p) {
-        // 중앙 복도 진입 시 저편 붉은 어둠 속에 교복 귀신 출현 + 방송실 문 간유리 그림자
+        camera.getWorldDirection(peekerDir);
+
+        // 시선 반응 1: 1학년 교실 석고상 — 내가 석고상을 안 보고 있을 때 몰래 고개를 돌려 나를 쳐다봐요!
+        if (p.x < 0 && p.z < 0) {
+          peekerTo.set(plasterHead.position.x - p.x, 0, plasterHead.position.z - p.z).normalize();
+          if (peekerDir.x * peekerTo.x + peekerDir.z * peekerTo.z < 0.25) {
+            plasterHead.rotation.y = Math.atan2(p.x - plasterHead.position.x, p.z - plasterHead.position.z);
+          }
+        }
+
+        // 시선 반응 2: 복도 문틀 빼꼼 귀신 — 손전등으로 정면으로 쳐다보는 순간 휙 벽 뒤로 숨어요!
+        if (ctx.scare && peekerState === 'wait' && p.x > 0 && p.x < 3 && p.z > -1.2) {
+          peekerTo.set(peeker.position.x - p.x, peeker.position.y - p.y, peeker.position.z - p.z).normalize();
+          if (peekerDir.dot(peekerTo) > 0.96) {
+            peekerState = 'hiding';
+            sound.play('creak');
+            ctx.anim((d) => {
+              peeker.position.x -= d * 3.8;
+              if (peeker.position.x <= -0.35) {
+                peeker.visible = false;
+                peekerState = 'gone';
+                return true;
+              }
+              return false;
+            });
+          }
+        }
+        // 복도 진입 시 저편 붉은 어둠 속에 붉은 등불 야간 배회자 출현 + 방송실 문 간유리 그림자
         if (!s.scareHall && p.x > 0.35 && p.x < 2.65 && p.z > 0.8 && p.z < 4.6) {
           s.scareHall = true;
-          showGhost(1.5, -2.5, 900, 'creak');
+          showGhost(1.5, -2.5, 920, 'creak', 1.5, true);
           if (!shadowShown && ctx.scare && !doorRadio.isOpen) {
             shadowShown = true;
             let t = 0;
             ctx.anim((d) => {
               t += d;
-              shadowMat.opacity = t < 0.7 ? (t / 0.7) * 0.85 : t < 2.2 ? 0.85 : Math.max(0, 0.85 - ((t - 2.2) / 0.6) * 0.85);
+              shadowMat.opacity = t < 0.7 ? (t / 0.7) * 0.88 : t < 2.2 ? 0.88 : Math.max(0, 0.88 - ((t - 2.2) / 0.6) * 0.88);
               radioDoorShadow.position.x = 0.5 + Math.min(t, 2.2) * 0.04;
               return t > 2.8;
             });
           }
         }
-        // 어두운 방송실 진입 시 속삭임 + 귀신
+        // 어두운 방송실 진입 시 속삭임 + 붉은 등불 야간 배회자
         if (!s.scareRadio && p.x > 3.45 && p.z > 0.6 && p.z < 5.4) {
           s.scareRadio = true;
           sound.play('whisper');
-          later(350, () => showGhost(6.8, 2.4, 720, 'creak'));
+          later(320, () => showGhost(6.8, 2.4, 760, 'creak', 1.3, true));
+        }
+        // 최종 탈출 직전: 카드키를 들고 중앙 복도로 나오면 출구 앞을 교복 귀신이 가로막아요!
+        if (!s.scareEscape && s.gateKey && p.x > 0.3 && p.x < 2.7 && p.z < -1.8 && p.z > -4.5) {
+          s.scareEscape = true;
+          showGhost(1.5, -4.9, 680, 'sting', 1.8, false);
         }
       }
     },
     hint() {
-      if (!s.classKey) return '교무실 책상 위에서 황동 열쇠와 방송 점검표를 살펴보세요.';
-      if (!s.corridor) return '1학년 교실 칠판 메모를 보고 교무실 벽면 기념패 날짜로 복도 출입 번호를 맞춰 보세요.';
-      if (!s.locker) return '교무실 안내판, 복도 공지, 1학년 교실 자리표 숫자를 사물함 안내 순서대로 눌러 보세요.';
+      if (!s.facultyBox) return '교무실 책상 위 당직 인계서와 서쪽 벽 준공 기념패의 개교 연도를 조합해 철제 서류함을 열어 보세요.';
+      if (!s.classKey) return '열린 교무실 철제 서류함 안에서 황동 열쇠를 챙겨 보세요.';
+      if (!s.corridor) return '1학년 교실 첫 번째 학생 책상 아래에 앉아 쪽지를 읽고, 교무실 기념패와 자율학습 안내판을 합쳐 복도 번호판에 입력해 보세요.';
+      if (!s.locker) return '복도 공지, 1학년 교실 자리표, 교무실 안내판 숫자를 사물함 안내 순서대로 오른쪽 숫자 바퀴에 맞춰 보세요.';
       if (!s.radioKey) return '열린 사물함 안에서 방송실 열쇠를 챙겨 보세요.';
-      if (!s.power) return '교무실 점검표, 복도 공지, 방송실 메모를 합쳐 배전반 회로 세 개를 순서대로 눌러 보세요.';
-      if (!s.duty) return '방송실 벽에 새로 드러난 숫자와 1학년 교실 시력 측정표 번호를 합쳐 숙직실 번호판에 입력해 보세요.';
-      if (!s.bell) return '숙직실 책상 위 순찰 일지 순서대로 벽면 호출 벨을 눌러 보세요.';
+      if (!s.power) return '교무실 점검표, 복도 공지, 방송실 메모 세 조건을 합쳐 배전반 회로 네 개를 순서대로 눌러 보세요.';
+      if (!s.duty) return '방송실 벽에 새로 드러난 거울 반전 숫자와 1학년 교실 시력표의 오른쪽 눈 기준 번호를 합쳐 숙직실 번호판에 입력해 보세요.';
+      if (!s.exitPower) return '1학년 교실 칠판 아래 적힌 차단기 규칙대로 숙직실 현관 전력 차단기 레버 네 개를 맞춰 보세요.';
+      if (!s.bell) return '숙직실 책상 위 순찰 일지의 방 이름 순서를 남쪽 벽 배선표 번호로 바꿔 호출 벨을 눌러 보세요.';
       if (!s.gateKey) return '열린 철제 금고 안에서 현관 카드키를 챙겨 보세요.';
       return '중앙 복도 북쪽 현관 출구 옆 카드 단말기에 카드키를 대 보세요.';
     },
@@ -1126,7 +1671,7 @@ function build(ctx) {
 }
 
 // =====================================================================
-// 이미지 불러오기 & 캔버스 후처리 (크로마키 투명화 + 저주받은 영정사진 변형)
+// 이미지 불러오기 & 캔버스 후처리
 // =====================================================================
 function loadImage(src, onLoad) {
   const img = new Image();
@@ -1140,7 +1685,6 @@ function photoTexture(img, w, h) {
   });
 }
 
-// 순수 검은 배경(#000)을 부드럽게 투명 처리해서 3D 공간에 자연스럽게 세워요
 function chromaKeyBlackTexture(img, w, h, threshold = 24) {
   return canvasTexture(w, h, (g, cw, ch) => {
     g.drawImage(img, 0, 0, cw, ch);
@@ -1158,64 +1702,78 @@ function chromaKeyBlackTexture(img, w, h, threshold = 24) {
   });
 }
 
-// 교장 영정 사진: cursed면 두 눈이 텅 빈 검은 구멍이 되고 검은 눈물이 흘러요
-function photoPortraitTexture(img, cursed) {
-  return canvasTexture(512, 686, (g, w, h) => {
-    g.drawImage(img, 0, 0, w, h);
-    g.globalCompositeOperation = 'multiply';
-    g.fillStyle = cursed ? 'rgba(135,105,105,1)' : 'rgba(205,190,170,1)';
-    g.fillRect(0, 0, w, h);
-    g.globalCompositeOperation = 'source-over';
-    if (cursed) {
-      // 눈 위치(좌·우)에 텅 빈 검은 구멍과 흘러내리는 검은 눈물
-      [[216, 244], [302, 244]].forEach(([x, y]) => {
-        const e = g.createRadialGradient(x, y, 2, x, y, 30);
-        e.addColorStop(0, 'rgba(0,0,0,1)');
-        e.addColorStop(0.55, 'rgba(0,0,0,0.96)');
-        e.addColorStop(1, 'rgba(0,0,0,0)');
-        g.fillStyle = e;
-        g.beginPath();
-        g.ellipse(x, y, 30, 22, 0, 0, Math.PI * 2);
-        g.fill();
-        g.strokeStyle = 'rgba(6,4,4,0.92)';
-        g.lineCap = 'round';
-        g.lineWidth = 6;
-        g.beginPath();
-        g.moveTo(x - 2, y + 14);
-        g.bezierCurveTo(x - 5, y + 60, x + 4, y + 115, x - 3, y + 175);
-        g.stroke();
-      });
-      // 벌어진 검은 입
-      const m = g.createRadialGradient(258, 344, 2, 258, 344, 34);
-      m.addColorStop(0, 'rgba(0,0,0,1)');
-      m.addColorStop(0.7, 'rgba(0,0,0,0.9)');
-      m.addColorStop(1, 'rgba(0,0,0,0)');
-      g.fillStyle = m;
-      g.beginPath();
-      g.ellipse(258, 344, 20, 30, 0, 0, Math.PI * 2);
-      g.fill();
-      addVignette(g, w, h, 0.82);
-    } else {
-      addVignette(g, w, h, 0.55);
-    }
-    addFilmGrain(g, w, h, 18);
+// 비 내리는 창밖 귀신 (창문과 얼굴·양손 부분만 깔끔하게 크롭해서 3D 창틀에 맞춰요)
+function windowScareTexture(img) {
+  return canvasTexture(512, 360, (g, w, h) => {
+    const sx = img.width * 0.14;
+    const sy = 0;
+    const sw = img.width * 0.78;
+    const sh = img.height * 0.84;
+    g.drawImage(img, sx, sy, sw, sh, 0, 0, w, h);
+    addVignette(g, w, h, 0.45);
   });
 }
 
-function photoClassTexture(img, cursed) {
-  return canvasTexture(640, 480, (g, w, h) => {
+// 문틀에서 고개만 빼꼼 내미는 귀신 (교복 귀신 이미지 상단 얼굴만 크롭 + 검은 배경 투명화)
+function peekerGhostTexture(img) {
+  return canvasTexture(320, 360, (g, w, h) => {
+    const sx = img.width * 0.25;
+    const sy = img.height * 0.04;
+    const sw = img.width * 0.56;
+    const sh = img.height * 0.42;
+    g.drawImage(img, sx, sy, sw, sh, 0, 0, w, h);
+    const data = g.getImageData(0, 0, w, h);
+    const d = data.data;
+    for (let i = 0; i < d.length; i += 4) {
+      const lum = Math.max(d[i], d[i + 1], d[i + 2]);
+      if (lum < 22) d[i + 3] = 0;
+      else if (lum < 48) d[i + 3] = Math.round(((lum - 22) / 26) * 255);
+    }
+    g.putImageData(data, 0, 0);
+  });
+}
+
+// CRT 야간 방범 CCTV 화면 (주사선 + 녹화 HUD 오버레이)
+function cctvScreenTexture(img, label) {
+  return canvasTexture(512, 384, (g, w, h) => {
     g.drawImage(img, 0, 0, w, h);
-    g.globalCompositeOperation = 'multiply';
-    g.fillStyle = cursed ? 'rgba(130,65,65,1)' : 'rgba(200,188,172,1)';
-    g.fillRect(0, 0, w, h);
-    g.globalCompositeOperation = 'source-over';
-    addVignette(g, w, h, cursed ? 0.85 : 0.52);
-    addFilmGrain(g, w, h, cursed ? 28 : 16);
+    g.fillStyle = 'rgba(0, 0, 0, 0.18)';
+    for (let y = 0; y < h; y += 4) {
+      g.fillRect(0, y, w, 1.5);
+    }
+    g.fillStyle = 'rgba(0, 0, 0, 0.55)';
+    g.fillRect(0, 0, w, 36);
+    g.fillStyle = '#E83028';
+    g.beginPath();
+    g.arc(22, 18, 6, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = '#D8E6D8';
+    g.font = 'bold 18px monospace';
+    g.textAlign = 'left';
+    g.fillText('REC  ' + label, 38, 24);
+    addVignette(g, w, h, 0.58);
+  });
+}
+
+// 금 간 저주받은 벽거울 (이미지 가운데 거울 부분만 깔끔하게 크롭해서 적용해요)
+function mirrorTexture(img, clear) {
+  return canvasTexture(400, 580, (g, w, h) => {
+    const sx = img.width * 0.29;
+    const sy = img.height * 0.145;
+    const sw = img.width * 0.54;
+    const sh = img.height * 0.67;
+    g.drawImage(img, sx, sy, sw, sh, 0, 0, w, h);
+    if (!clear) {
+      g.fillStyle = 'rgba(12, 8, 8, 0.58)';
+      g.fillRect(0, 0, w, h);
+    }
+    addVignette(g, w, h, clear ? 0.52 : 0.78);
+    addFilmGrain(g, w, h, clear ? 16 : 24);
   });
 }
 
 // =====================================================================
-// 절차적 공포 배경음 (공용 audio.js 수정 없이 테마 내부에서 합성해요)
+// 절차적 공포 배경음 (불협화음 드론 + 차임벨 + 발소리 + 심장 박동)
 // =====================================================================
 function createHorrorAudio() {
   let ac = null;
@@ -1232,29 +1790,30 @@ function createHorrorAudio() {
 
     master = ac.createGain();
     master.gain.setValueAtTime(0.0001, ac.currentTime);
-    master.gain.linearRampToValueAtTime(0.3, ac.currentTime + 2.8);
+    master.gain.linearRampToValueAtTime(0.32, ac.currentTime + 2.5);
     master.connect(ac.destination);
 
+    // 1. 불협화음 다크 드론 + LFO 숨소리 변조
     const droneGain = ac.createGain();
     droneGain.gain.value = 0.34;
     const lfo = ac.createOscillator();
     const lfoGain = ac.createGain();
-    lfo.frequency.value = 0.16;
-    lfoGain.gain.value = 0.13;
+    lfo.frequency.value = 0.17;
+    lfoGain.gain.value = 0.14;
     lfo.connect(lfoGain).connect(droneGain.gain);
     lfo.start();
     nodes.push(lfo);
 
     const droneFilter = ac.createBiquadFilter();
     droneFilter.type = 'lowpass';
-    droneFilter.frequency.value = 180;
+    droneFilter.frequency.value = 175;
     droneGain.connect(droneFilter).connect(master);
 
     [
-      [52.0, 'sine', 0.36],
-      [55.1, 'triangle', 0.18],
-      [73.4, 'sine', 0.15],
-      [104.6, 'sine', 0.08],
+      [50.0, 'sine', 0.36],
+      [53.0, 'triangle', 0.18],
+      [70.7, 'sine', 0.16],
+      [100.7, 'sine', 0.08],
     ].forEach(([freq, type, vol]) => {
       const o = ac.createOscillator();
       const g = ac.createGain();
@@ -1266,20 +1825,20 @@ function createHorrorAudio() {
       nodes.push(o);
     });
 
+    // 2. 어긋난 구관 학교 차임벨
     const playEerieChime = () => {
       if (stopped || !ac || ac.state !== 'running') return;
-      const notes = [329.6, 261.6, 293.7, 196.0];
-      notes.forEach((f, i) => {
+      [329.6, 261.6, 293.7, 196.0].forEach((f, i) => {
         const t = ac.currentTime + i * 0.92;
         const o = ac.createOscillator();
         const g = ac.createGain();
         const flt = ac.createBiquadFilter();
         flt.type = 'lowpass';
-        flt.frequency.value = 680;
+        flt.frequency.value = 660;
         o.type = 'sine';
-        const detuned = f * (0.982 + (i % 2) * 0.012);
+        const detuned = f * (0.98 + (i % 2) * 0.013);
         o.frequency.setValueAtTime(detuned, t);
-        o.frequency.exponentialRampToValueAtTime(detuned * 0.965, t + 1.6);
+        o.frequency.exponentialRampToValueAtTime(detuned * 0.96, t + 1.6);
         g.gain.setValueAtTime(0.0001, t);
         g.gain.exponentialRampToValueAtTime(0.09, t + 0.04);
         g.gain.exponentialRampToValueAtTime(0.0001, t + 1.7);
@@ -1289,23 +1848,43 @@ function createHorrorAudio() {
       });
     };
 
+    // 3. 멀리서 들리는 복도 발소리
     const playDistantSteps = () => {
       if (stopped || !ac || ac.state !== 'running') return;
-      const count = 3 + Math.floor(Math.random() * 2);
+      const count = 3 + Math.floor(Math.random() * 3);
       for (let i = 0; i < count; i++) {
-        const t = ac.currentTime + i * (0.56 + Math.random() * 0.08);
+        const t = ac.currentTime + i * (0.54 + Math.random() * 0.08);
         const o = ac.createOscillator();
         const g = ac.createGain();
         o.type = 'triangle';
-        o.frequency.setValueAtTime(90, t);
+        o.frequency.setValueAtTime(92, t);
         o.frequency.exponentialRampToValueAtTime(34, t + 0.14);
         g.gain.setValueAtTime(0.0001, t);
-        g.gain.exponentialRampToValueAtTime(0.15, t + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.16, t + 0.01);
         g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
         o.connect(g).connect(master);
         o.start(t);
         o.stop(t + 0.18);
       }
+    };
+
+    // 4. 불규칙하게 울리는 낮은 심장 박동 (두근—두근)
+    const playHeartbeat = () => {
+      if (stopped || !ac || ac.state !== 'running') return;
+      [0, 0.24].forEach((delay, idx) => {
+        const t = ac.currentTime + delay;
+        const o = ac.createOscillator();
+        const g = ac.createGain();
+        o.type = 'sine';
+        o.frequency.setValueAtTime(idx === 0 ? 64 : 52, t);
+        o.frequency.exponentialRampToValueAtTime(28, t + 0.16);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(idx === 0 ? 0.22 : 0.15, t + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
+        o.connect(g).connect(master);
+        o.start(t);
+        o.stop(t + 0.2);
+      });
     };
 
     const schedule = (minMs, maxMs, fn) => {
@@ -1317,7 +1896,8 @@ function createHorrorAudio() {
       timers.push(setTimeout(tick, minMs + Math.random() * (maxMs - minMs)));
     };
     schedule(16000, 28000, playEerieChime);
-    schedule(10000, 20000, playDistantSteps);
+    schedule(9500, 19000, playDistantSteps);
+    schedule(5500, 11000, playHeartbeat);
   } catch {
     return { stop() {} };
   }
@@ -1370,30 +1950,24 @@ function addVignette(g, w, h, strength) {
   g.fillRect(0, 0, w, h);
 }
 
-// 그림자 복도 느낌의 어두운 낡은 회벽 + 목재 기둥/패널
 function darkSchoolWallTexture(rx) {
   return canvasTexture(256, 256, (g, w, h) => {
     const r = seeded(101);
-    // 위쪽: 어둡게 그을린 황토/회색 벽
     g.fillStyle = '#5C4D42';
     g.fillRect(0, 0, w, h * 0.58);
-    // 아래쪽: 썩어가는 어두운 목재 허리벽
     g.fillStyle = '#2B1A14';
     g.fillRect(0, h * 0.58, w, h * 0.42);
-    // 목재 세로 판자선
     g.strokeStyle = 'rgba(10,4,2,0.55)';
     g.lineWidth = 2;
     for (let x = 0; x < w; x += 32) {
       g.beginPath(); g.moveTo(x, h * 0.58); g.lineTo(x, h); g.stroke();
     }
-    // 어두운 나무 기둥 & 가로 몰딩
     g.fillStyle = '#1C0E0A';
     g.fillRect(0, h * 0.55, w, 10);
     g.fillRect(0, 0, w, 8);
     g.fillRect(0, h - 10, w, 10);
     g.fillRect(0, 0, 14, h);
     g.fillRect(w - 14, 0, 14, h);
-    // 천장에서 흘러내리는 짙은 검은 얼룩과 습기
     for (let i = 0; i < 20; i++) {
       const x = r() * w;
       const len = 45 + r() * 130;
@@ -1403,7 +1977,6 @@ function darkSchoolWallTexture(rx) {
       g.fillStyle = gr;
       g.fillRect(x, 0, 6 + r() * 14, len);
     }
-    // 낡은 벽 균열
     g.strokeStyle = 'rgba(14,8,6,0.55)';
     g.lineWidth = 1.4;
     for (let i = 0; i < 8; i++) {
@@ -1486,7 +2059,6 @@ function darkSchoolDoorTexture() {
   return canvasTexture(256, 512, (g, w, h) => {
     g.fillStyle = '#3D2418';
     g.fillRect(0, 0, w, h);
-    // 붉은 어둠이 비치는 흐린 간유리 창
     g.fillStyle = '#524844';
     g.fillRect(36, 38, w - 72, 180);
     g.strokeStyle = '#22120C';
@@ -1511,7 +2083,6 @@ function nightWindowTexture() {
     sky.addColorStop(1, '#1A0608');
     g.fillStyle = sky;
     g.fillRect(0, 0, w, h);
-    // 붉은 달빛
     g.fillStyle = 'rgba(180,40,40,0.22)';
     g.beginPath();
     g.arc(w * 0.72, h * 0.3, 34, 0, Math.PI * 2);
@@ -1559,16 +2130,81 @@ function doorSilhouetteTexture() {
   });
 }
 
-function warningTextTexture(text) {
-  return canvasTexture(512, 150, (g, w, h) => {
+// 손으로 거칠게 휘갈겨 쓰고 젖은 검은 먹물이 뚝뚝 흘러내리는 공포 글씨 (단정한 폰트 탈피!)
+function warningTextTexture(text, seed = 1) {
+  return canvasTexture(640, 320, (g, w, h) => {
+    const r = seeded(seed * 97 + 13);
     g.clearRect(0, 0, w, h);
-    g.fillStyle = 'rgba(10, 6, 6, 0.88)';
-    g.font = "bold 54px 'Gowun Dodum', serif";
-    g.textAlign = 'center';
-    g.textBaseline = 'middle';
-    g.fillText(text, w / 2, h / 2);
-    g.fillStyle = 'rgba(10, 6, 6, 0.42)';
-    g.fillText(text, w / 2 + 2, h / 2 + 2);
+    const chars = [...text];
+    const step = (w - 90) / Math.max(1, chars.length);
+
+    chars.forEach((ch, idx) => {
+      if (ch === ' ') return;
+      const cx = 56 + idx * step + step * 0.45 + (r() - 0.5) * 14;
+      const cy = 96 + (r() - 0.5) * 26;
+      const rot = (r() - 0.5) * 0.34;
+      const sz = 62 + Math.round(r() * 24);
+
+      // 거친 붓질 겹쳐 그리기 (떨리고 불규칙한 손글씨 느낌)
+      g.save();
+      g.translate(cx, cy);
+      g.rotate(rot);
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      for (let k = 0; k < 5; k++) {
+        g.fillStyle = k === 0 ? 'rgba(6, 4, 4, 0.96)' : `rgba(14, 8, 8, ${0.38 + r() * 0.3})`;
+        g.font = `900 ${sz + (k % 2) * 3}px serif`;
+        g.fillText(ch, (r() - 0.5) * 6, (r() - 0.5) * 5);
+      }
+      // 젖은 광택 하이라이트
+      g.fillStyle = 'rgba(210, 195, 190, 0.16)';
+      g.font = `900 ${sz}px serif`;
+      g.fillText(ch, -1.5, -2);
+      g.restore();
+
+      // 각 글자 아래로 길게 흘러내리는 액체 줄기 2~4줄
+      const drips = 2 + Math.floor(r() * 3);
+      for (let d = 0; d < drips; d++) {
+        const dx = cx + (r() - 0.5) * (sz * 0.72);
+        const startY = cy + sz * 0.18 + r() * 14;
+        const len = 55 + r() * 145;
+        const lw = 2.2 + r() * 5.2;
+        const grad = g.createLinearGradient(0, startY, 0, startY + len);
+        grad.addColorStop(0, 'rgba(8, 5, 5, 0.94)');
+        grad.addColorStop(0.75, 'rgba(10, 6, 6, 0.88)');
+        grad.addColorStop(1, 'rgba(6, 4, 4, 0.96)');
+        g.strokeStyle = grad;
+        g.lineWidth = lw;
+        g.lineCap = 'round';
+        g.beginPath();
+        g.moveTo(dx, startY);
+        g.bezierCurveTo(
+          dx + (r() - 0.5) * 6,
+          startY + len * 0.35,
+          dx + (r() - 0.5) * 8,
+          startY + len * 0.75,
+          dx + (r() - 0.5) * 4,
+          startY + len
+        );
+        g.stroke();
+        // 끝부분 맺힌 물방울
+        g.fillStyle = 'rgba(6, 4, 4, 0.96)';
+        g.beginPath();
+        g.ellipse(dx, startY + len + lw * 0.35, lw * 0.8, lw * 1.15, 0, 0, Math.PI * 2);
+        g.fill();
+      }
+    });
+
+    // 사방으로 튄 작은 먹물 방울들
+    for (let i = 0; i < 65; i++) {
+      const sx = 30 + r() * (w - 60);
+      const sy = 30 + r() * (h - 70);
+      const sr = 1.2 + r() * 3.8;
+      g.fillStyle = `rgba(8, 5, 5, ${0.45 + r() * 0.45})`;
+      g.beginPath();
+      g.ellipse(sx, sy, sr, sr * (1 + r() * 0.9), r() * 3, 0, Math.PI * 2);
+      g.fill();
+    }
   });
 }
 
@@ -1595,7 +2231,6 @@ function scratchDecalTexture(seed) {
   });
 }
 
-// 이미지 로딩 전 폴백(오류 없이 자연스럽게 대기해요)
 function fallbackPortraitTexture() {
   return canvasTexture(64, 64, (g, w, h) => {
     g.fillStyle = '#1A1414';
