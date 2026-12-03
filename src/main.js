@@ -165,6 +165,7 @@ async function startGame(name) {
     inventory: [], hints: 0,
     startAt: 0, endAt: 0,
     pausedMs: 0, pauseStart: 0,   // Esc로 멈춘 시간은 기록에서 빼요
+    penaltySec: 0,                // 테마가 더한 벌칙 시간 (예: 들켰을 때)
   };
   const ctx = {
     THREE, scene, camera,
@@ -182,6 +183,7 @@ async function startGame(name) {
     ui: { note: openNote, keypad: openKeypad, toast },
     setGoal(text) { $('goalText').textContent = text; },
     setStatus(text) { $('status').textContent = text; },
+    penalty(sec) { g.penaltySec += sec; },   // 기록에 시간을 더해요 (들켰을 때 등)
     player: () => camera.position,
     finish: () => finishGame(),
   };
@@ -418,7 +420,7 @@ function elapsedSec() {
   const paused = game.pausedMs + (game.pauseStart ? now - game.pauseStart : 0);
   return (now - game.startAt - paused) / 1000;
 }
-function totalSec() { return elapsedSec() + (game ? game.hints * HINT_PENALTY_SEC : 0); }
+function totalSec() { return elapsedSec() + (game ? game.hints * HINT_PENALTY_SEC + game.penaltySec : 0); }
 
 async function finishGame() {
   game.endAt = performance.now();
@@ -427,8 +429,11 @@ async function finishGame() {
   const time = Math.round(totalSec());
   const entry = { theme: game.theme.id, name: game.name, time, hints: game.hints, scare: game.scare };
   $('doneTime').textContent = board.formatTime(time);
-  $('doneDetail').textContent = game.hints
-    ? '걸린 시간 ' + board.formatTime(elapsedSec()) + ' + 힌트 ' + game.hints + '번'
+  const extra = [];
+  if (game.hints) extra.push('힌트 ' + game.hints + '번');
+  if (game.penaltySec) extra.push('벌칙 ' + board.formatTime(game.penaltySec));
+  $('doneDetail').textContent = extra.length
+    ? '걸린 시간 ' + board.formatTime(elapsedSec()) + ' + ' + extra.join(' + ')
     : '힌트 없이 탈출했어요!';
   $('doneSaved').textContent = '기록을 저장하는 중…';
   $('done').hidden = false;

@@ -75,6 +75,7 @@ src/themes/study.js     하 — 할머니 댁
 src/themes/clocktower.js  중 — 멈춘 시계탑
 src/themes/hospital.js  상 — 불 꺼진 폐병원
 src/themes/mudang.js    최상 — 무당 집
+src/themes/pyongyang-hotel.js  상 — 평양 호텔의 숨겨진 층
 leaderboard/apps-script.gs  구글 시트용 순위표 서버 코드
 vendor/three.module.js  Three.js r160 (MIT)
 ```
