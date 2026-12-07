@@ -387,7 +387,7 @@ function createReal3DPatient(THREE, atlasTex, scale = 1.0) {
         model.position.set(-center.x, -boxAfter.min.y, -center.z);
 
         // 2) 마우스 클릭(raycast) 방해 방지
-       model.traverse((obj) => {
+        model.traverse((obj) => {
   if (obj.isMesh) {
     obj.raycast = () => {};
     obj.frustumCulled = false; // 시야에서 투명하게 사라지는 현상 방지
@@ -601,10 +601,39 @@ function build(ctx) {
   uiRoot.appendChild(scareDiv);
 
   let scareTimer = null;
-function triggerScare(ms = 700) {
-  if (!ctx.scare) return;
-  asylumAudio.play('scare'); // 비명 소리만 재생하고 stalker.png는 띄우지 않음
-  return;
+  function triggerScare(ms = 700) {
+    if (!ctx.scare) return;
+	asylumAudio.play('scare'); // 비명 소리만 재생하고 stalker.png는 띄우지 않음
+    return;
+    asylumAudio.play('scare');
+    scareDiv.style.display = 'flex';
+    bloodVignette.style.opacity = '0.92';
+    const startAt = performance.now();
+    const endAt = startAt + ms;
+    if (scareTimer) clearInterval(scareTimer);
+    scareTimer = setInterval(() => {
+      const now = performance.now();
+      if (now >= endAt) {
+        clearInterval(scareTimer);
+        scareTimer = null;
+        scareDiv.style.display = 'none';
+        scareDiv.style.background = '#120002';
+        if (!escapeChase) bloodVignette.style.opacity = '0';
+        return;
+      }
+      const prog = (now - startAt) / ms;
+      const dx = (Math.random() - 0.5) * 96;
+      const dy = (Math.random() - 0.5) * 82;
+      const sc = 1.06 + prog * 0.52 + Math.random() * 0.2;
+      const rot = (Math.random() - 0.5) * 20;
+      const flash = Math.random();
+      scareDiv.style.background = flash < 0.22 ? '#ffffff' : (flash < 0.55 ? '#540006' : '#000000');
+      scareImg.style.filter = flash < 0.18
+        ? 'invert(1) contrast(2.4)'
+        : 'contrast(2.0) brightness(1.08) sepia(0.6) hue-rotate(-45deg) saturate(2.5)';
+      scareImg.style.transform = `translate(${dx}px, ${dy}px) scale(${sc}) rotate(${rot}deg)`;
+    }, 26);
+  }
 
   const chaseHud = document.createElement('div');
   chaseHud.style.cssText =
