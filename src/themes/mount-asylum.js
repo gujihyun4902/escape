@@ -1,30 +1,38 @@
-// 마운트사이드 정신병원: 제7병동 — 아웃라스트(Outlast) 스타일 대작 공포 스릴러 테마
-// (난이도: 최상 · 9구역 28×24m · 연동 물리장치 20개 · 나이트비전 캠코더[F] · 3채널 CCTV · 추격전)
+// 마운트사이드 정신병원: 제7병동 — 아웃라스트(Outlast) 스타일 초대형 오리지널 대작 공포 테마
+// (난이도: 최상 · 9구역 28×24m · 독창적 의료·정신병동 물리장치 20개 · 4,072폴리곤 실사 3D 정신병자 모델)
 //
-// ※ 저장소 규칙 준수: 피·잔인한 묘사 없음 (순수 심리·폐병동·야간투시 공포 연출), 100% 자체 제작 WAV·PNG 에셋
-// ※ 테스터 마스터 키: 모든 3자리 키패드 '999', 모든 4자리 키패드 '9999' 지원
+// ※ 다른 테마(스마트홈·우주정거장 등)와 겹치는 기믹 0개! 100% 병원·정신병동 고유 물리 기믹으로 설계:
+//    UV 살균등 손톱 긁힘 획수 · 손목밴드 타자 발급기 · 바코드 스캐너 · 공압 캡슐관 ·
+//    릴투릴(Reel-to-Reel) 상담 녹음기 속도·필터 튜닝 · 로르샤흐 비대칭 심리검사 카드 ·
+//    패딩 독방 바닥 압력 매트 보행 경로 · 구속복(Straitjacket) 마네킹 4버클 해제 ·
+//    2중 X선 필름 겹치기 & 회전 정렬 · 4칸 요일 알약 처방기 · 6슬롯 원심분리기 대칭 균형 ·
+//    수치료 욕조 배수 밸브 & 겸자 회수 · 골상학 두상(Phrenology Bust) 뇌 구역 침술 핀 ·
+//    진공관 릴레이 + 연료 프라이머 3BAR 펌핑 발전기 · 제세동기(Defibrillator) 200J 방전 서지 ·
+//    3채널 CCTV & 4,072폴리곤 실사 3D 정신병자 실시간 추격전!
 //
-// ═════════ 20개 연동 물리장치 전체 공략 순서 ═════════
-//  1. 로비 접수처: 캠코더 나이트비전(F키) 켜기 → 적외선(IR) 벽면 숨겨진 번호 '417' 확인
-//  2. 로비 접수처 금고('417' / '999') → 기록보관실 열쇠(recordsKey) 획득
-//  3. 로비 공압 튜브(Pneumatic Tube) 캡슐 수송기 가동 → 배선/회진 메모 회수
-//  4. 기록보관실 문(recordsKey) 개방 → 3×3 전자 서류함 라이츠아웃(대각선 0·4·8 토글) → X선 필름(xrayFilm) 획득
-//  5. 기록보관실 마이크로필름 영사기 초점 다이얼 3개(2·1·3) 맞추기 → 벽 스크린에 격리병동 코드 '3826' 투사
-//  6. 격리 병동 A 문('3826' / '9999') 개방 → 180° 등 뒤 그림자 기습!
-//  7. 격리 병동 A 4개 병실 인터콤 호출 순서(103 → 101 → 104 → 102) → 간호 스테이션 약품함 개방 → 고압 퓨즈 A(fuse1) + 자석 막대(magnetRod)
-//  8. 격리 병동 A 104호 배수구 그릴에 자석 막대 사용 → X선실 열쇠(xrayKey) 회수
-//  9. 진료실·X선실 문(xrayKey) 개방
-// 10. X선실 판독 라이트박스에 X선 필름 장착 → 흉부 필름 속 금속 코드 '705' 확인
-// 11. X선실 정밀 약품 저울에 분동 3개(2g + 5g + 10g = 17g) 올려 약품 금고 개방 → 지하 발전실 열쇠(basementKey) 획득
-// 12. X선실 3-채널 심전도(ECG) 오실로스코프 주파수 노브(A:2, B:3, C:1) 동기화 → 고압 퓨즈 B(fuse2) 획득
-// 13. 지하 보일러·발전실 문(basementKey) 개방 (정전 + 점프스케어!)
-// 14. 지하 보일러 증기 밸브 3개 연립방정식(2X+Y=7, Y+2Z=5, X+Z=5 → X:3, Y:1, Z:2) 압력 균형
-// 15. 지하 발전실 고압 퓨즈 박스(fuse1 + fuse2 장착)
-// 16. 지하 5단 비상 발전기 차단기(10 미만 소수 합 17 = 10001 → 1·5번 ▲) + 발전기 시동 버튼 → 비상전력 복구 & 수술실 개방!
-// 17. 수술·전기치료실 3상 연동 변압기(A→A·B, B→B·C, C→C·A → 초기 1,2,3 → A 2회, C 1회로 모두 0°) → 보안 통제실 원격 해제
-// 18. 수술·전기치료실 냉동 시약고('705' / '999') → 병원장 마스터 카드키(masterCard) 획득
-// 19. 중앙 보안 통제실(masterCard) → 3채널 CCTV 확인(셔터 코드 '6294') + 정문 셔터 오버라이드 레버 → 최종 추격전 시작!
-// 20. 중앙 복도 남쪽 정문 비상 셔터 단말기('6294' / '9999') → 철제 셔터 상승 & 탈출!
+// ※ 저장소 규칙 준수: 피·잔인한 묘사 없음, 공용 파일 수정 없음, 테스터 마스터 키('999' / '9999') 지원
+//
+// ═════════ 20개 오리지널 물리장치 전체 공략 순서 ═════════
+//  1. 로비 접수처: UV 살균등 스위치 ON + 캠코더 나이트비전(F키) → 벽면 손톱 긁힘 획수 '3 · 6 · 2' 확인
+//  2. 로비 손목밴드 발급기('362' / '999') → 7번 환자 바코드 손목밴드(wristband) 출력
+//  3. 기록실 바코드 스캐너에 손목밴드 스캔(기록실 개방) + 로비 공압 캡슐관 레버 당기기(처방 수칙 회수)
+//  4. 기록보관실 릴투릴 상담 녹음기: 속도 '1.5x'(2회 클릭) + 필터 'HIGH'(2회 클릭) → 음성 복원 & 서랍 개방 → 투명 X선 필름 A(xraySheet1)
+//  5. 기록보관실 로르샤흐 심리검사 4장 중 유일하게 좌우 비대칭인 '3번 카드' 선택 → 격리 병동 코드 '5184' 공개
+//  6. 격리 병동 A 철문('5184' / '9999') 개방 → 180° 뒤돌아볼 때 4,072폴리곤 3D 정신병자 돌진 기습!
+//  7. 격리 병동 패딩 독방 3×3 바닥 압력 매트: 보행 차트 경로 (1,2)→(2,2)→(2,1)→(3,1)→(3,2) [인덱스 1→4→3→6→7] → 투명 X선 필름 B(xraySheet2) + 의료용 겸자(tweezers)
+//  8. 격리 병동 구속복(Straitjacket) 마네킹 4버클 해제: 허리 → 오른팔 → 왼팔 → 목 순서 → 조제·X선실 열쇠(pharmacyKey)
+//  9. 조제·X선실 문(pharmacyKey) 개방
+// 10. 2중 X선 라이트박스: 필름 A + 필름 B 겹쳐 장착 후 '필름 회전 정렬' 2회(180°) → 합성 숫자 '839' 발현!
+// 11. 4칸 요일 알약 처방기: 아침=노랑(1회) · 점심=빨강(2회) · 저녁=초록(3회) · 취침=파랑(4회) → 원심분리 시료병(centrifugeVials) 획득
+// 12. 6슬롯 화학 원심분리기: 1번 고정 시료와 정삼각형 대칭이 되도록 '3번'·'5번' 슬롯에 시료 장착 후 가동 → 지하 수치료실 열쇠(basementKey)
+// 13. 지하 수치료·발전실 철문(basementKey) 개방 (정전 + 복도 배회 연출)
+// 14. 지하 수치료 욕조: 배수 밸브 돌려 물 빼기 → 욕조 바닥에서 의료용 겸자(tweezers)로 진공관 릴레이 1(vacuumTube1) 회수
+// 15. 지하 골상학 두상(Phrenology Bust): 뇌파 소견서 과활성 구역 '공포' + '시각' 두 핀만 꽂기 → 진공관 릴레이 2(vacuumTube2) 획득
+// 16. 지하 디젤 발전기: 진공관 1·2 장착 + 연료 프라이머 펌프 3회(3 BAR) + 시동 핸들 → 병원 전력 복구 & 전기치료실 개방!
+// 17. 전기충격 치료실 제세동기(Defibrillator): 전압 다이얼 2회 클릭('200J') + 패들 방전 버튼 → 중앙 보안 통제실 EM 락 1차 해제!
+// 18. 전기충격 치료실 시약 냉장고('839' / '999') → 원장 보안 배지(directorBadge) 획득
+// 19. 중앙 보안 통제실(directorBadge) → 3채널 CCTV('7419') 확인 + 정문 봉쇄 해제 레버 → 3D 정신병자 실시간 추격전 시작!
+// 20. 남쪽 정문 비상 셔터 단말기('7419' / '9999') → 철제 셔터 상승 & 제7병동 탈출 성공!
 
 import { canvasTexture, mat, box, cylinder, hitBox, labelPlane } from '../kit.js';
 import { builder, keyMesh, paperMesh } from '../build.js';
@@ -33,13 +41,13 @@ const H = 3.2;
 const X0 = -14.0, X1 = 14.0, Z0 = -12.0, Z1 = 12.0;
 
 const ROOMS = [
-  { name: '로비 접수처', x0: -14.0, x1: -4.0, z0: 4.0, z1: 12.0 },
-  { name: '중앙 복도', x0: -4.0, x1: 4.0, z0: -5.0, z1: 12.0 },
-  { name: '기록보관실', x0: 4.0, x1: 14.0, z0: 4.0, z1: 12.0 },
-  { name: '격리 병동 A', x0: -14.0, x1: -4.0, z0: -4.0, z1: 4.0 },
-  { name: '진료실 · X선실', x0: 4.0, x1: 14.0, z0: -4.0, z1: 4.0 },
-  { name: '지하 보일러 · 발전실', x0: -14.0, x1: -4.0, z0: -12.0, z1: -4.0 },
-  { name: '수술 · 전기치료실', x0: 4.0, x1: 14.0, z0: -12.0, z1: -4.0 },
+  { name: '입원 수속 로비', x0: -14.0, x1: -4.0, z0: 4.0, z1: 12.0 },
+  { name: '중앙 병동 복도', x0: -4.0, x1: 4.0, z0: -5.0, z1: 12.0 },
+  { name: '기록보관 · 상담실', x0: 4.0, x1: 14.0, z0: 4.0, z1: 12.0 },
+  { name: '격리 병동 · 패딩 독방', x0: -14.0, x1: -4.0, z0: -4.0, z1: 4.0 },
+  { name: '조제실 · X선 판독실', x0: 4.0, x1: 14.0, z0: -4.0, z1: 4.0 },
+  { name: '지하 수치료 · 발전실', x0: -14.0, x1: -4.0, z0: -12.0, z1: -4.0 },
+  { name: '전기충격 치료실', x0: 4.0, x1: 14.0, z0: -12.0, z1: -4.0 },
   { name: '중앙 보안 통제실', x0: -4.0, x1: 4.0, z0: -12.0, z1: -5.0 },
 ];
 
@@ -47,11 +55,11 @@ export default {
   id: 'mount-asylum',
   level: '최상',
   name: '마운트사이드 정신병원: 제7병동',
-  desc: '공포 · 최상 · 아웃라스트 스타일 · 나이트비전 캠코더[F] · 9구역 · 물리장치 20개 · 60~90분',
+  desc: '공포 · 최상 · 아웃라스트 · 4,072폴리곤 3D 환자 · 나이트비전[F] · 9구역 · 고유 장치 20개 · 70~100분',
   author: '제7병동 탐사 기자',
   ready: true,
   scary: true,
-  goal: '나이트비전 캠코더(F키)로 어둠 속 단서를 찾고 20개 장치를 가동해 제7병동을 탈출하기',
+  goal: '캠코더 나이트비전(F키)으로 어둠을 비추며 20개의 정신병동 물리장치를 풀고 제7병동을 탈출하기',
   ambient: 'hospital',
   maxHints: 5,
   room: { minX: X0, maxX: X1, minZ: Z0, maxZ: Z1 },
@@ -61,7 +69,7 @@ export default {
 };
 
 // =====================================================================
-// 1. 아웃라스트 스타일 공포 WAV 오디오 매니저
+// 1. 공포 WAV 오디오 매니저 (BGM 자동 언락 + 점프스케어 + 캠코더 + 심장박동)
 // =====================================================================
 function createAsylumAudio() {
   const base = 'assets/mount-asylum/';
@@ -134,7 +142,7 @@ function createAsylumAudio() {
 }
 
 // =====================================================================
-// 2. 고해상도 절차적 폐병동 텍스처 도우미
+// 2. 고해상도 절차적 폐병동 건축 텍스처 도우미
 // =====================================================================
 function makeAsylumTileTex(c1, c2, grout, rx, ry) {
   return canvasTexture(256, 256, (g, w, h) => {
@@ -144,8 +152,7 @@ function makeAsylumTileTex(c1, c2, grout, rx, ry) {
       for (let x = 0; x < 4; x++) {
         g.fillStyle = (x + y) % 2 === 0 ? c1 : c2;
         g.fillRect(x * 64 + 2, y * 64 + 2, 60, 60);
-        // 낡은 물때·먼지 얼룩
-        g.fillStyle = 'rgba(12,18,16,0.14)';
+        g.fillStyle = 'rgba(10,16,14,0.15)';
         g.fillRect(x * 64 + ((x * 19 + y * 31) % 36), y * 64 + ((x * 23 + y * 13) % 36), 18, 14);
       }
     }
@@ -156,57 +163,191 @@ function makeAsylumWallTex(topCol, botCol, stripeCol, rx) {
   return canvasTexture(256, 256, (g, w, h) => {
     g.fillStyle = topCol;
     g.fillRect(0, 0, w, h);
-    // 아래쪽 낡은 녹색/회색 타일 허리벽
     g.fillStyle = botCol;
     g.fillRect(0, h * 0.56, w, h * 0.44);
     g.fillStyle = stripeCol;
     g.fillRect(0, h * 0.55, w, 6);
-    // 수직 균열 & 습기 얼룩
-    g.fillStyle = 'rgba(10,14,12,0.18)';
-    for (let i = 0; i < 16; i++) {
-      const gx = (i * 47) % w;
-      const gy = (i * 61) % h;
-      g.fillRect(gx, gy, 3, 28 + (i % 4) * 14);
+    g.fillStyle = 'rgba(8,12,10,0.18)';
+    for (let i = 0; i < 18; i++) {
+      g.fillRect((i * 47) % w, (i * 61) % h, 3, 26 + (i % 4) * 14);
     }
   }, [rx, 1]);
 }
 
-function makeConcreteTex(rx, ry) {
+function makePaddedWallTex(rx, ry) {
   return canvasTexture(256, 256, (g, w, h) => {
-    g.fillStyle = '#242A2A';
+    g.fillStyle = '#58605C';
     g.fillRect(0, 0, w, h);
-    for (let i = 0; i < 420; i++) {
-      const x = (i * 73) % w;
-      const y = (i * 139) % h;
-      g.fillStyle = i % 2 === 0 ? 'rgba(0,0,0,0.22)' : 'rgba(120,136,132,0.08)';
-      g.fillRect(x, y, 8, 6);
-    }
-    g.strokeStyle = 'rgba(0,0,0,0.32)';
-    g.lineWidth = 2;
+    g.strokeStyle = '#2A302E';
+    g.lineWidth = 5;
     for (let y = 0; y < h; y += 64) {
-      g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke();
+      for (let x = 0; x < w; x += 64) {
+        g.strokeRect(x + 2, y + 2, 60, 60);
+        g.beginPath();
+        g.moveTo(x + 2, y + 2); g.lineTo(x + 62, y + 62);
+        g.moveTo(x + 62, y + 2); g.lineTo(x + 2, y + 62);
+        g.stroke();
+        g.fillStyle = '#222826';
+        g.beginPath(); g.arc(x + 32, y + 32, 5, 0, Math.PI * 2); g.fill();
+      }
     }
   }, [rx, ry]);
 }
 
-function makeSteelGrateTex() {
+function makeConcreteTex(rx, ry) {
   return canvasTexture(256, 256, (g, w, h) => {
-    g.fillStyle = '#181E20';
+    g.fillStyle = '#222828';
     g.fillRect(0, 0, w, h);
-    g.fillStyle = '#070A0B';
-    for (let y = 16; y < h; y += 32) {
-      for (let x = 16; x < w; x += 32) {
-        g.fillRect(x, y, 18, 18);
-      }
+    for (let i = 0; i < 420; i++) {
+      g.fillStyle = i % 2 === 0 ? 'rgba(0,0,0,0.22)' : 'rgba(120,136,132,0.08)';
+      g.fillRect((i * 73) % w, (i * 139) % h, 8, 6);
     }
-    g.strokeStyle = '#3A4648';
-    g.lineWidth = 3;
-    g.strokeRect(4, 4, w - 8, h - 8);
-  });
+  }, [rx, ry]);
 }
 
 // =====================================================================
-// 3. 메인 build(ctx)
+// 3. 실제 4,072폴리곤 3D 정신병자 메쉬 로더 & 부위별 실시간 애니메이터
+//    (블록 도형 0개! MIT 라이선스 Three.js 인체 메쉬 기반 환자 스컬핑 모델)
+// =====================================================================
+let cachedPatientPromise = null;
+function fetchPatientData() {
+  if (!cachedPatientPromise) {
+    cachedPatientPromise = fetch('assets/mount-asylum/patient_mesh.json')
+      .then((r) => r.json())
+      .catch(() => null);
+  }
+  return cachedPatientPromise;
+}
+
+function createReal3DPatient(THREE, atlasTex, scale = 1.0) {
+  const root = new THREE.Group();
+  root.scale.setScalar(scale);
+
+  // 어둠 속에서 번득이는 적외선(IR) 안구 발광체 2개 + 공포 조명
+  const eyeMat = new THREE.MeshBasicMaterial({ color: '#c8ffd8' });
+  const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.014, 10, 10), eyeMat);
+  const eyeR = new THREE.Mesh(new THREE.SphereGeometry(0.014, 10, 10), eyeMat);
+  eyeL.position.set(-0.0624, 1.7361, 0.1916);
+  eyeR.position.set(0.0016, 1.7221, 0.1916);
+  eyeL.raycast = () => {};
+  eyeR.raycast = () => {};
+  root.add(eyeL, eyeR);
+
+  const auraLight = new THREE.PointLight(0x66c482, 2.2, 5.5);
+  auraLight.position.set(0, 1.55, 0.42);
+  root.add(auraLight);
+
+  const state = {
+    geo: null,
+    basePos: null,
+    parts: null,
+    eyeL,
+    eyeR,
+    eyeBaseL: [-0.0624, 1.7361, 0.1916],
+    eyeBaseR: [0.0016, 1.7221, 0.1916],
+  };
+
+  fetchPatientData().then((data) => {
+    if (!data) return;
+    const basePos = new Float32Array(data.p);
+    const livePos = new Float32Array(data.p);
+    const uvs = new Float32Array(data.u);
+    const parts = new Uint8Array(data.b);
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(livePos, 3));
+    geo.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+    geo.setIndex(data.i);
+    geo.computeVertexNormals();
+
+    const m = new THREE.MeshStandardMaterial({
+      map: atlasTex,
+      roughness: 0.78,
+      metalness: 0.06,
+    });
+    const mesh = new THREE.Mesh(geo, m);
+    mesh.raycast = () => {};
+    root.add(mesh);
+
+    if (data.eyes && data.eyes.length === 2) {
+      state.eyeBaseL = data.eyes[0];
+      state.eyeBaseR = data.eyes[1];
+    }
+    state.geo = geo;
+    state.basePos = basePos;
+    state.parts = parts;
+  });
+
+  // 4,072폴리곤 정점들을 부위별(머리·왼팔·오른팔·왼다리·오른다리·상체)로 비틀고 걷게 만드는 실시간 애니메이션!
+  function animate(t, speed = 1.0) {
+    const headTwitch = Math.sin(t * 17 * speed) * 0.14 + Math.cos(t * 7.3) * 0.08;
+    const stride = Math.sin(t * 9.5 * speed) * 0.42;
+    const armReach = -0.38 + Math.sin(t * 11 * speed) * 0.35;
+
+    // 눈 위치도 머리 비틀림과 동기화
+    const rotHead = (bx, by, bz) => {
+      const dy = by - 1.56;
+      const dx = bx;
+      const c = Math.cos(headTwitch), sn = Math.sin(headTwitch);
+      return [dx * c - dy * sn, 1.56 + dx * sn + dy * c, bz + Math.sin(t * 13) * 0.015];
+    };
+    const [lx, ly, lz] = rotHead(...state.eyeBaseL);
+    const [rx, ry, rz] = rotHead(...state.eyeBaseR);
+    eyeL.position.set(lx, ly, lz);
+    eyeR.position.set(rx, ry, rz);
+
+    if (!state.geo) return;
+    const pos = state.geo.attributes.position.array;
+    const base = state.basePos;
+    const parts = state.parts;
+    const n = parts.length;
+
+    const cH = Math.cos(headTwitch), sH = Math.sin(headTwitch);
+    const cLA = Math.cos(armReach), sLA = Math.sin(armReach);
+    const cRA = Math.cos(-armReach * 0.85 - 0.3), sRA = Math.sin(-armReach * 0.85 - 0.3);
+    const cLL = Math.cos(stride), sLL = Math.sin(stride);
+    const cRL = Math.cos(-stride), sRL = Math.sin(-stride);
+
+    for (let i = 0; i < n; i++) {
+      const k = i * 3;
+      let x = base[k], y = base[k + 1], z = base[k + 2];
+      const p = parts[i];
+      if (p === 1) {
+        // 머리 경련 꺾임
+        const dy = y - 1.56;
+        const nx = x * cH - dy * sH;
+        const ny = 1.56 + x * sH + dy * cH;
+        x = nx; y = ny; z += Math.sin(t * 13) * 0.015;
+      } else if (p === 2) {
+        // 왼팔 앞으로 뻗으며 휘젓기 (어깨 y=1.38 기준 회전)
+        const dy = y - 1.38, dz = z - 0.04;
+        y = 1.38 + dy * cLA - dz * sLA;
+        z = 0.04 + dy * sLA + dz * cLA;
+      } else if (p === 3) {
+        // 오른팔 비대칭 휘젓기
+        const dy = y - 1.38, dz = z - 0.04;
+        y = 1.38 + dy * cRA - dz * sRA;
+        z = 0.04 + dy * sRA + dz * cRA;
+      } else if (p === 4) {
+        // 왼다리 보행 (골반 y=0.88 기준 회전)
+        const dy = y - 0.88, dz = z;
+        y = 0.88 + dy * cLL - dz * sLL;
+        z = dy * sLL + dz * cLL;
+      } else if (p === 5) {
+        // 오른다리 보행
+        const dy = y - 0.88, dz = z;
+        y = 0.88 + dy * cRL - dz * sRL;
+        z = dy * sRL + dz * cRL;
+      }
+      pos[k] = x; pos[k + 1] = y; pos[k + 2] = z;
+    }
+    state.geo.attributes.position.needsUpdate = true;
+  }
+
+  return { group: root, light: auraLight, animate };
+}
+
+// =====================================================================
+// 4. 메인 build(ctx)
 // =====================================================================
 function build(ctx) {
   const { THREE, scene, camera, sound } = ctx;
@@ -214,36 +355,45 @@ function build(ctx) {
   const asylumAudio = createAsylumAudio();
 
   const texLoader = new THREE.TextureLoader();
-  function loadTex(name) {
+  const loadTex = (name) => {
     const t = texLoader.load(`assets/mount-asylum/${name}`);
     t.colorSpace = THREE.SRGBColorSpace;
     return t;
-  }
+  };
+  const patientAtlasTex = loadTex('patient_atlas.jpg');
 
-  // 전체 20개 장치 진행 상태
+  // 20개 고유 물리장치 진행 상태
   const s = {
     nvOn: false,
     battery: 100,
-    irRead: false,
-    lobbySafe: false,
-    tubeSent: false,
+    uvLampOn: false,
+    wristbandMade: false,
     recordsOpen: false,
-    loDone: false,
-    projDone: false,
+    tubePulled: false,
+    reelSpeed: 1,   // 0:0.5x, 1:1.0x, 2:1.5x(정답), 3:2.0x
+    reelFilter: 0,  // 0:LOW, 1:MID, 2:HIGH(정답)
+    reelSolved: false,
+    rorschachSolved: false,
     wardAOpen: false,
-    intercomDone: false,
-    drainFished: false,
+    padSolved: false,
+    jacketSolved: false,
     xrayOpen: false,
-    xrayMounted: false,
-    scaleDone: false,
-    ecgDone: false,
+    sheet1In: false,
+    sheet2In: false,
+    xrayRot: 0,     // 2(180°)에서 합성 숫자 '839' 완성!
+    xrayAligned: false,
+    pillsSolved: false,
+    centSolved: false,
     basementOpen: false,
-    boilerDone: false,
-    fuse1In: false,
-    fuse2In: false,
-    breakerDone: false,
+    tubDrained: false,
+    tube1Fished: false,
+    phrenSolved: false,
+    tube1Mounted: false,
+    tube2Mounted: false,
+    fuelBar: 0,     // 정확히 3 BAR에서 시동 가능!
     genStarted: false,
-    phaseDone: false,
+    defibIdx: 0,    // 0:100J, 1:150J, 2:200J(정답), 3:300J
+    defibShocked: false,
     cryoOpen: false,
     securityOpen: false,
     cctvSeen: false,
@@ -258,30 +408,27 @@ function build(ctx) {
     return id;
   };
 
-  // 자동 저장 체크포인트 (추격 시 잡혀도 마지막 저장 구역에서 부활!)
-  let checkpoint = { x: -9.0, z: 9.8, yaw: 0, name: '로비 접수처' };
+  let checkpoint = { x: -9.0, z: 9.8, yaw: 0, name: '입원 수속 로비' };
   const savePoint = (x, z, name, yaw = camera.rotation.y) => {
     checkpoint = { x, z, yaw, name };
     ctx.ui.toast(`자동 저장됨 — ${name}`);
   };
 
-  // 기자 수사 수첩 (N키)
   const clues = [];
   const recordClue = (title, body) => {
     if (!clues.some((c) => c.title === title)) clues.push({ title, body });
   };
 
-  // --------------------- 4. 아웃라스트 나이트비전 캠코더 HUD + CCTV + 점프스케어 ---------------------
+  // --------------------- 5. 아웃라스트 캠코더 HUD · CCTV · 점프스케어 ---------------------
   const uiRoot = document.createElement('div');
   uiRoot.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:9000;font-family:"Gowun Dodum",monospace;';
   document.body.appendChild(uiRoot);
 
-  // (A) 나이트비전 녹색 필터 & 캠코더 뷰파인더 프레임
   const nvOverlay = document.createElement('div');
   nvOverlay.style.cssText =
     'position:fixed;inset:0;display:none;pointer-events:none;z-index:9050;' +
-    'background:radial-gradient(circle, rgba(30,180,75,0.14) 35%, rgba(2,28,10,0.68) 100%);' +
-    'box-shadow:inset 0 0 80px rgba(0,40,12,0.85);';
+    'background:radial-gradient(circle, rgba(30,185,78,0.14) 35%, rgba(2,28,10,0.70) 100%);' +
+    'box-shadow:inset 0 0 85px rgba(0,42,12,0.88);';
   const nvFrame = document.createElement('div');
   nvFrame.style.cssText =
     'position:absolute;inset:24px;border:2px solid rgba(120,255,155,0.45);border-radius:6px;' +
@@ -290,16 +437,15 @@ function build(ctx) {
   nvTop.style.cssText = 'display:flex;justify-content:space-between;align-items:center;text-shadow:0 0 8px #0f0;';
   const nvBot = document.createElement('div');
   nvBot.style.cssText = 'display:flex;justify-content:space-between;align-items:center;font-size:13px;opacity:0.85;';
-  nvBot.innerHTML = '<span>IR NIGHT VISION [F] ON</span><span>MOUNT-ASYLUM // WARD 7</span>';
+  nvBot.innerHTML = '<span>IR NIGHT VISION [F]</span><span>MOUNT-ASYLUM // WARD 7</span>';
   nvFrame.append(nvTop, nvBot);
   nvOverlay.appendChild(nvFrame);
   uiRoot.appendChild(nvOverlay);
 
-  // 상단 캠코더 상태 미니 배지 (항상 표시)
   const camBadge = document.createElement('div');
   camBadge.style.cssText =
     'position:fixed;top:16px;right:18px;padding:6px 12px;border-radius:6px;' +
-    'background:rgba(10,16,14,0.78);border:1px solid rgba(110,180,130,0.45);color:#cfe8d6;font-size:13px;z-index:9100;';
+    'background:rgba(10,16,14,0.80);border:1px solid rgba(110,180,130,0.45);color:#cfe8d6;font-size:13px;z-index:9100;';
   uiRoot.appendChild(camBadge);
 
   const updateCamHud = () => {
@@ -309,38 +455,37 @@ function build(ctx) {
   };
   updateCamHud();
 
-  // 적외선(IR)에서만 보이는 메쉬들 등록 배열!
-  const irOnlyMeshes = [];
-  const registerIrOnly = (mesh) => {
-    mesh.visible = false;
-    irOnlyMeshes.push(mesh);
-    return mesh;
+  const irMeshes = [];
+  const refreshIrVisibility = () => {
+    irMeshes.forEach(({ mesh, needUv }) => {
+      mesh.visible = s.nvOn && (!needUv || s.uvLampOn);
+    });
   };
 
   function setNightVision(on) {
     if (on && s.battery <= 1) {
       sound.play('wrong');
-      ctx.ui.toast('캠코더 배터리가 방전됐어요! 로비나 지하 발전실 충전 독에서 충전하세요.');
+      ctx.ui.toast('캠코더 배터리가 방전됐어요! 충전 독에서 배터리를 충전하세요.');
       return;
     }
     s.nvOn = !!on;
     asylumAudio.play('nv');
     nvOverlay.style.display = s.nvOn ? 'block' : 'none';
-    irOnlyMeshes.forEach((m) => { m.visible = s.nvOn; });
+    refreshIrVisibility();
     scene.fog.color.set(s.nvOn ? 0x051c0c : 0x050809);
     scene.background.set(s.nvOn ? 0x051c0c : 0x050809);
     scene.fog.density = s.nvOn ? 0.085 : 0.175;
     updateCamHud();
   }
 
-  // (B) 전체 화면 점프스케어 오버레이 (stalker.png)
+  // 전체 화면 점프스케어 (실제 4,072폴리곤 3D 환자 클로즈업 렌더링 이미지!)
   const scareDiv = document.createElement('div');
   scareDiv.style.cssText =
     'position:fixed;inset:0;display:none;align-items:center;justify-content:center;' +
-    'background:radial-gradient(circle, rgba(10,24,14,0.86), #000);overflow:hidden;pointer-events:none;z-index:9500;';
+    'background:#020804;overflow:hidden;pointer-events:none;z-index:9500;';
   const scareImg = document.createElement('img');
   scareImg.src = 'assets/mount-asylum/stalker.png';
-  scareImg.style.cssText = 'height:92vh;object-fit:contain;filter:contrast(1.4) brightness(1.1);';
+  scareImg.style.cssText = 'width:86vmin;height:86vmin;object-fit:cover;border-radius:8px;filter:contrast(1.35);';
   scareDiv.appendChild(scareImg);
   uiRoot.appendChild(scareDiv);
 
@@ -358,30 +503,28 @@ function build(ctx) {
         scareDiv.style.display = 'none';
         return;
       }
-      const dx = (Math.random() - 0.5) * 56;
+      const dx = (Math.random() - 0.5) * 52;
       const dy = (Math.random() - 0.5) * 44;
-      const sc = 1.15 + Math.random() * 0.3;
-      const rot = (Math.random() - 0.5) * 14;
+      const sc = 1.08 + Math.random() * 0.28;
+      const rot = (Math.random() - 0.5) * 12;
       scareImg.style.transform = `translate(${dx}px, ${dy}px) scale(${sc}) rotate(${rot}deg)`;
     }, 35);
   }
 
-  // (C) 추격전 경고 배너
   const chaseHud = document.createElement('div');
   chaseHud.style.cssText =
     'position:fixed;top:58px;left:50%;transform:translateX(-50%);display:none;' +
-    'padding:8px 18px;background:rgba(36,6,8,0.86);border:1px solid #e44;color:#ffb4b4;' +
+    'padding:8px 18px;background:rgba(36,6,8,0.88);border:1px solid #e44;color:#ffb4b4;' +
     'font-size:15px;font-weight:bold;border-radius:6px;z-index:9200;';
   uiRoot.appendChild(chaseHud);
 
-  // (D) 중앙 보안 통제실 3채널 CCTV 모니터 모달
+  // 3채널 보안 CCTV 모달 (코드 7419 + 3D 환자 포착!)
   const cctvModal = document.createElement('div');
   cctvModal.style.cssText =
     'position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;' +
     'background:rgba(2,10,6,0.92);pointer-events:auto;z-index:9400;color:#b8f4cc;';
   const cctvBox = document.createElement('div');
-  cctvBox.style.cssText =
-    'width:min(90vw,680px);border:2px solid #4fa86c;background:#04120a;padding:14px;border-radius:8px;';
+  cctvBox.style.cssText = 'width:min(90vw,680px);border:2px solid #4fa86c;background:#04120a;padding:14px;border-radius:8px;';
   const cctvHead = document.createElement('div');
   cctvHead.style.cssText = 'display:flex;justify-content:space-between;margin-bottom:10px;font-size:15px;';
   const cctvImg = document.createElement('img');
@@ -393,24 +536,13 @@ function build(ctx) {
   uiRoot.appendChild(cctvModal);
 
   const camList = [
-    { id: 0, label: 'CAM 01 · 로비', img: 'assets/mount-asylum/cctv_1.png', clue: 'CAM 01 정문 셔터 앞 2자리: 62' },
-    { id: 1, label: 'CAM 02 · 복도', img: 'assets/mount-asylum/cctv_2.png', clue: 'CAM 02 경고: 제7병동 그림자가 복도로 접근 중!' },
-    { id: 2, label: 'CAM 03 · 지하문', img: 'assets/mount-asylum/cctv_3.png', clue: 'CAM 03 정문 셔터 뒤 2자리: 94 (전체 6294)' },
+    { id: 0, label: 'CAM 01 · 로비', img: 'assets/mount-asylum/cctv_1.png', clue: 'CAM 01 정문 셔터 앞 2자리: 74' },
+    { id: 1, label: 'CAM 02 · 병동 복도', img: 'assets/mount-asylum/cctv_2.png', clue: 'CAM 02 경고: 7번 환자가 탈출해 복도를 배회 중!' },
+    { id: 2, label: 'CAM 03 · 정문 셔터', img: 'assets/mount-asylum/cctv_3.png', clue: 'CAM 03 정문 셔터 뒤 2자리: 19 (합쳐서 7419)' },
   ];
   let cctvOpen = false;
   let cam2Scared = false;
-  const openCctv = () => {
-    if (document.pointerLockElement) document.exitPointerLock?.();
-    cctvOpen = true;
-    s.cctvSeen = true;
-    cctvModal.style.display = 'flex';
-    recordClue('보안 CCTV · 정문 셔터 코드', 'CAM 01(62) + CAM 03(94) → 최종 정문 셔터 코드 6294');
-    showCam(0);
-  };
-  const closeCctv = () => {
-    cctvOpen = false;
-    cctvModal.style.display = 'none';
-  };
+  const closeCctv = () => { cctvOpen = false; cctvModal.style.display = 'none'; };
   const showCam = (idx) => {
     const c = camList[idx];
     cctvImg.src = c.img;
@@ -419,12 +551,20 @@ function build(ctx) {
     recordClue(c.label, c.clue);
     if (idx === 1 && !cam2Scared) {
       cam2Scared = true;
-      later(600, () => {
+      later(650, () => {
         if (cctvOpen) closeCctv();
-        triggerScare(620);
-        ctx.ui.toast('CAM 02 복도에 무언가 서 있어요! 빨리 셔터 오버라이드를 누르고 탈출하세요!');
+        triggerScare(640);
+        ctx.ui.toast('CAM 02 화면 속 7번 환자가 카메라를 노려보며 복도로 달려오고 있어요!');
       });
     }
+  };
+  const openCctv = () => {
+    if (document.pointerLockElement) document.exitPointerLock?.();
+    cctvOpen = true;
+    s.cctvSeen = true;
+    cctvModal.style.display = 'flex';
+    recordClue('보안 CCTV · 정문 셔터 코드', 'CAM 01(74) + CAM 03(19) → 최종 정문 셔터 코드 7419');
+    showCam(0);
   };
   camList.forEach((c) => {
     const b = document.createElement('button');
@@ -439,7 +579,6 @@ function build(ctx) {
   cClose.onclick = closeCctv;
   cctvBtns.appendChild(cClose);
 
-  // 키보드 단축키: F(나이트비전), N(수사 수첩), Escape(CCTV 닫기)
   const onKeyDown = (e) => {
     if (e.code === 'Escape' && cctvOpen) { closeCctv(); return; }
     const tag = document.activeElement?.tagName;
@@ -448,21 +587,18 @@ function build(ctx) {
       setNightVision(!s.nvOn);
     } else if (e.code === 'KeyN' && !e.repeat) {
       const text = clues.length
-        ? '[제7병동 탐사 수첩 (N키)]\n\n' + clues.map((c, i) => `${i + 1}. [${c.title}]\n   ${c.body}`).join('\n\n')
-        : '[제7병동 탐사 수첩 (N키)]\n\n아직 수집한 단서가 없어요. 캠코더 나이트비전(F키)으로 어두운 벽면도 살펴보세요!';
+        ? '[제7병동 취재 수첩 (N키)]\n\n' + clues.map((c, i) => `${i + 1}. [${c.title}]\n   ${c.body}`).join('\n\n')
+        : '[제7병동 취재 수첩 (N키)]\n\n아직 기록된 단서가 없어요. UV 살균등을 켜고 나이트비전(F키)으로 벽면을 비춰 보세요!';
       ctx.ui.note(text);
     }
   };
   document.addEventListener('keydown', onKeyDown);
 
-  // --------------------- 5. 조명 · 안개 · 공포 재질 ---------------------
+  // --------------------- 6. 조명 · 안개 · 건축 구조 ---------------------
   scene.background = new THREE.Color('#050809');
   scene.fog = new THREE.FogExp2(0x050809, 0.175);
+  scene.add(new THREE.HemisphereLight(0x4c6864, 0x0a1010, 0.35));
 
-  const hemi = new THREE.HemisphereLight(0x4c6864, 0x0a1010, 0.34);
-  scene.add(hemi);
-
-  // 플레이어 캠코더 손전등 (나이트비전 ON 시 녹색 광폭 적외선 조명으로 전환!)
   const torch = new THREE.SpotLight(0xd2e4de, 38, 22, Math.PI / 4.2, 0.65, 1.35);
   torch.position.set(0, -0.04, 0);
   torch.target.position.set(0, -0.05, -1);
@@ -471,31 +607,28 @@ function build(ctx) {
 
   const lamps = [];
   function addLamp(x, z, color, baseInt, dist = 12, emergency = false) {
-    const bar = new THREE.Mesh(
-      new THREE.BoxGeometry(1.1, 0.06, 0.16),
-      new THREE.MeshBasicMaterial({ color })
-    );
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.06, 0.16), new THREE.MeshBasicMaterial({ color }));
     bar.position.set(x, H - 0.06, z);
     scene.add(bar);
     const l = new THREE.PointLight(color, baseInt, dist, 1.5);
     l.position.set(x, H - 0.28, z);
     scene.add(l);
-    lamps.push({ l, bar, base: baseInt, flick: 0, emergency });
+    lamps.push({ l, base: baseInt, flick: 0, emergency });
     return l;
   }
-  addLamp(-9.0, 8.0, 0x9ab4a6, 3.0, 12);    // 로비
-  addLamp(0.0, 8.0, 0x86a498, 2.4, 12);     // 중앙 복도 남
-  addLamp(0.0, 0.0, 0x7a968c, 2.2, 12);     // 중앙 복도 중
-  addLamp(9.0, 8.0, 0xa8b498, 2.8, 12);     // 기록보관실
-  addLamp(-9.0, 0.0, 0x829c98, 2.4, 12);    // 격리 병동 A
-  addLamp(9.0, 0.0, 0x9cc0c4, 2.8, 12);     // X선실
-  addLamp(-9.0, -8.0, 0xb8784c, 1.8, 11);   // 지하 발전실
-  addLamp(9.0, -8.0, 0x84b6b8, 2.2, 12, true); // 수술실 (발전기 복구 후 밝아짐)
-  addLamp(0.0, -8.5, 0x70c496, 2.6, 11, true); // 중앙 보안 통제실
+  addLamp(-9.0, 8.0, 0x9ab4a6, 3.0, 12);
+  addLamp(0.0, 8.0, 0x86a498, 2.4, 12);
+  addLamp(0.0, 0.0, 0x7a968c, 2.2, 12);
+  addLamp(9.0, 8.0, 0xa8b498, 2.8, 12);
+  addLamp(-9.0, 0.0, 0x829c98, 2.4, 12);
+  addLamp(9.0, 0.0, 0x9cc0c4, 2.8, 12);
+  addLamp(-9.0, -8.0, 0xb8784c, 2.0, 11);
+  addLamp(9.0, -8.0, 0x84b6b8, 2.4, 12, true);
+  addLamp(0.0, -8.5, 0x70c496, 2.6, 11, true);
 
   const floorTile = mat('#2A3434', { map: makeAsylumTileTex('#2F3A3A', '#232C2C', '#141A1A', 14, 12), roughness: 0.85 });
-  const baseFloor = mat('#222828', { map: makeConcreteTex(6, 5), roughness: 0.94 });
   const wallWard = mat('#4E5A56', { map: makeAsylumWallTex('#525E5A', '#2E3D39', '#1D2826', 6), roughness: 0.88 });
+  const wallPadded = mat('#5A625E', { map: makePaddedWallTex(4, 2), roughness: 0.92 });
   const wallBase = mat('#2A3030', { map: makeConcreteTex(5, 2), roughness: 0.95 });
   const wallLab = mat('#445658', { map: makeAsylumWallTex('#4C6062', '#2B3F42', '#1B2A2C', 6), roughness: 0.82 });
   const darkMetal = mat('#242C2E', { metalness: 0.65, roughness: 0.4 });
@@ -503,79 +636,57 @@ function build(ctx) {
   const woodDesk = mat('#4B382A', { roughness: 0.8 });
   const brassMat = mat('#A88844', { metalness: 0.72, roughness: 0.36 });
 
-  // 바닥·천장
   B.floor(X0, Z0, X1, Z1, floorTile);
-  B.floor(X0, Z0, -4, -4, baseFloor, 0.005); // 지하 발전실 콘크리트 바닥
   B.floor(X0, Z0, X1, Z1, mat('#161C1C', { roughness: 0.96 }), H, true);
 
-  // --------------------- 6. 9구역 건축 껍데기 & 복도 ---------------------
-  // 외벽 (남쪽 정문 x = 0, z = 12에 대형 비상 셔터!)
   B.wall('x', Z1, X0, X1, wallWard, [{ at: 0, w: 2.2, h: 2.5 }]);
   B.wall('x', Z0, X0, X1, wallBase);
-  B.wall('z', X0, Z0, Z1, wallWard);
+  B.wall('z', X0, Z0, Z1, wallPadded);
   B.wall('z', X1, Z0, Z1, wallLab);
 
-  // 중앙 복도 서쪽 벽 (x = -4): 로비(z=8 열림), 격리병동A(z=0), 지하발전실(z=-8)
   B.wall('z', -4, Z0, Z1, wallWard, [
     { at: 8.0, w: 1.5, h: 2.35 },
     { at: 0.0, w: 1.4, h: 2.35 },
     { at: -8.0, w: 1.4, h: 2.35 },
   ]);
-  // 중앙 복도 동쪽 벽 (x = 4): 기록실(z=8), X선실(z=0), 수술실(z=-8)
   B.wall('z', 4, Z0, Z1, wallWard, [
     { at: 8.0, w: 1.4, h: 2.35 },
     { at: 0.0, w: 1.4, h: 2.35 },
     { at: -8.0, w: 1.4, h: 2.35 },
   ]);
-  // 구역 간 가로 칸막이
   B.wall('x', 4.0, X0, -4, wallWard);
   B.wall('x', -4.0, X0, -4, wallBase);
   B.wall('x', 4.0, 4, X1, wallWard);
   B.wall('x', -4.0, 4, X1, wallLab);
-  // 중앙 복도 북쪽 끝 → 중앙 보안 통제실 칸막이 (z = -5, 문 x = 0)
   B.wall('x', -5.0, -4, 4, wallWard, [{ at: 0.0, w: 1.4, h: 2.35 }]);
 
-  // 복도 구역 표지판
-  B.sign('로비 접수처', -3.86, 2.65, 8.0, '+x', 1.25, 0.24, { bg: '#1A2422', color: '#D4E4DC' });
-  B.sign('격리 병동 A', -3.86, 2.65, 0.0, '+x', 1.25, 0.24, { bg: '#2A1C1C', color: '#F0C0C0' });
-  B.sign('지하 발전실', -3.86, 2.65, -8.0, '+x', 1.25, 0.24, { bg: '#2A2016', color: '#E8C496' });
-  B.sign('기록보관실', 3.86, 2.65, 8.0, '-x', 1.25, 0.24, { bg: '#1E2422', color: '#D8E2D8' });
-  B.sign('진료실 · X선실', 3.86, 2.65, 0.0, '-x', 1.35, 0.24, { bg: '#16282A', color: '#B8E4E8' });
-  B.sign('수술 · 전기치료실', 3.86, 2.65, -8.0, '-x', 1.45, 0.24, { bg: '#182A2C', color: '#B2DCE0' });
-  B.sign('중앙 보안 통제실', 0.0, 2.65, -4.86, '+z', 1.5, 0.26, { bg: '#14261E', color: '#9CE8B4' });
+  B.sign('입원 수속 로비', -3.86, 2.65, 8.0, '+x', 1.35, 0.24, { bg: '#1A2422', color: '#D4E4DC' });
+  B.sign('격리 병동 · 독방', -3.86, 2.65, 0.0, '+x', 1.45, 0.24, { bg: '#2A1C1C', color: '#F0C0C0' });
+  B.sign('지하 수치료 · 발전실', -3.86, 2.65, -8.0, '+x', 1.55, 0.24, { bg: '#2A2016', color: '#E8C496' });
+  B.sign('기록보관 · 상담실', 3.86, 2.65, 8.0, '-x', 1.45, 0.24, { bg: '#1E2422', color: '#D8E2D8' });
+  B.sign('조제실 · X선 판독실', 3.86, 2.65, 0.0, '-x', 1.55, 0.24, { bg: '#16282A', color: '#B8E4E8' });
+  B.sign('전기충격 치료실', 3.86, 2.65, -8.0, '-x', 1.45, 0.24, { bg: '#182A2C', color: '#B2DCE0' });
+  B.sign('중앙 보안 통제실', 0.0, 2.65, -4.86, '+z', 1.55, 0.26, { bg: '#14261E', color: '#9CE8B4' });
 
-  // --------------------- 7. 그림자 스토커(Stalker) & 180도 기습 엔진 ---------------------
-  const stalkerTex = loadTex('stalker.png');
-  const createShadowFigure = (scale = 1.0) => {
-    const g = new THREE.Group();
-    const plane = new THREE.Mesh(
-      new THREE.PlaneGeometry(1.35, 2.15),
-      new THREE.MeshBasicMaterial({ map: stalkerTex, transparent: true, alphaTest: 0.12, side: THREE.DoubleSide })
-    );
-    plane.position.y = 1.08;
-    plane.raycast = () => {};
-    g.add(plane);
-    const l = new THREE.PointLight(0x88d49c, 1.8, 5.5);
-    l.position.set(0, 1.65, 0.4);
-    g.add(l);
-    g.scale.setScalar(scale);
-    g.visible = false;
-    scene.add(g);
-    return { g, l };
-  };
+  // --------------------- 7. 실제 4,072폴리곤 3D 정신병자 스토커 인스턴스 2기 ---------------------
+  const stalkerAmbush = createReal3DPatient(THREE, patientAtlasTex, 1.02);
+  stalkerAmbush.group.visible = false;
+  scene.add(stalkerAmbush.group);
 
-  const ghost = createShadowFigure(1.0);
-  const chaser = createShadowFigure(1.1);
+  const stalkerChaser = createReal3DPatient(THREE, patientAtlasTex, 1.06);
+  stalkerChaser.group.visible = false;
+  scene.add(stalkerChaser.group);
+
   let ghostMove = null;
   let blackout = 0;
   let ambushArmed = null;
   let escapeChase = false;
   let chaseCool = 0;
 
-  function startGhostMove(spec) {
+  function startPatientRush(spec) {
     if (!ctx.scare) return;
-    ghost.g.position.set(spec.from[0], 0, spec.from[1]);
-    ghost.g.visible = true;
+    stalkerAmbush.group.position.set(spec.from[0], 0, spec.from[1]);
+    stalkerAmbush.group.visible = true;
     ghostMove = { ...spec, elapsed: 0 };
     asylumAudio.play('scare');
     if (spec.msg) ctx.ui.toast(spec.msg);
@@ -589,22 +700,23 @@ function build(ctx) {
   }
 
   // --------------------- 8. 방 연결 문 6개 + 정문 비상 셔터 ---------------------
+  // 기록보관실 문: 바코드 손목밴드 스캐너로 개방!
   const doorRecords = B.door({
     axis: 'z', at: 8.0, fixed: 4.0, w: 1.4, h: 2.35,
     material: mat('#4A4036', { roughness: 0.75 }), opensTo: '+x',
-    lock: { key: 'recordsKey', lockedText: '기록보관실 문이 잠겨 있어요. 로비 접수대 금고를 먼저 열어 보세요.' },
-    onOpen: () => { s.recordsOpen = true; savePoint(5.5, 8.0, '기록보관실'); },
+    lock: { when: () => s.recordsOpen, lockedText: '문 옆 바코드 스캐너에 환자 손목밴드를 먼저 찍어야 열려요.' },
+    onOpen: () => savePoint(5.5, 8.0, '기록보관 · 상담실'),
   });
   doorRecords.hinge.name = 'doorRecords';
 
   const doorWardA = B.door({
     axis: 'z', at: 0.0, fixed: -4.0, w: 1.4, h: 2.35,
     material: mat('#4E3838', { metalness: 0.35, roughness: 0.65 }), opensTo: '-x',
-    lock: { code: ['3826', '9999'], title: '격리 병동 A 보안 키패드 (4자리)' },
+    lock: { code: ['5184', '9999'], title: '격리 병동 보안 키패드 (4자리)' },
     onOpen: () => {
       s.wardAOpen = true;
-      savePoint(-5.5, 0.0, '격리 병동 A');
-      armTurnAmbush({ dist: 2.0, msg: '뒤돌아본 순간 복도 그림자가 코앞까지 다가와 있어요!' });
+      savePoint(-5.5, 0.0, '격리 병동 · 패딩 독방');
+      armTurnAmbush({ dist: 2.2, msg: '등 뒤에서 환자복 차림의 7번 환자가 고개를 꺾은 채 달려들어요!!' });
     },
   });
   doorWardA.hinge.name = 'doorWardA';
@@ -612,24 +724,24 @@ function build(ctx) {
   const doorXray = B.door({
     axis: 'z', at: 0.0, fixed: 4.0, w: 1.4, h: 2.35,
     material: mat('#384C50', { metalness: 0.45, roughness: 0.55 }), opensTo: '+x',
-    lock: { key: 'xrayKey', lockedText: 'X선실 문이 잠겨 있어요. 격리 병동 A에서 열쇠를 찾아보세요.' },
-    onOpen: () => { s.xrayOpen = true; savePoint(5.5, 0.0, '진료실 · X선실'); },
+    lock: { key: 'pharmacyKey', lockedText: '조제·X선실 문이 잠겨 있어요. 격리 병동 구속복 마네킹을 조사해 보세요.' },
+    onOpen: () => { s.xrayOpen = true; savePoint(5.5, 0.0, '조제실 · X선 판독실'); },
   });
   doorXray.hinge.name = 'doorXray';
 
   const doorBasement = B.door({
     axis: 'z', at: -8.0, fixed: -4.0, w: 1.4, h: 2.35,
     material: rustMetal, opensTo: '-x',
-    lock: { key: 'basementKey', lockedText: '지하 보일러·발전실 철문이 잠겨 있어요.' },
+    lock: { key: 'basementKey', lockedText: '지하 수치료·발전실 철문이 잠겨 있어요. 원심분리기를 먼저 가동해 보세요.' },
     onOpen: () => {
       s.basementOpen = true;
-      savePoint(-5.5, -8.0, '지하 보일러 · 발전실');
+      savePoint(-5.5, -8.0, '지하 수치료 · 발전실');
       if (ctx.scare) {
-        blackout = 0.75;
-        later(550, () => {
-          triggerScare(520);
-          ctx.ui.toast('지하 발전실 안쪽에서 무거운 쇠사슬 소리가 울렸어요…');
-        });
+        blackout = 0.65;
+        later(450, () => startPatientRush({
+          from: [0.0, -10.5], to: [0.0, -3.5], dur: 1.35,
+          msg: '복도 북쪽 어둠에서 7번 환자가 절뚝거리며 지나갔어요…!',
+        }));
       }
     },
   });
@@ -638,8 +750,8 @@ function build(ctx) {
   const doorLab = B.door({
     axis: 'z', at: -8.0, fixed: 4.0, w: 1.4, h: 2.35,
     material: mat('#2E4A4E', { metalness: 0.6, roughness: 0.4 }), opensTo: '+x',
-    lock: { when: () => s.genStarted, lockedText: '전자 잠금 문이에요. 지하 발전실 비상 발전기를 먼저 가동해야 열려요.' },
-    onOpen: () => savePoint(5.5, -8.0, '수술 · 전기치료실'),
+    lock: { when: () => s.genStarted, lockedText: '전자기 잠금 상태예요. 지하 디젤 발전기를 시동해야 열려요.' },
+    onOpen: () => savePoint(5.5, -8.0, '전기충격 치료실'),
   });
   doorLab.hinge.name = 'doorLab';
 
@@ -647,18 +759,18 @@ function build(ctx) {
     axis: 'x', at: 0.0, fixed: -5.0, w: 1.4, h: 2.35,
     material: mat('#263C32', { metalness: 0.6, roughness: 0.4 }), opensTo: '-z',
     lock: {
-      when: () => s.phaseDone && ctx.inv.has('masterCard'),
-      lockedText: '수술실 3상 변압기 동기화와 병원장 마스터 카드키가 모두 필요해요.',
+      when: () => s.defibShocked && ctx.inv.has('directorBadge'),
+      lockedText: '전기충격실 제세동기 서지(200J) 해제와 원장 보안 배지가 모두 필요해요.',
     },
     onOpen: () => {
-      if (ctx.inv.has('masterCard')) ctx.inv.remove('masterCard');
+      if (ctx.inv.has('directorBadge')) ctx.inv.remove('directorBadge');
       s.securityOpen = true;
       savePoint(0.0, -6.4, '중앙 보안 통제실');
     },
   });
   doorSecurity.hinge.name = 'doorSecurity';
 
-  // 장치 20: 정문 비상 탈출 셔터 (x = 0, z = 11.9)
+  // 장치 20: 정문 비상 탈출 셔터 ('7419' / '9999')
   const shutterMesh = box(scene, 2.2, 2.5, 0.14, darkMetal, 0.0, 1.25, 11.92);
   const shutterCol = ctx.collider(-1.15, 1.15, 11.7, 12.1);
   const exitPanel = box(scene, 0.44, 0.68, 0.16, darkMetal, 1.45, 1.38, 11.82);
@@ -672,24 +784,24 @@ function build(ctx) {
     use: () => {
       if (!s.shutterOverride) {
         sound.play('wrong');
-        ctx.ui.toast('정문 셔터가 원격 봉쇄 상태예요! 중앙 보안 통제실에서 셔터 오버라이드를 먼저 해제하세요.');
+        ctx.ui.toast('정문 셔터가 원격 봉쇄 상태예요! 중앙 보안 통제실에서 봉쇄 레버를 먼저 당기세요.');
         return;
       }
       ctx.ui.keypad({
         title: '정문 비상 탈출 셔터 코드 (4자리)',
         length: 4,
-        check: (c) => c === '6294' || c === '9999',
+        check: (c) => c === '7419' || c === '9999',
         onSuccess: () => {
           s.exit = true;
           escapeChase = false;
           asylumAudio.setChase(false);
           chaseHud.style.display = 'none';
-          chaser.g.visible = false;
+          stalkerChaser.group.visible = false;
           shutterCol.off = true;
           exitLed.material.color.set('#38E080');
           asylumAudio.play('gen');
           sound.play('clear');
-          ctx.ui.toast('끼이이익—! 거대한 철제 셔터가 열리며 차가운 새벽 공기가 쏟아져 들어와요!');
+          ctx.ui.toast('끼이이익—! 철제 셔터가 올라가며 마운트사이드 제7병동 바깥 새벽빛이 쏟아져요!');
           later(1100, () => ctx.finish());
         },
       });
@@ -697,823 +809,1017 @@ function build(ctx) {
   });
 
   // =========================================================================
-  // 구역 1: 로비 접수처 (x -14~-4, z 4~12) — 장치 1 · 2 · 3
+  // 구역 1: 입원 수속 로비 (x -14~-4, z 4~12) — 장치 1 · 2 · 3
   // =========================================================================
-  // 접수 카운터 & 대기 의자
-  box(scene, 3.6, 1.0, 0.85, woodDesk, -9.0, 0.5, 6.2);
-  ctx.collider(-10.85, -7.15, 5.75, 6.65);
-  for (let i = 0; i < 3; i++) {
-    box(scene, 0.72, 0.45, 0.62, mat('#344240'), -12.6, 0.225, 7.4 + i * 1.15);
-    box(scene, 0.1, 0.85, 0.62, mat('#2C3836'), -12.92, 0.425, 7.4 + i * 1.15);
-  }
-  ctx.collider(-13.1, -12.1, 6.9, 10.3);
+  box(scene, 3.4, 1.0, 0.85, woodDesk, -9.2, 0.5, 6.4);
+  ctx.collider(-10.95, -7.45, 5.95, 6.85);
 
-  // 기자 초기 메모 (캠코더 나이트비전 F키 안내)
-  const introNote = paperMesh('기자 취재 수첩', -9.0, 1.01, 6.2, 0.08, '#EAE2CC', 0.34, 0.24);
+  const introNote = paperMesh('탐사 기자 수첩', -9.2, 1.01, 6.4, 0.06, '#EAE2CC', 0.34, 0.24);
   introNote.name = 'introNote';
   scene.add(introNote);
   B.readable(
     introNote,
-    '기자 취재 수첩 읽기',
-    '[마운트사이드 정신병원 제7병동 취재 메모]\n\n1. 캠코더 나이트비전은 [F] 키로 켜고 끌 수 있어요.\n   어두운 벽면의 적외선(IR) 숨겨진 글씨는 나이트비전 상태에서만 보여요!\n2. 배터리가 닳으면 로비·지하 발전실의 충전 독에서 충전하세요.\n3. 찾은 단서는 [N] 키 수첩에 자동 정리돼요.',
-    () => recordClue('캠코더 사용법', 'F키로 나이트비전(IR) ON/OFF — 적외선 숨겨진 글씨 확인!')
+    '탐사 기자 수첩 읽기',
+    '[마운트사이드 제7병동 잠입 취재 수칙]\n\n1. 북쪽 벽의 [UV 살균등 스위치]를 켠 뒤,\n   [F] 키로 캠코더 나이트비전을 켜면 벽에 긁힌 환자 획수가 드러나요.\n2. 손목밴드 발급기에서 7번 환자 밴드를 뽑아 기록실 바코드 리더에 찍으세요.\n3. 모든 단서는 [N] 키 수첩에 자동 정리돼요.',
+    () => recordClue('잠입 수칙', 'UV 살균등 ON + 캠코더 나이트비전[F] → 손톱 긁힘 획수 확인')
   );
 
-  // 장치 1: 로비 캠코더 배터리 충전 독 (언제든 100% 충전!)
-  const charger1 = box(scene, 0.42, 0.28, 0.34, darkMetal, -10.3, 1.14, 6.2);
-  charger1.name = 'lobbyCharger';
-  const chLed1 = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 0.06), new THREE.MeshBasicMaterial({ color: '#38E080' }));
-  chLed1.position.set(0, 0.04, 0.175);
-  charger1.add(chLed1);
-  ctx.interact(charger1, {
+  // 캠코더 배터리 충전 독
+  const lobbyCharger = box(scene, 0.42, 0.28, 0.34, darkMetal, -10.4, 1.14, 6.4);
+  lobbyCharger.name = 'lobbyCharger';
+  ctx.interact(lobbyCharger, {
     prompt: () => '캠코더 배터리 충전하기 (100%)',
+    use: () => { s.battery = 100; asylumAudio.play('beep'); updateCamHud(); ctx.ui.toast('배터리를 100% 완충했어요!'); },
+  });
+
+  // 장치 1: 벽면 UV 살균등 스위치 + 손톱 긁힘 획수 보드 (||| = 3, |||||=5+|=6, || = 2 → 362!)
+  const uvLightBar = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.08, 0.12), new THREE.MeshBasicMaterial({ color: '#281C38' }));
+  uvLightBar.position.set(-9.0, 2.52, 4.14);
+  scene.add(uvLightBar);
+  const uvSwitch = box(scene, 0.22, 0.32, 0.08, darkMetal, -10.6, 1.48, 4.14);
+  uvSwitch.name = 'uvLampSwitch';
+  ctx.interact(uvSwitch, {
+    prompt: () => (s.uvLampOn ? 'UV 살균등 끄기' : 'UV 살균등 스위치 켜기'),
     use: () => {
-      s.battery = 100;
+      s.uvLampOn = !s.uvLampOn;
+      uvLightBar.material.color.set(s.uvLampOn ? '#A855F7' : '#281C38');
       asylumAudio.play('beep');
-      updateCamHud();
-      ctx.ui.toast('캠코더 배터리를 100% 완충했어요!');
+      refreshIrVisibility();
+      ctx.ui.toast(s.uvLampOn ? '보라빛 UV 살균등이 켜졌어요! 이제 [F] 키로 나이트비전을 켜고 옆 칠판을 보세요!' : 'UV 살균등을 껐어요.');
     },
   });
 
-  // 장치 2-A: 로비 북쪽 벽 공고판 + 적외선(IR) 숨겨진 번호 '417' (F키로만 보임!)
-  const lobbyBoard = B.plate(
-    canvasTexture(440, 260, (g, w, h) => {
+  const scratchBoard = B.plate(
+    canvasTexture(440, 240, (g, w, h) => {
       g.fillStyle = '#222A28'; g.fillRect(0, 0, w, h);
-      g.strokeStyle = '#62706C'; g.lineWidth = 8; g.strokeRect(8, 8, w - 16, h - 16);
-      g.fillStyle = '#D4DCD8'; g.font = "bold 24px 'Gowun Dodum', sans-serif"; g.textAlign = 'center';
-      g.fillText('[마운트사이드 제7병동 야간 수칙]', w / 2, 54);
-      g.font = "20px 'Gowun Dodum', sans-serif";
-      g.fillText('• 모든 야간 기록은 적외선(IR) 잉크로 표기됨', w / 2, 118);
-      g.fillText('• 일반 조명에서는 번호가 보이지 않음', w / 2, 158);
-      g.fillStyle = '#8AA89C';
-      g.fillText('(캠코더 나이트비전 [F]로 이 판을 살펴보세요)', w / 2, 214);
+      g.strokeStyle = '#5C6C68'; g.lineWidth = 8; g.strokeRect(8, 8, w - 16, h - 16);
+      g.fillStyle = '#B8C8C2'; g.font = "bold 22px 'Gowun Dodum', sans-serif"; g.textAlign = 'center';
+      g.fillText('[입원 수속 칠판 — 손톱 자국 흔적]', w / 2, 52);
+      g.fillStyle = '#788882'; g.font = "19px 'Gowun Dodum', sans-serif";
+      g.fillText('UV 살균등을 켜고 나이트비전[F]으로 비추면', w / 2, 134);
+      g.fillText('환자가 긁어 놓은 획수가 드러납니다.', w / 2, 168);
     }),
-    1.5, 0.88, -9.0, 1.85, 4.12, '+z'
+    1.5, 0.82, -9.0, 1.82, 4.12, '+z'
   );
-  lobbyBoard.name = 'lobbyBoard';
-  const irNumberMesh = registerIrOnly(new THREE.Mesh(
-    new THREE.PlaneGeometry(1.1, 0.44),
+  scratchBoard.name = 'scratchBoard';
+
+  const tallyIrMesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.38, 0.56),
     new THREE.MeshBasicMaterial({
-      map: canvasTexture(320, 128, (g, w, h) => {
+      map: canvasTexture(420, 170, (g, w, h) => {
         g.clearRect(0, 0, w, h);
-        g.fillStyle = '#7DFF9E';
-        g.font = 'bold 78px monospace';
-        g.textAlign = 'center'; g.textBaseline = 'middle';
-        g.fillText('IR: 417', w / 2, h / 2);
+        g.strokeStyle = '#9EFFB8'; g.lineWidth = 7; g.lineCap = 'round';
+        // 첫 묶음: 3획 (|||)
+        [55, 80, 105].forEach((x) => { g.beginPath(); g.moveTo(x, 38); g.lineTo(x - 4, 128); g.stroke(); });
+        // 둘째 묶음: 6획 (|||| + 대각선 1 + | = 6)
+        [168, 190, 212, 234].forEach((x) => { g.beginPath(); g.moveTo(x, 38); g.lineTo(x - 3, 128); g.stroke(); });
+        g.beginPath(); g.moveTo(158, 112); g.lineTo(244, 52); g.stroke();
+        g.beginPath(); g.moveTo(262, 38); g.lineTo(259, 128); g.stroke();
+        // 셋째 묶음: 2획 (||)
+        [332, 358].forEach((x) => { g.beginPath(); g.moveTo(x, 38); g.lineTo(x - 4, 128); g.stroke(); });
       }),
       transparent: true,
     })
-  ));
-  irNumberMesh.position.set(-9.0, 1.85, 4.16);
-  irNumberMesh.raycast = () => {};
-  scene.add(irNumberMesh);
+  );
+  tallyIrMesh.position.set(-9.0, 1.78, 4.16);
+  tallyIrMesh.raycast = () => {};
+  tallyIrMesh.visible = false;
+  scene.add(tallyIrMesh);
+  irMeshes.push({ mesh: tallyIrMesh, needUv: true });
 
-  ctx.interact(lobbyBoard, {
-    prompt: () => (s.nvOn ? '적외선(IR) 공고판 해독하기' : '로비 공고판 살펴보기'),
+  ctx.interact(scratchBoard, {
+    prompt: () => (s.uvLampOn && s.nvOn ? '손톱 긁힘 획수 세어 보기' : '입원 수속 칠판 살펴보기'),
     use: () => {
-      if (s.nvOn) {
-        s.irRead = true;
+      if (s.uvLampOn && s.nvOn) {
         asylumAudio.play('beep');
-        recordClue('로비 적외선 번호', 'IR 형광 숫자: 417 (접수대 금고 비밀번호)');
-        ctx.ui.toast('적외선(IR) 잉크로 [417]이 선명하게 떠올랐어요! (N키 수첩 기록됨)');
+        recordClue('로비 손톱 긁힘 획수', '세 묶음의 획수: 3획 · 6획 · 2획 → 손목밴드 발급 코드 362');
+        ctx.ui.toast('형광 손톱 자국 획수는 왼쪽부터 [3 · 6 · 2]예요! (N키 수첩 기록됨)');
       } else {
         sound.play('click');
-        ctx.ui.toast('일반 조명에선 흐릿해요. [F] 키로 나이트비전 캠코더를 켜고 다시 보세요!');
+        ctx.ui.toast('먼저 옆의 UV 살균등 스위치를 켜고, [F] 키로 나이트비전을 켜 보세요!');
       }
     },
   });
 
-  // 장치 2-B: 로비 접수대 금고 ('417' / '999') → 기록보관실 열쇠(recordsKey)
-  const lobbySafe = B.cabinet({
-    x: -6.2, z: 6.2, w: 0.68, h: 0.92, d: 0.56, face: '+z',
-    shelves: [0.46], material: darkMetal,
-    lock: { code: ['417', '999'], title: '접수대 보안 금고 (3자리)' },
-    prompt: '접수대 금고 열기',
-    onOpen: () => {
-      s.lobbySafe = true;
-      asylumAudio.play('beep');
-      ctx.ui.toast('접수대 금고가 열렸어요! 안에 기록보관실 열쇠가 있어요.');
-    },
-  });
-  lobbySafe.door.name = 'lobbySafeDoor';
-  const recordsKey = keyMesh('#D8B24A', 1.25);
-  recordsKey.name = 'recordsKey';
-  recordsKey.position.set(0, 0.52, 0.1);
-  lobbySafe.inside.add(recordsKey);
-  B.item(recordsKey, { id: 'recordsKey', name: '기록보관실 열쇠', icon: '🔑', when: () => lobbySafe.isOpen });
-
-  // 장치 3: 공압 튜브(Pneumatic Tube) 캡슐 수송기 (회진 순서 단서 회수!)
-  const tubeGroup = new THREE.Group();
-  tubeGroup.position.set(-5.2, 0.0, 4.7);
-  scene.add(tubeGroup);
-  cylinder(tubeGroup, 0.16, 0.18, 3.0, mat('#5C6E6A', { metalness: 0.5, roughness: 0.35 }), 0, 1.5, 0, 14);
-  box(tubeGroup, 0.56, 0.85, 0.56, darkMetal, 0, 0.425, 0);
-  const capsuleMesh = cylinder(tubeGroup, 0.08, 0.08, 0.24, brassMat, 0, 0.95, 0.26, 12);
-  capsuleMesh.visible = false;
-  ctx.collider(-5.55, -4.85, 4.35, 5.05);
-  const tubeHit = hitBox(tubeGroup, 0.72, 1.6, 0.72, 0, 0.8, 0);
-  tubeHit.name = 'pneumaticTube';
-  ctx.interact(tubeHit, {
-    prompt: () => (s.tubeSent ? '공압 튜브 캡슐 메모 다시 보기' : '공압 튜브 회수 레버 당기기'),
+  // 장치 2: 환자 손목밴드 타자 발급기 ('362' / '999') → 7번 환자 바코드 손목밴드!
+  const embosser = box(scene, 0.58, 0.44, 0.46, brassMat, -6.2, 0.92, 6.4);
+  box(scene, 0.72, 0.7, 0.6, darkMetal, -6.2, 0.35, 6.4);
+  ctx.collider(-6.62, -5.78, 6.05, 6.75);
+  embosser.name = 'wristEmbosser';
+  ctx.interact(embosser, {
+    prompt: () => (s.wristbandMade ? null : '환자 손목밴드 발급기 조작'),
     use: () => {
-      if (!s.tubeSent) {
-        s.tubeSent = true;
-        capsuleMesh.visible = true;
-        asylumAudio.play('gen');
-        recordClue('공압 캡슐 · 야간 회진 메모', '격리 병동 A 인터콤 호출 순서: 103호 → 101호 → 104호 → 102호');
-        ctx.ui.toast('슈욱— 쾅! 공압 캡슐이 떨어졌어요. 안에 [격리 병동 회진 순서] 메모가 들어 있어요! (N키)');
-      } else {
-        ctx.ui.toast('캡슐 메모: 격리 병동 A 인터콤 호출 순서는 103호 → 101호 → 104호 → 102호예요.');
+      if (s.wristbandMade) return;
+      ctx.ui.keypad({
+        title: '환자 손목밴드 발급 코드 (3자리)',
+        length: 3,
+        check: (c) => c === '362' || c === '999',
+        onSuccess: () => {
+          s.wristbandMade = true;
+          ctx.inv.add({ id: 'wristband', icon: '🏷️', name: '7번 환자 바코드 손목밴드' });
+          asylumAudio.play('gen');
+          sound.play('unlock');
+          ctx.ui.toast('철컥— 지이잉! [7번 환자 바코드 손목밴드]가 출력됐어요! 기록실 스캐너에 찍어 보세요.');
+        },
+      });
+    },
+  });
+
+  // 장치 3-A: 로비 공압 차트 수송관 (의사의 알약 처방 수칙 회수!)
+  const pTube = new THREE.Group();
+  pTube.position.set(-5.1, 0, 4.7);
+  scene.add(pTube);
+  cylinder(pTube, 0.16, 0.18, 3.0, mat('#586C68', { metalness: 0.55 }), 0, 1.5, 0, 14);
+  box(pTube, 0.54, 0.85, 0.54, darkMetal, 0, 0.425, 0);
+  ctx.collider(-5.45, -4.75, 4.35, 5.05);
+  const pTubeHit = hitBox(pTube, 0.7, 1.5, 0.7, 0, 0.8, 0);
+  pTubeHit.name = 'pneumaticTube';
+  ctx.interact(pTubeHit, {
+    prompt: () => (s.tubePulled ? '처방 수칙 메모 다시 보기' : '공압 수송관 캡슐 회수하기'),
+    use: () => {
+      s.tubePulled = true;
+      asylumAudio.play('gen');
+      recordClue(
+        '조제실 · 4칸 알약 처방 수칙',
+        '• 파랑(수면제)=취침 고정 / • 빨강(진통제)=점심 또는 저녁 / • 노랑(항생제)=빨강 바로 앞 / • 초록(안정제)≠아침 → 아침:노랑, 점심:빨강, 저녁:초록, 취침:파랑'
+      );
+      ctx.ui.toast('슈욱— 쾅! 공압 캡슐에서 [조제실 4칸 알약 처방 수칙]을 회수했어요! (N키)');
+    },
+  });
+
+  // 장치 3-B: 기록보관실 문 옆 바코드 스캐너 (중앙 복도 동쪽 벽 x=3.86, z=6.9)
+  const barcodeGate = box(scene, 0.12, 0.38, 0.26, darkMetal, 3.88, 1.38, 6.9);
+  barcodeGate.name = 'barcodeGate';
+  const bcLed = new THREE.Mesh(new THREE.PlaneGeometry(0.16, 0.06), new THREE.MeshBasicMaterial({ color: '#991B1B' }));
+  bcLed.position.set(-0.07, 0.1, 0);
+  bcLed.rotation.y = -Math.PI / 2;
+  barcodeGate.add(bcLed);
+  ctx.interact(barcodeGate, {
+    prompt: () => (s.recordsOpen ? null : '바코드 스캐너에 손목밴드 찍기'),
+    use: () => {
+      if (s.recordsOpen) return;
+      if (!ctx.inv.has('wristband')) {
+        sound.play('wrong');
+        ctx.ui.toast('로비 손목밴드 발급기에서 환자 바코드 손목밴드를 먼저 뽑아 오세요!');
+        return;
       }
+      ctx.inv.remove('wristband');
+      s.recordsOpen = true;
+      bcLed.material.color.set('#22C55E');
+      asylumAudio.play('beep');
+      sound.play('unlock');
+      doorRecords.open();
+      ctx.ui.toast('삑— 승인 완료! 기록보관·상담실 문이 열렸어요!');
     },
   });
 
   // =========================================================================
-  // 구역 2: 기록보관실 (x 4~14, z 4~12) — 장치 4 · 5
+  // 구역 2: 기록보관 · 상담실 (x 4~14, z 4~12) — 장치 4 · 5
   // =========================================================================
-  // 서류 캐비닛 줄 + 영사기 테이블
-  for (let i = 0; i < 3; i++) {
-    box(scene, 0.75, 1.85, 0.65, darkMetal, 13.3, 0.925, 5.4 + i * 1.2);
-  }
-  ctx.collider(12.85, 13.75, 4.9, 8.4);
+  // 장치 4: 릴투릴(Reel-to-Reel) 상담 녹음기 (속도 1.5x + 노이즈 필터 HIGH 맞추기!)
+  box(scene, 2.2, 0.84, 0.9, woodDesk, 9.0, 0.42, 5.0);
+  ctx.collider(7.85, 10.15, 4.5, 5.5);
 
-  // 장치 4: 3×3 전자 서류함 라이츠 아웃 잠금장치 (대각선 0·4·8 토글 → X선 필름 획득!)
-  const recCabinet = B.cabinet({
-    x: 11.2, z: 4.55, w: 0.78, h: 1.35, d: 0.56, face: '+z',
-    shelves: [0.68], material: darkMetal,
-    lock: { when: () => false, lockedText: '옆의 3×3 전자 잠금 노드를 모두 점등해야 열려요.' },
-    prompt: '기밀 환자 차트함 열기',
-  });
-  const xrayFilm = new THREE.Group();
-  xrayFilm.position.set(0, 0.76, 0.08);
-  xrayFilm.name = 'xrayFilm';
-  box(xrayFilm, 0.28, 0.34, 0.016, mat('#2C4A56', { roughness: 0.3 }), 0, 0, 0, false);
-  hitBox(xrayFilm, 0.36, 0.4, 0.2);
-  recCabinet.inside.add(xrayFilm);
-  B.item(xrayFilm, {
-    id: 'xrayFilm', name: '제7병동 X선 필름', icon: '🩻',
-    when: () => recCabinet.isOpen,
-    onTake: () => {
-      recordClue('7번 환자 기밀 차트', 'X선 필름 확보! 진료실 X선 판독기에 끼우면 숨겨진 번호가 보임 / 정밀 저울 투약량 = 17g');
-      ctx.ui.toast('X선 필름과 환자 차트(투약량 17g)를 챙겼어요! (N키)');
-    },
-  });
+  const reelDeck = new THREE.Group();
+  reelDeck.position.set(9.0, 0.98, 4.88);
+  scene.add(reelDeck);
+  box(reelDeck, 0.82, 0.26, 0.52, darkMetal, 0, 0, 0);
+  const reelL = cylinder(reelDeck, 0.16, 0.16, 0.04, brassMat, -0.22, 0.16, 0, 18);
+  const reelR = cylinder(reelDeck, 0.16, 0.16, 0.04, brassMat, 0.22, 0.16, 0, 18);
 
-  const loGrid = [0, 1, 1, 1, 0, 1, 1, 1, 0];
-  const loMats = [];
-  const loGroup = new THREE.Group();
-  loGroup.position.set(8.6, 1.62, 4.16);
-  scene.add(loGroup);
-  box(loGroup, 1.32, 1.32, 0.06, darkMetal, 0, 0, -0.03);
-  const loTitle = labelPlane('3×3 전자 잠금 (누르면 상하좌우 동시 반전)', 1.28, 0.14, { bg: '#101A18', color: '#86EFAC', size: 32, weight: 'bold' });
-  loTitle.position.set(0, 0.74, 0);
-  loGroup.add(loTitle);
-  const refreshLo = () => {
-    loGrid.forEach((v, i) => {
-      loMats[i].color.set(v ? '#22C55E' : '#334155');
-      loMats[i].emissive.set(v ? '#15803D' : '#000000');
-      loMats[i].emissiveIntensity = v ? 0.8 : 0;
+  const speedLabels = ['0.5x', '1.0x', '1.5x', '2.0x'];
+  const filterLabels = ['LOW', 'MID', 'HIGH'];
+  const reelScrMat = new THREE.MeshBasicMaterial({ map: null });
+  const redrawReel = () => {
+    reelScrMat.map = canvasTexture(380, 160, (g, w, h) => {
+      g.fillStyle = s.reelSolved ? '#123824' : '#10181A'; g.fillRect(0, 0, w, h);
+      g.strokeStyle = '#648A82'; g.lineWidth = 6; g.strokeRect(4, 4, w - 8, h - 8);
+      g.fillStyle = '#D8F2E8'; g.font = "bold 22px 'Gowun Dodum', sans-serif"; g.textAlign = 'center';
+      g.fillText('[7번 환자 상담 테이프 해독기]', w / 2, 38);
+      g.fillStyle = '#FDE047'; g.font = 'bold 26px monospace';
+      g.fillText(`SPEED: ${speedLabels[s.reelSpeed]}  |  FILTER: ${filterLabels[s.reelFilter]}`, w / 2, 88);
+      g.fillStyle = '#9AC0B6'; g.font = "18px 'Gowun Dodum', sans-serif";
+      g.fillText(s.reelSolved ? '음성 복원 완료 — 우측 보관함 잠금 해제됨!' : '(목표 복원 규격: 1.5x 속도 + HIGH 고역 필터)', w / 2, 132);
     });
+    reelScrMat.needsUpdate = true;
+  };
+  redrawReel();
+  const reelScr = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 0.46), reelScrMat);
+  reelScr.position.set(9.0, 1.65, 4.14);
+  scene.add(reelScr);
+
+  const reelCab = B.cabinet({
+    x: 11.6, z: 4.6, w: 0.74, h: 1.32, d: 0.56, face: '+z',
+    shelves: [0.68], material: darkMetal,
+    lock: { when: () => false, lockedText: '상담 테이프 녹음기를 1.5x + HIGH로 맞춰 음성을 복원해야 열려요.' },
+    prompt: '상담 증거 보관함 열기',
+  });
+  const xraySheet1 = new THREE.Group();
+  xraySheet1.position.set(0, 0.76, 0.08);
+  xraySheet1.name = 'xraySheet1';
+  box(xraySheet1, 0.26, 0.32, 0.014, mat('#386878', { transparent: true, opacity: 0.8 }), 0, 0, 0, false);
+  hitBox(xraySheet1, 0.34, 0.38, 0.22);
+  reelCab.inside.add(xraySheet1);
+  B.item(xraySheet1, { id: 'xraySheet1', name: '투명 X선 필름 A (상단부)', icon: '🩻', when: () => reelCab.isOpen });
+
+  const checkReelSolve = () => {
+    redrawReel();
+    if (!s.reelSolved && s.reelSpeed === 2 && s.reelFilter === 2) {
+      s.reelSolved = true;
+      redrawReel();
+      sound.play('unlock');
+      reelCab.open();
+      recordClue('상담 녹음기 · 7번 환자 증언', '"선생님… 제 머리 속 공포와 어둠 속 환시만 멈추게 해 주세요…" (지하 골상학 두상 단서!)');
+      ctx.ui.toast('지지직— "내 머리 속 [공포]와 [시각] 환시만 멈춰 줘…" 음성이 복원되며 옆 보관함이 열렸어요! (N키)');
+    }
+  };
+
+  const reelSpeedBtn = box(scene, 0.26, 0.14, 0.22, brassMat, 8.45, 0.91, 5.28);
+  reelSpeedBtn.name = 'reelSpeedBtn';
+  hitBox(reelSpeedBtn, 0.36, 0.28, 0.32);
+  ctx.interact(reelSpeedBtn, {
+    prompt: () => (s.reelSolved ? null : '테이프 재생 속도 전환'),
+    use: () => {
+      if (s.reelSolved) return;
+      s.reelSpeed = (s.reelSpeed + 1) % 4;
+      asylumAudio.play('beep');
+      checkReelSolve();
+    },
+  });
+
+  const reelFilterBtn = box(scene, 0.26, 0.14, 0.22, mat('#388898', { metalness: 0.5 }), 9.55, 0.91, 5.28);
+  reelFilterBtn.name = 'reelFilterBtn';
+  hitBox(reelFilterBtn, 0.36, 0.28, 0.32);
+  ctx.interact(reelFilterBtn, {
+    prompt: () => (s.reelSolved ? null : '테이프 노이즈 필터 전환'),
+    use: () => {
+      if (s.reelSolved) return;
+      s.reelFilter = (s.reelFilter + 1) % 3;
+      asylumAudio.play('beep');
+      checkReelSolve();
+    },
+  });
+
+  // 장치 5: 로르샤흐(Rorschach) 잉크반점 비대칭 심리검사 카드 (4장 중 3번 카드만 비대칭!)
+  const rorBannerMat = new THREE.MeshBasicMaterial({ map: null });
+  const redrawRorBanner = () => {
+    rorBannerMat.map = canvasTexture(520, 130, (g, w, h) => {
+      g.fillStyle = s.rorschachSolved ? '#14442A' : '#18201E'; g.fillRect(0, 0, w, h);
+      g.strokeStyle = '#6C847C'; g.lineWidth = 6; g.strokeRect(4, 4, w - 8, h - 8);
+      g.fillStyle = '#E8F2EE'; g.font = "bold 22px 'Gowun Dodum', sans-serif"; g.textAlign = 'center';
+      if (s.rorschachSolved) {
+        g.fillStyle = '#FDE047'; g.font = 'bold 34px monospace';
+        g.fillText('비대칭 이상 반응 확인 — 격리 병동 코드: 5184', w / 2, 76);
+      } else {
+        g.fillText('[로르샤흐 대칭성 심리검사]', w / 2, 48);
+        g.fillStyle = '#A8C2BA'; g.font = "20px 'Gowun Dodum', sans-serif";
+        g.fillText('4장의 잉크반점 중 좌우 대칭이 깨진 변조 카드 1장을 찾으세요', w / 2, 92);
+      }
+    });
+    rorBannerMat.needsUpdate = true;
+  };
+  redrawRorBanner();
+  const rorBanner = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 0.54), rorBannerMat);
+  rorBanner.position.set(8.9, 2.42, 11.86);
+  rorBanner.rotation.y = Math.PI;
+  scene.add(rorBanner);
+
+  const blotBlobs = [
+    [[42, 75, 28], [68, 115, 34], [52, 162, 24], [85, 92, 20]],
+    [[38, 95, 32], [72, 72, 26], [64, 148, 30], [88, 128, 18]],
+    [[44, 82, 30], [74, 122, 32], [56, 165, 22], [86, 86, 20]], // 3번 카드: 오른쪽에만 큰 비대칭 얼룩 추가!
+    [[50, 70, 26], [62, 118, 36], [46, 168, 24], [84, 142, 22]],
+  ];
+  for (let idx = 0; idx < 4; idx++) {
+    const rx = 6.8 + idx * 1.4;
+    const cardTex = canvasTexture(220, 240, (g, w, h) => {
+      g.fillStyle = '#E6E0D0'; g.fillRect(0, 0, w, h);
+      g.strokeStyle = '#3A3228'; g.lineWidth = 8; g.strokeRect(4, 4, w - 8, h - 8);
+      g.fillStyle = '#141618';
+      blotBlobs[idx].forEach(([dx, y, r]) => {
+        g.beginPath(); g.arc(w / 2 - dx, y, r, 0, Math.PI * 2); g.fill();
+        g.beginPath(); g.arc(w / 2 + dx, y, r, 0, Math.PI * 2); g.fill();
+      });
+      if (idx === 2) {
+        // 3번 카드에만 오른쪽 상단·하단 비대칭 돌기!
+        g.beginPath(); g.arc(w / 2 + 78, 52, 22, 0, Math.PI * 2); g.fill();
+        g.fillStyle = '#E6E0D0';
+        g.beginPath(); g.arc(w / 2 - 56, 165, 18, 0, Math.PI * 2); g.fill();
+      }
+      g.fillStyle = '#2A241E'; g.font = 'bold 22px Georgia, serif'; g.textAlign = 'center';
+      g.fillText(`CARD ${idx + 1}`, w / 2, 222);
+    });
+    const cm = B.plate(cardTex, 0.82, 0.9, rx, 1.52, 11.86, '-z');
+    cm.name = 'rorschach_' + (idx + 1);
+    hitBox(cm, 0.9, 0.98, 0.22);
+    ctx.interact(cm, {
+      prompt: () => (s.rorschachSolved ? null : `로르샤흐 ${idx + 1}번 카드 판독`),
+      use: () => {
+        if (s.rorschachSolved) return;
+        if (idx === 2) {
+          s.rorschachSolved = true;
+          redrawRorBanner();
+          asylumAudio.play('beep');
+          sound.play('unlock');
+          recordClue('로르샤흐 검사 · 격리 병동 코드', '비대칭 3번 카드 판독 완료 → 격리 병동 출입 코드 5184');
+          ctx.ui.toast('정확해요! 3번 카드만 좌우 대칭이 깨져 있어요. 격리 병동 코드 [5184]가 공개됐어요! (N키)');
+        } else {
+          sound.play('wrong');
+          ctx.ui.toast(`${idx + 1}번 카드는 완벽한 좌우 대칭이에요. 대칭이 어긋난 카드를 잘 찾아보세요!`);
+        }
+      },
+    });
+  }
+
+  // =========================================================================
+  // 구역 3: 격리 병동 · 패딩 독방 (x -14~-4, z -4~4) — 장치 7 · 8
+  // =========================================================================
+  // 장치 7: 패딩 독방 3×3 바닥 압력 매트 보행 경로 ((1,2)→(2,2)→(2,1)→(3,1)→(3,2) = 인덱스 1→4→3→6→7)
+  B.plate(
+    canvasTexture(440, 240, (g, w, h) => {
+      g.fillStyle = '#1E2422'; g.fillRect(0, 0, w, h);
+      g.strokeStyle = '#788C84'; g.lineWidth = 8; g.strokeRect(8, 8, w - 16, h - 16);
+      g.fillStyle = '#E2ECE8'; g.font = "bold 24px 'Gowun Dodum', sans-serif"; g.textAlign = 'center';
+      g.fillText('[독방 환자 불안정 보행 기록]', w / 2, 48);
+      g.fillStyle = '#FDE047'; g.font = "bold 22px 'Gowun Dodum', sans-serif";
+      g.fillText('1단계: (1행 2열) 출발', w / 2, 98);
+      g.fillText('2단계: 남쪽(+행) 1칸 → 서쪽(-열) 1칸', w / 2, 140);
+      g.fillText('3단계: 남쪽(+행) 1칸 → 동쪽(+열) 1칸', w / 2, 182);
+    }),
+    1.45, 0.8, -13.86, 1.82, -1.3, '+x'
+  );
+
+  const cellHatch = B.cabinet({
+    x: -11.3, z: -3.45, w: 0.82, h: 1.35, d: 0.56, face: '+z',
+    shelves: [0.68], material: darkMetal,
+    lock: { when: () => false, lockedText: '바닥 3×3 압력 매트를 보행 기록 순서대로 밟아야 열려요.' },
+    prompt: '독방 보호 보관함 열기',
+  });
+  const xraySheet2 = new THREE.Group();
+  xraySheet2.position.set(-0.18, 0.76, 0.08);
+  xraySheet2.name = 'xraySheet2';
+  box(xraySheet2, 0.26, 0.32, 0.014, mat('#387868', { transparent: true, opacity: 0.8 }), 0, 0, 0, false);
+  hitBox(xraySheet2, 0.28, 0.36, 0.22);
+  cellHatch.inside.add(xraySheet2);
+  B.item(xraySheet2, { id: 'xraySheet2', name: '투명 X선 필름 B (하단부)', icon: '🩻', when: () => cellHatch.isOpen });
+
+  const tweezers = new THREE.Group();
+  tweezers.position.set(0.18, 0.76, 0.08);
+  tweezers.name = 'tweezers';
+  cylinder(tweezers, 0.018, 0.012, 0.3, brassMat, 0, 0, 0, 10);
+  hitBox(tweezers, 0.26, 0.36, 0.22);
+  cellHatch.inside.add(tweezers);
+  B.item(tweezers, { id: 'tweezers', name: '장거리 의료용 겸자(집게)', icon: '钳', when: () => cellHatch.isOpen });
+
+  const padAnswer = [1, 4, 3, 6, 7];
+  let padStep = 0;
+  const padMats = [];
+  const resetPads = () => {
+    padStep = 0;
+    padMats.forEach((m) => { m.color.set('#36403E'); m.emissive.set('#000000'); });
   };
   for (let i = 0; i < 9; i++) {
     const r = Math.floor(i / 3), c = i % 3;
-    const m = new THREE.MeshStandardMaterial({ color: '#334155', roughness: 0.35 });
-    loMats.push(m);
-    const tile = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.32, 0.06), m);
-    tile.position.set((c - 1) * 0.38, (1 - r) * 0.38, 0.02);
-    tile.name = 'lo_' + i;
-    loGroup.add(tile);
-    ctx.interact(tile, {
-      prompt: () => (s.loDone ? null : `전자 잠금 노드 (${r + 1},${c + 1}) 토글`),
+    const px = -12.2 + c * 0.9;
+    const pz = -2.1 + r * 0.9;
+    const pm = new THREE.MeshStandardMaterial({ color: '#36403E', roughness: 0.7 });
+    padMats.push(pm);
+    const pad = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.06, 0.76), pm);
+    pad.position.set(px, 0.03, pz);
+    pad.name = 'pad_' + i;
+    scene.add(pad);
+    const lab = labelPlane(`(${r + 1},${c + 1})`, 0.42, 0.18, { bg: '#1E2624', color: '#CFE0DA', size: 52, weight: 'bold' });
+    lab.rotation.x = -Math.PI / 2;
+    lab.position.set(px, 0.065, pz);
+    lab.raycast = () => {};
+    scene.add(lab);
+    hitBox(pad, 0.82, 0.22, 0.82);
+
+    ctx.interact(pad, {
+      prompt: () => (s.padSolved ? null : `압력 매트 (${r + 1}행 ${c + 1}열) 누르기`),
       use: () => {
-        if (s.loDone) return;
-        const flip = (rr, cc) => { if (rr >= 0 && rr < 3 && cc >= 0 && cc < 3) loGrid[rr * 3 + cc] ^= 1; };
-        flip(r, c); flip(r - 1, c); flip(r + 1, c); flip(r, c - 1); flip(r, c + 1);
-        refreshLo();
-        asylumAudio.play('beep');
-        if (loGrid.every((v) => v === 1)) {
-          s.loDone = true;
-          sound.play('unlock');
-          recCabinet.open();
-          ctx.ui.toast('3×3 전자 잠금 해제! 옆의 기밀 환자 차트함이 열렸어요.');
+        if (s.padSolved) return;
+        if (padAnswer[padStep] === i) {
+          pm.color.set('#22C55E');
+          pm.emissive.set('#14532D');
+          padStep += 1;
+          asylumAudio.play('beep');
+          if (padStep === padAnswer.length) {
+            s.padSolved = true;
+            sound.play('unlock');
+            cellHatch.open();
+            ctx.ui.toast('보행 경로 일치! 북쪽 독방 보호 보관함이 열렸어요.');
+          } else {
+            ctx.ui.toast(`압력 매트 (${r + 1},${c + 1}) 활성화 (${padStep}/5)`);
+          }
+        } else {
+          resetPads();
+          sound.play('wrong');
+          ctx.ui.toast('경보— 잘못된 보행 순서예요! 압력 매트가 초기화됐어요.');
         }
       },
     });
   }
-  refreshLo();
 
-  // 장치 5: 마이크로필름 영사기 초점 다이얼 3개 (초점 2 · 조리개 1 · 배율 3 → 격리 병동 코드 '3826' 투사!)
-  box(scene, 1.8, 0.85, 0.85, woodDesk, 8.6, 0.425, 9.2);
-  ctx.collider(7.65, 9.55, 8.75, 9.65);
-  box(scene, 0.56, 0.36, 0.42, darkMetal, 8.6, 1.03, 9.2);
-  const projScreenMat = new THREE.MeshStandardMaterial({ map: null, roughness: 0.7 });
-  const projScreen = new THREE.Mesh(new THREE.PlaneGeometry(1.75, 1.05), projScreenMat);
-  projScreen.position.set(8.6, 1.85, 11.88);
-  projScreen.rotation.y = Math.PI;
-  scene.add(projScreen);
+  // 장치 8: 구속복(Straitjacket) 마네킹 4버클 해제 (허리 → 오른팔 → 왼팔 → 목 → 조제·X선실 열쇠!)
+  const sjGroup = new THREE.Group();
+  sjGroup.position.set(-6.8, 0, 2.8);
+  sjGroup.rotation.y = Math.PI; // 북쪽(z=1.2)을 바라보게 배치
+  scene.add(sjGroup);
+  box(sjGroup, 0.7, 0.48, 0.65, woodDesk, 0, 0.24, 0);
+  cylinder(sjGroup, 0.24, 0.2, 0.78, mat('#D8D2C2', { roughness: 0.9 }), 0, 0.88, 0, 14);
+  const sjHead = new THREE.Mesh(new THREE.SphereGeometry(0.16, 14, 12), mat('#CFC8B6', { roughness: 0.85 }));
+  sjHead.position.set(0, 1.44, 0);
+  sjGroup.add(sjHead);
+  ctx.collider(-7.25, -6.35, 2.35, 3.25);
 
-  const projTargets = [2, 1, 3];
-  const projVals = [0, 0, 0];
-  const projNames = ['초점', '조리개', '배율'];
-  const redrawProj = () => {
-    const matchCount = projVals.filter((v, i) => v === projTargets[i]).length;
-    projScreenMat.map = canvasTexture(480, 280, (g, w, h) => {
-      g.fillStyle = '#0D1412'; g.fillRect(0, 0, w, h);
-      g.strokeStyle = '#5C746C'; g.lineWidth = 8; g.strokeRect(8, 8, w - 16, h - 16);
-      g.fillStyle = s.projDone ? '#9EFFB8' : '#7A8C84';
-      g.font = "bold 24px 'Gowun Dodum', sans-serif"; g.textAlign = 'center';
-      g.fillText(`[마이크로필름 영사기 · 선명도 ${Math.round((matchCount / 3) * 100)}%]`, w / 2, 52);
-      if (s.projDone) {
-        g.fillStyle = '#FDE047'; g.font = 'bold 64px monospace';
-        g.fillText('WARD-A : 3826', w / 2, 152);
-        g.fillStyle = '#B8E8C8'; g.font = "22px 'Gowun Dodum', sans-serif";
-        g.fillText('(격리 병동 A 보안 키패드 출입 코드)', w / 2, 224);
-      } else {
-        g.fillStyle = '#52625C'; g.font = 'bold 42px monospace';
-        g.fillText('W?R?-? : ????', w / 2, 148);
-        g.fillStyle = '#8AA098'; g.font = "20px 'Gowun Dodum', sans-serif";
-        g.fillText(`현재 설정 — 초점:${projVals[0]}  조리개:${projVals[1]}  배율:${projVals[2]} (목표: 2·1·3)`, w / 2, 224);
-      }
-    });
-    projScreenMat.emissive = new THREE.Color(s.projDone ? '#1E5434' : '#101A16');
-    projScreenMat.emissiveMap = projScreenMat.map;
-    projScreenMat.emissiveIntensity = s.projDone ? 0.85 : 0.35;
-    projScreenMat.needsUpdate = true;
-  };
-  redrawProj();
+  B.plate(
+    canvasTexture(420, 210, (g, w, h) => {
+      g.fillStyle = '#241E1A'; g.fillRect(0, 0, w, h);
+      g.strokeStyle = '#9C7C54'; g.lineWidth = 8; g.strokeRect(8, 8, w - 16, h - 16);
+      g.fillStyle = '#F2E6D0'; g.font = "bold 23px 'Gowun Dodum', sans-serif"; g.textAlign = 'center';
+      g.fillText('[구속복(Straitjacket) 안전 해제 수칙]', w / 2, 46);
+      g.font = "20px 'Gowun Dodum', sans-serif";
+      g.fillText('1. 반드시 [허리] 벨트를 가장 먼저 풀 것', w / 2, 96);
+      g.fillText('2. [오른팔]을 [왼팔]보다 먼저 풀 것', w / 2, 134);
+      g.fillText('3. [목] 스트랩은 가장 마지막에 풀 것', w / 2, 172);
+    }),
+    1.35, 0.68, -6.8, 2.15, 3.86, '-z'
+  );
 
-  projNames.forEach((nm, idx) => {
-    const dg = new THREE.Group();
-    dg.position.set(8.05 + idx * 0.55, 1.02, 8.75);
-    scene.add(dg);
-    cylinder(dg, 0.1, 0.12, 0.14, brassMat, 0, 0, 0, 14);
-    const lab = labelPlane(nm, 0.28, 0.11, { bg: '#16201E', color: '#E2ECE8', size: 54, weight: 'bold' });
-    lab.position.set(0, 0.18, 0);
-    dg.add(lab);
-    const hit = hitBox(dg, 0.36, 0.36, 0.36);
-    hit.name = 'proj_' + idx;
-    ctx.interact(hit, {
-      prompt: () => (s.projDone ? null : `영사기 ${nm} 다이얼 돌리기`),
-      use: () => {
-        if (s.projDone) return;
-        projVals[idx] = (projVals[idx] + 1) % 4;
-        dg.rotation.y += Math.PI / 2;
-        asylumAudio.play('beep');
-        if (projVals.every((v, i) => v === projTargets[i])) {
-          s.projDone = true;
-          sound.play('unlock');
-          recordClue('영사기 · 격리 병동 A 코드', '격리 병동 A 출입 비밀번호: 3826');
-          ctx.ui.toast('초점이 딱 맞았어요! 벽 스크린에 격리 병동 A 코드 [3826]이 나타났어요! (N키)');
-        }
-        redrawProj();
-      },
-    });
-  });
-
-  // =========================================================================
-  // 구역 3: 격리 병동 A (x -14~-4, z -4~4) — 장치 7 · 8
-  // =========================================================================
-  // 4개 격리실 침대 & 칸막이 장식
-  for (let i = 0; i < 4; i++) {
-    const bx = -12.6 + (i % 2) * 5.2;
-    const bz = i < 2 ? 2.4 : -2.4;
-    box(scene, 1.8, 0.45, 0.9, mat('#485452'), bx, 0.225, bz);
-    ctx.collider(bx - 0.95, bx + 0.95, bz - 0.5, bz + 0.5);
-  }
-
-  // 간호 스테이션 약품함 (인터콤 103→101→104→102 완료 시 개방 → 고압 퓨즈 A + 자석 막대!)
-  const nurseCab = B.cabinet({
-    x: -13.3, z: 0.0, w: 0.78, h: 1.45, d: 0.58, face: '+x',
-    shelves: [0.72], material: darkMetal,
-    lock: { when: () => false, lockedText: '병실 인터콤 4개를 회진 순서(103→101→104→102)대로 호출해야 열려요.' },
-    prompt: '간호 스테이션 약품함 열기',
-  });
-  const fuse1 = new THREE.Group();
-  fuse1.position.set(-0.18, 0.8, 0.08);
-  fuse1.name = 'fuse1';
-  cylinder(fuse1, 0.055, 0.055, 0.24, mat('#E8A430', { metalness: 0.7 }), 0, 0, 0, 12);
-  hitBox(fuse1, 0.24, 0.3, 0.24);
-  nurseCab.inside.add(fuse1);
-  B.item(fuse1, { id: 'fuse1', name: '고압 퓨즈 A', icon: '⚡', when: () => nurseCab.isOpen });
-
-  const magnetRod = new THREE.Group();
-  magnetRod.position.set(0.18, 0.8, 0.08);
-  magnetRod.name = 'magnetRod';
-  cylinder(magnetRod, 0.025, 0.025, 0.32, mat('#D84040', { metalness: 0.6 }), 0, 0, 0, 10);
-  hitBox(magnetRod, 0.24, 0.34, 0.24);
-  nurseCab.inside.add(magnetRod);
-  B.item(magnetRod, { id: 'magnetRod', name: '자석 회수 막대', icon: '🧲', when: () => nurseCab.isOpen });
-
-  // 장치 7: 4개 격리실 인터콤 패널 (103 → 101 → 104 → 102)
-  const icRooms = [
-    { id: '101', x: -11.4, z: 3.86, rot: 0 },
-    { id: '102', x: -7.2, z: 3.86, rot: 0 },
-    { id: '103', x: -11.4, z: -3.86, rot: Math.PI },
-    { id: '104', x: -7.2, z: -3.86, rot: Math.PI },
+  const buckleDefs = [
+    { id: '목', x: -6.8, y: 1.32, z: 2.52 },
+    { id: '왼팔', x: -7.25, y: 1.0, z: 2.52 },
+    { id: '오른팔', x: -6.35, y: 1.0, z: 2.52 },
+    { id: '허리', x: -6.8, y: 0.68, z: 2.52 },
   ];
-  const icBtns = icRooms.map((rm) => {
-    const g = new THREE.Group();
-    g.position.set(rm.x, 1.42, rm.z);
-    g.rotation.y = rm.rot;
-    scene.add(g);
-    box(g, 0.32, 0.44, 0.08, darkMetal, 0, 0, 0);
-    const lab = labelPlane(`${rm.id}호 인터콤`, 0.28, 0.14, { bg: '#162220', color: '#D4EAE0', size: 46, weight: 'bold' });
-    lab.position.set(0, 0.1, 0.045);
-    g.add(lab);
-    const hit = hitBox(g, 0.4, 0.52, 0.2);
-    hit.name = 'ic_' + rm.id;
+  const buckleBtns = buckleDefs.map((bd) => {
+    const b = box(scene, 0.24, 0.14, 0.1, mat('#5C3A22'), bd.x, bd.y, bd.z);
+    const lab = labelPlane(bd.id, 0.22, 0.1, { bg: '#2A1C12', color: '#F6E8D0', size: 54, weight: 'bold' });
+    lab.position.set(0, 0, -0.06);
+    lab.rotation.y = Math.PI;
+    b.add(lab);
+    const hit = hitBox(b, 0.32, 0.24, 0.24);
+    hit.name = 'buckle_' + bd.id;
     return {
-      obj: hit, id: rm.id, label: `${rm.id}호 인터콤 호출`,
-      onPress: () => { asylumAudio.play('beep'); ctx.ui.toast(`치직— ${rm.id}호 인터콤을 호출했어요.`); },
+      obj: hit, id: bd.id, label: `구속복 ${bd.id} 버클 풀기`,
+      onPress: () => { sound.play('click'); ctx.ui.toast(`구속복 [${bd.id}] 스트랩을 당겼어요.`); },
     };
   });
   B.sequence({
-    buttons: icBtns,
-    answer: ['103', '101', '104', '102'],
+    buttons: buckleBtns,
+    answer: ['허리', '오른팔', '왼팔', '목'],
     onSolve: () => {
-      s.intercomDone = true;
-      sound.play('unlock');
-      nurseCab.open();
-      ctx.ui.toast('회진 호출 확인 완료! 서쪽 간호 스테이션 약품함이 열렸어요.');
-    },
-  });
-
-  // 장치 8: 104호 바닥 철제 배수구 그릴 + 자석 낚시 (X선실 열쇠 회수!)
-  const drainMesh = new THREE.Mesh(
-    new THREE.PlaneGeometry(0.75, 0.75),
-    new THREE.MeshStandardMaterial({ map: makeSteelGrateTex(), roughness: 0.6, metalness: 0.6 })
-  );
-  drainMesh.rotation.x = -Math.PI / 2;
-  drainMesh.position.set(-5.8, 0.015, -2.5);
-  drainMesh.name = 'floorDrain';
-  scene.add(drainMesh);
-  hitBox(drainMesh, 0.85, 0.25, 0.85);
-  ctx.interact(drainMesh, {
-    prompt: () => (s.drainFished ? null : '배수구 그릴 아래 살펴보기'),
-    use: () => {
-      if (s.drainFished) return;
-      if (!ctx.inv.has('magnetRod')) {
-        sound.play('click');
-        ctx.ui.toast('철제 배수구 깊은 틈에 금속 열쇠가 반짝여요! 손이 닿지 않으니 자석 막대가 필요해요.');
-        return;
-      }
-      ctx.inv.remove('magnetRod');
-      s.drainFished = true;
-      ctx.inv.add({ id: 'xrayKey', icon: '🔑', name: 'X선실 열쇠' });
+      s.jacketSolved = true;
+      ctx.inv.add({ id: 'pharmacyKey', icon: '🔑', name: '조제·X선실 열쇠' });
       asylumAudio.play('beep');
       sound.play('unlock');
-      ctx.ui.toast('딸깍! 자석 막대로 배수구 틈에서 [X선실 열쇠]를 끌어올렸어요!');
+      ctx.ui.toast('철컥! 구속복이 풀리며 품 안에서 [조제·X선실 열쇠]가 나왔어요!');
     },
   });
 
   // =========================================================================
-  // 구역 4: 진료실 · X선실 (x 4~14, z -4~4) — 장치 10 · 11 · 12
+  // 구역 4: 조제실 · X선 판독실 (x 4~14, z -4~4) — 장치 10 · 11 · 12
   // =========================================================================
-  // 진찰대 & 의료 선반
-  box(scene, 2.0, 0.78, 0.85, mat('#526264'), 6.2, 0.39, -2.5);
-  ctx.collider(5.15, 7.25, -2.98, -2.02);
+  // 장치 10: 2중 X선 라이트박스 겹치기 + 회전 정렬 (필름 A + 필름 B 장착 후 180° 회전 → '839' 합성!)
+  const xrayMat = new THREE.MeshStandardMaterial({ map: null, roughness: 0.35 });
+  const redrawXrayOverlay = () => {
+    xrayMat.map = canvasTexture(420, 480, (g, w, h) => {
+      g.fillStyle = (s.sheet1In || s.sheet2In) ? '#0E242C' : '#162024';
+      g.fillRect(0, 0, w, h);
+      g.strokeStyle = '#5C8894'; g.lineWidth = 10; g.strokeRect(8, 8, w - 16, h - 16);
+      g.fillStyle = '#B6E4F0'; g.font = "bold 22px 'Gowun Dodum', sans-serif"; g.textAlign = 'center';
+      g.fillText(`[2중 X선 투시 판독기 — 필름 ${(s.sheet1In ? 1 : 0) + (s.sheet2In ? 1 : 0)}/2장]`, w / 2, 46);
 
-  // 장치 10: X선 판독 라이트박스 (xrayFilm 장착 → 흉부 필름 속 금속 코드 '705' 표시!)
-  const xrayBlankTex = canvasTexture(360, 440, (g, w, h) => {
-    g.fillStyle = '#182428'; g.fillRect(0, 0, w, h);
-    g.strokeStyle = '#587880'; g.lineWidth = 10; g.strokeRect(8, 8, w - 16, h - 16);
-    g.fillStyle = '#8CB0B8'; g.font = "bold 24px 'Gowun Dodum', sans-serif"; g.textAlign = 'center';
-    g.fillText('[X선 판독 라이트박스]', w / 2, 190);
-    g.font = "20px 'Gowun Dodum', sans-serif";
-    g.fillText('필름을 장착하면 백라이트가 켜집니다', w / 2, 236);
-  });
-  const xrayScanTex = loadTex('xray_scan.png');
-  const xrayMat = new THREE.MeshStandardMaterial({ map: xrayBlankTex, roughness: 0.4 });
-  const xrayBox = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 1.18), xrayMat);
-  xrayBox.position.set(13.88, 1.72, 1.4);
+      if (!s.sheet1In && !s.sheet2In) {
+        g.fillStyle = '#789CA6'; g.font = "20px 'Gowun Dodum', sans-serif";
+        g.fillText('투명 X선 필름 A·B 두 장을 모두 끼우고', w / 2, 220);
+        g.fillText('옆 정렬 버튼으로 각도를 맞추세요.', w / 2, 256);
+      } else if (s.sheet1In && s.sheet2In && s.xrayRot === 2) {
+        // 180° 정합 완료 → 선명한 839 발현!
+        g.strokeStyle = 'rgba(150,210,225,0.35)'; g.lineWidth = 12;
+        for (let i = 0; i < 6; i++) { g.beginPath(); g.arc(w / 2, 160 + i * 38, 120, 0.2, Math.PI - 0.2); g.stroke(); }
+        g.fillStyle = '#FDE047'; g.font = 'bold 104px monospace';
+        g.fillText('839', w / 2, 275);
+        g.fillStyle = '#9EFFB8'; g.font = "bold 21px 'Gowun Dodum', sans-serif";
+        g.fillText('2중 필름 정합 성공! (시약 냉장고 코드: 839)', w / 2, 420);
+      } else {
+        g.fillStyle = '#8CD4E8'; g.font = 'bold 54px monospace';
+        g.fillText(s.sheet1In && s.sheet2In ? `정렬 각도: ${s.xrayRot * 90}° (어긋남)` : '필름 1장 부족 (반쪽 획만 보임)', w / 2, 250);
+        g.fillStyle = '#9AC4CE'; g.font = "20px 'Gowun Dodum', sans-serif";
+        g.fillText('두 필름을 모두 끼우고 정렬 버튼(180°)을 맞추세요', w / 2, 415);
+      }
+    });
+    xrayMat.emissive = new THREE.Color((s.sheet1In || s.sheet2In) ? '#1E5464' : '#0A1214');
+    xrayMat.emissiveMap = xrayMat.map;
+    xrayMat.emissiveIntensity = s.xrayAligned ? 0.9 : 0.45;
+    xrayMat.needsUpdate = true;
+  };
+  redrawXrayOverlay();
+
+  const xrayBox = new THREE.Mesh(new THREE.PlaneGeometry(1.05, 1.2), xrayMat);
+  xrayBox.position.set(13.86, 1.72, 1.65);
   xrayBox.rotation.y = -Math.PI / 2;
   xrayBox.name = 'xrayLightbox';
   scene.add(xrayBox);
-  hitBox(xrayBox, 1.05, 1.25, 0.25);
+  hitBox(xrayBox, 1.15, 1.28, 0.24);
   ctx.interact(xrayBox, {
-    prompt: () => (s.xrayMounted ? 'X선 필름 다시 보기' : 'X선 라이트박스에 필름 장착하기'),
+    prompt: () => (s.sheet1In && s.sheet2In ? 'X선 판독기 확인' : 'X선 라이트박스에 투명 필름 겹쳐 끼우기'),
     use: () => {
-      if (!s.xrayMounted) {
-        if (!ctx.inv.has('xrayFilm')) {
-          sound.play('click');
-          ctx.ui.toast('기록보관실 기밀 환자 차트함에서 X선 필름을 먼저 챙겨 오세요!');
+      let added = false;
+      if (ctx.inv.has('xraySheet1') && !s.sheet1In) { ctx.inv.remove('xraySheet1'); s.sheet1In = true; added = true; }
+      if (ctx.inv.has('xraySheet2') && !s.sheet2In) { ctx.inv.remove('xraySheet2'); s.sheet2In = true; added = true; }
+      if (added) {
+        asylumAudio.play('beep');
+        redrawXrayOverlay();
+        ctx.ui.toast(s.sheet1In && s.sheet2In ? '필름 A·B 2장을 모두 겹쳤어요! 이제 옆 회전 정렬 버튼을 눌러 각도를 맞추세요!' : '투명 X선 필름 1장을 끼웠어요. 나머지 1장도 찾아 겹치세요!');
+      } else if (!s.sheet1In || !s.sheet2In) {
+        sound.play('click');
+        ctx.ui.toast('상담실(필름 A)과 패딩 독방(필름 B)에서 투명 X선 필름 2장을 모아 오세요.');
+      } else {
+        ctx.ui.toast(s.xrayAligned ? '합성된 코드는 [839]예요!' : '옆의 필름 회전 정렬 버튼을 눌러 180° 정합을 맞추세요!');
+      }
+    },
+  });
+
+  const xrayAlignBtn = box(scene, 0.14, 0.34, 0.34, brassMat, 13.82, 1.35, 0.65);
+  xrayAlignBtn.name = 'xrayAlignBtn';
+  hitBox(xrayAlignBtn, 0.28, 0.44, 0.44);
+  ctx.interact(xrayAlignBtn, {
+    prompt: () => (s.xrayAligned ? null : 'X선 필름 회전 정렬 (90° 회전)'),
+    use: () => {
+      if (s.xrayAligned) return;
+      if (!s.sheet1In || !s.sheet2In) {
+        sound.play('wrong');
+        ctx.ui.toast('먼저 투명 X선 필름 A·B 두 장을 라이트박스에 모두 끼워 주세요!');
+        return;
+      }
+      s.xrayRot = (s.xrayRot + 1) % 4;
+      asylumAudio.play('beep');
+      if (s.xrayRot === 2) {
+        s.xrayAligned = true;
+        sound.play('unlock');
+        recordClue('2중 X선 정합 코드', '필름 A+B 180° 정합 결과: 839 (전기충격실 시약 냉장고 코드)');
+        ctx.ui.toast('찰칵! 두 필름의 선이 완벽히 겹쳐지며 숫자 [839]가 나타났어요! (N키)');
+      }
+      redrawXrayOverlay();
+    },
+  });
+
+  // 장치 11: 4칸 요일 알약(Pill) 처방 투약기 (아침:노랑1 · 점심:빨강2 · 저녁:초록3 · 취침:파랑4)
+  box(scene, 2.6, 0.88, 0.78, woodDesk, 8.9, 0.44, -3.35);
+  ctx.collider(7.55, 10.25, -3.8, -2.9);
+
+  const pillSafe = B.cabinet({
+    x: 11.6, z: -3.35, w: 0.74, h: 1.28, d: 0.56, face: '+z',
+    shelves: [0.64], material: darkMetal,
+    lock: { when: () => false, lockedText: '옆의 4칸 알약 투약기를 처방 수칙대로 맞춰야 열려요.' },
+    prompt: '약제 보관함 열기',
+  });
+  const centrifugeVials = new THREE.Group();
+  centrifugeVials.position.set(0, 0.72, 0.08);
+  centrifugeVials.name = 'centrifugeVials';
+  cylinder(centrifugeVials, 0.04, 0.04, 0.2, mat('#38BDF8'), -0.06, 0, 0, 12);
+  cylinder(centrifugeVials, 0.04, 0.04, 0.2, mat('#38BDF8'), 0.06, 0, 0, 12);
+  hitBox(centrifugeVials, 0.3, 0.32, 0.24);
+  pillSafe.inside.add(centrifugeVials);
+  B.item(centrifugeVials, { id: 'centrifugeVials', name: '원심분리 시료병 (2개 세트)', icon: '🧪', when: () => pillSafe.isOpen });
+
+  const pillColors = [
+    { name: '비어 있음', hex: '#263032' },
+    { name: '노랑(항생제)', hex: '#FACC15' },
+    { name: '빨강(진통제)', hex: '#EF4444' },
+    { name: '초록(안정제)', hex: '#22C55E' },
+    { name: '파랑(수면제)', hex: '#3B82F6' },
+  ];
+  const pillSlots = [0, 0, 0, 0];
+  const slotTitles = ['아침', '점심', '저녁', '취침'];
+  slotTitles.forEach((st, idx) => {
+    const px = 7.9 + idx * 0.66;
+    const pg = new THREE.Group();
+    pg.position.set(px, 0.94, -3.28);
+    scene.add(pg);
+    box(pg, 0.5, 0.1, 0.42, darkMetal, 0, 0, 0);
+    const capMat = new THREE.MeshStandardMaterial({ color: '#263032', roughness: 0.3 });
+    const cap = new THREE.Mesh(new THREE.CapsuleGeometry(0.065, 0.14, 8, 12), capMat);
+    cap.rotation.z = Math.PI / 2;
+    cap.position.y = 0.1;
+    pg.add(cap);
+    const lab = labelPlane(st, 0.38, 0.14, { bg: '#142022', color: '#E2F0EC', size: 58, weight: 'bold' });
+    lab.position.set(0, 0.24, 0.16);
+    pg.add(lab);
+    const hit = hitBox(pg, 0.54, 0.4, 0.48);
+    hit.name = 'pill_' + idx;
+    ctx.interact(hit, {
+      prompt: () => (s.pillsSolved ? null : `${st} 투약칸 알약 바꾸기`),
+      use: () => {
+        if (s.pillsSolved) return;
+        pillSlots[idx] = (pillSlots[idx] + 1) % 5;
+        capMat.color.set(pillColors[pillSlots[idx]].hex);
+        asylumAudio.play('beep');
+        ctx.ui.toast(`${st} 투약칸: ${pillColors[pillSlots[idx]].name}`);
+        if (pillSlots[0] === 1 && pillSlots[1] === 2 && pillSlots[2] === 3 && pillSlots[3] === 4) {
+          s.pillsSolved = true;
+          sound.play('unlock');
+          pillSafe.open();
+          ctx.ui.toast('처방전 일치(노랑·빨강·초록·파랑)! 약제 보관함이 열려 원심분리 시료병이 나왔어요!');
+        }
+      },
+    });
+  });
+
+  // 장치 12: 6슬롯 화학 원심분리기 정삼각형 무게중심 균형 (1번 고정 + 3번·5번 장착 후 회전!)
+  const centDesk = box(scene, 2.8, 0.88, 0.78, darkMetal, 8.8, 0.44, 3.35);
+  ctx.collider(7.35, 10.25, 2.9, 3.8);
+  const centRotor = cylinder(scene, 0.36, 0.4, 0.24, brassMat, 7.85, 1.0, 3.35, 18);
+  centRotor.name = 'centRotor';
+
+  B.plate(
+    canvasTexture(440, 170, (g, w, h) => {
+      g.fillStyle = '#102024'; g.fillRect(0, 0, w, h);
+      g.strokeStyle = '#38BDF8'; g.lineWidth = 6; g.strokeRect(6, 6, w - 12, h - 12);
+      g.fillStyle = '#BAE6FD'; g.font = "bold 22px 'Gowun Dodum', sans-serif"; g.textAlign = 'center';
+      g.fillText('[6슬롯 원심분리기 — 정삼각형 무게중심 균형]', w / 2, 46);
+      g.fillStyle = '#E2E8F0'; g.font = "19px 'Gowun Dodum', sans-serif";
+      g.fillText('1번 홀에 기본 시료가 꽂혀 있습니다.', w / 2, 92);
+      g.fillText('시료병 2개를 대칭 홀에 꽂아 무게중심을 맞춘 뒤 가동하세요!', w / 2, 128);
+    }),
+    1.55, 0.6, 8.8, 1.92, 3.86, '-z'
+  );
+
+  const centOccupied = [true, false, false, false, false, false]; // 1번(index 0) 기본 장착!
+  let vialsInserted = 0;
+  for (let i = 1; i < 6; i++) {
+    const sx = 8.45 + (i - 1) * 0.34;
+    const slotBtn = cylinder(scene, 0.08, 0.08, 0.14, mat('#334155'), sx, 0.95, 3.25, 12);
+    const lab = labelPlane(`${i + 1}번`, 0.22, 0.1, { bg: '#0F172A', color: '#E2E8F0', size: 54, weight: 'bold' });
+    lab.position.set(0, 0.16, -0.1);
+    lab.rotation.y = Math.PI;
+    slotBtn.add(lab);
+    const hit = hitBox(slotBtn, 0.28, 0.34, 0.3);
+    hit.name = 'centSlot_' + (i + 1);
+    ctx.interact(hit, {
+      prompt: () => (s.centSolved ? null : `원심분리기 ${i + 1}번 홀 시료 ${centOccupied[i] ? '빼기' : '꽂기'}`),
+      use: () => {
+        if (s.centSolved) return;
+        if (!ctx.inv.has('centrifugeVials') && vialsInserted === 0 && !centOccupied[i]) {
+          sound.play('wrong');
+          ctx.ui.toast('먼저 약제 보관함에서 [원심분리 시료병 2개 세트]를 챙겨 오세요!');
           return;
         }
-        ctx.inv.remove('xrayFilm');
-        s.xrayMounted = true;
-        xrayMat.map = xrayScanTex;
-        xrayMat.emissive = new THREE.Color('#48889A');
-        xrayMat.emissiveMap = xrayScanTex;
-        xrayMat.emissiveIntensity = 0.85;
-        xrayMat.needsUpdate = true;
-        asylumAudio.play('beep');
-        recordClue('X선 판독 결과', '흉부 X선 필름 속 금속 코드: 705 (수술실 냉동 시약고 비밀번호)');
-        ctx.ui.toast('백라이트가 켜지며 흉부 X선 필름 속 금속 코드 [705]가 선명하게 드러났어요! (N키)');
-      } else {
-        ctx.ui.toast('X선 필름 속 금속 코드는 [705]예요. 수술실 냉동 시약고에 쓰일 것 같아요.');
-      }
-    },
-  });
-
-  // 장치 11: 정밀 약품 저울 (분동 4개: 2g · 5g · 10g · 15g 중 정확히 17g = 2+5+10 맞추기 → 지하 발전실 열쇠!)
-  const pharmSafe = B.cabinet({
-    x: 13.2, z: -2.4, w: 0.72, h: 1.25, d: 0.56, face: '-x',
-    shelves: [0.62], material: darkMetal,
-    lock: { when: () => false, lockedText: '옆의 정밀 약품 저울을 정확히 17g으로 맞춰야 열려요.' },
-    prompt: '약품 금고 열기',
-  });
-  const basementKey = keyMesh('#C87840', 1.25);
-  basementKey.name = 'basementKey';
-  basementKey.position.set(0, 0.7, 0.08);
-  pharmSafe.inside.add(basementKey);
-  B.item(basementKey, { id: 'basementKey', name: '지하 발전실 열쇠', icon: '🔑', when: () => pharmSafe.isOpen });
-
-  box(scene, 2.2, 0.88, 0.75, woodDesk, 9.6, 0.44, -3.4);
-  ctx.collider(8.45, 10.75, -3.82, -2.98);
-  const scaleWeights = [
-    { id: 'w2', g: 2, x: 8.85 },
-    { id: 'w5', g: 5, x: 9.35 },
-    { id: 'w10', g: 10, x: 9.85 },
-    { id: 'w15', g: 15, x: 10.35 },
-  ];
-  const scaleOn = [false, false, false, false];
-  const scaleDispMat = new THREE.MeshBasicMaterial({ map: null });
-  const redrawScale = () => {
-    const sum = scaleWeights.reduce((acc, w, i) => acc + (scaleOn[i] ? w.g : 0), 0);
-    scaleDispMat.map = canvasTexture(300, 110, (g, w, h) => {
-      g.fillStyle = s.scaleDone ? '#14532D' : '#10181C'; g.fillRect(0, 0, w, h);
-      g.strokeStyle = '#6898A4'; g.lineWidth = 6; g.strokeRect(4, 4, w - 8, h - 8);
-      g.fillStyle = '#E2F4F8'; g.font = "bold 34px 'Gowun Dodum', sans-serif";
-      g.textAlign = 'center'; g.textBaseline = 'middle';
-      g.fillText(`저울: ${sum}g / 목표 17g`, w / 2, h / 2);
-    });
-    scaleDispMat.needsUpdate = true;
-  };
-  redrawScale();
-  const scaleDisp = new THREE.Mesh(new THREE.PlaneGeometry(0.76, 0.28), scaleDispMat);
-  scaleDisp.position.set(9.6, 1.48, -3.84);
-  scene.add(scaleDisp);
-
-  scaleWeights.forEach((wt, idx) => {
-    const wg = new THREE.Group();
-    wg.position.set(wt.x, 0.94, -3.35);
-    scene.add(wg);
-    const cyl = cylinder(wg, 0.08, 0.1, 0.14, brassMat, 0, 0.07, 0, 14);
-    const lab = labelPlane(`${wt.g}g`, 0.24, 0.11, { bg: '#162022', color: '#F2E6C8', size: 64, weight: 'bold' });
-    lab.position.set(0, 0.22, 0.12);
-    wg.add(lab);
-    const hit = hitBox(wg, 0.32, 0.34, 0.32);
-    hit.name = wt.id;
-    ctx.interact(hit, {
-      prompt: () => (s.scaleDone ? null : `${wt.g}g 분동 ${scaleOn[idx] ? '내리기' : '올리기'}`),
-      use: () => {
-        if (s.scaleDone) return;
-        scaleOn[idx] = !scaleOn[idx];
-        cyl.position.y = scaleOn[idx] ? 0.14 : 0.07;
-        asylumAudio.play('beep');
-        const sum = scaleWeights.reduce((acc, w, i) => acc + (scaleOn[i] ? w.g : 0), 0);
-        if (sum === 17) {
-          s.scaleDone = true;
-          sound.play('unlock');
-          pharmSafe.open();
-          ctx.ui.toast('정확히 17g! 옆의 약품 금고가 열리며 지하 발전실 열쇠가 드러났어요.');
+        if (centOccupied[i]) {
+          centOccupied[i] = false;
+          vialsInserted -= 1;
+          slotBtn.material.color.set('#334155');
+        } else {
+          if (vialsInserted >= 2) {
+            sound.play('wrong');
+            ctx.ui.toast('추가 시료병은 2개뿐이에요! 다른 홀에서 먼저 하나를 빼세요.');
+            return;
+          }
+          if (ctx.inv.has('centrifugeVials')) ctx.inv.remove('centrifugeVials');
+          centOccupied[i] = true;
+          vialsInserted += 1;
+          slotBtn.material.color.set('#38BDF8');
         }
-        redrawScale();
+        asylumAudio.play('beep');
       },
     });
-  });
+  }
 
-  // 장치 12: 3-채널 심전도(ECG) 오실로스코프 주파수 동기화 (A:2, B:3, C:1 → 고압 퓨즈 B 획득!)
-  const ecgCab = B.cabinet({
-    x: 6.2, z: 3.42, w: 0.72, h: 1.25, d: 0.54, face: '-z',
-    shelves: [0.62], material: darkMetal,
-    lock: { when: () => false, lockedText: '옆의 심전도(ECG) 주파수 3채널을 목표 파형(2·3·1)에 맞춰야 열려요.' },
-    prompt: '의료 장비함 열기',
-  });
-  const fuse2 = new THREE.Group();
-  fuse2.position.set(0, 0.7, 0.06);
-  fuse2.name = 'fuse2';
-  cylinder(fuse2, 0.055, 0.055, 0.24, mat('#38BDF8', { metalness: 0.7 }), 0, 0, 0, 12);
-  hitBox(fuse2, 0.24, 0.3, 0.24);
-  ecgCab.inside.add(fuse2);
-  B.item(fuse2, { id: 'fuse2', name: '고압 퓨즈 B', icon: '⚡', when: () => ecgCab.isOpen });
-
-  const ecgTargets = [2, 3, 1];
-  const ecgVals = [0, 0, 0];
-  const ecgScrMat = new THREE.MeshBasicMaterial({ map: null });
-  const redrawEcg = () => {
-    ecgScrMat.map = canvasTexture(420, 200, (g, w, h) => {
-      g.fillStyle = '#071410'; g.fillRect(0, 0, w, h);
-      g.strokeStyle = '#1E4A38'; g.lineWidth = 2;
-      for (let x = 0; x < w; x += 30) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); }
-      for (let y = 0; y < h; y += 30) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
-      // 목표 파형(회색 점선) & 현재 파형(초록 실선)
-      g.strokeStyle = s.ecgDone ? '#4ADE80' : '#FDE047';
-      g.lineWidth = 4;
-      g.beginPath();
-      for (let x = 10; x < w - 10; x += 4) {
-        const t = x / w * Math.PI * 6;
-        const amp = 14 + ecgVals[0] * 10;
-        const y = h / 2 + Math.sin(t * (1 + ecgVals[1] * 0.4) + ecgVals[2]) * amp;
-        if (x === 10) g.moveTo(x, y); else g.lineTo(x, y);
-      }
-      g.stroke();
-      g.fillStyle = '#9EFFB8'; g.font = "bold 20px 'Gowun Dodum', sans-serif";
-      g.fillText(`ECG 동기화 — A:${ecgVals[0]} B:${ecgVals[1]} C:${ecgVals[2]} (목표 2·3·1)`, 16, 30);
-    });
-    ecgScrMat.needsUpdate = true;
-  };
-  redrawEcg();
-  const ecgScreen = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 0.56), ecgScrMat);
-  ecgScreen.position.set(9.2, 1.72, 3.86);
-  ecgScreen.rotation.y = Math.PI;
-  scene.add(ecgScreen);
-
-  ['A', 'B', 'C'].forEach((ch, idx) => {
-    const kg = new THREE.Group();
-    kg.position.set(8.6 + idx * 0.6, 1.2, 3.82);
-    kg.rotation.y = Math.PI;
-    scene.add(kg);
-    cylinder(kg, 0.085, 0.095, 0.1, darkMetal, 0, 0, 0, 14).rotation.x = Math.PI / 2;
-    const lab = labelPlane(`ECG ${ch}`, 0.24, 0.1, { bg: '#0E1C18', color: '#9EFFB8', size: 48, weight: 'bold' });
-    lab.position.set(0, -0.16, 0.02);
-    kg.add(lab);
-    const hit = hitBox(kg, 0.32, 0.36, 0.24);
-    hit.name = 'ecg_' + ch;
-    ctx.interact(hit, {
-      prompt: () => (s.ecgDone ? null : `심전도 채널 ${ch} 노브 돌리기`),
-      use: () => {
-        if (s.ecgDone) return;
-        ecgVals[idx] = (ecgVals[idx] + 1) % 4;
-        asylumAudio.play('beep');
-        if (ecgVals.every((v, i) => v === ecgTargets[i])) {
-          s.ecgDone = true;
-          sound.play('unlock');
-          ecgCab.open();
-          ctx.ui.toast('심전도 3채널 파형 동기화 완료! 의료 장비함이 열리며 고압 퓨즈 B가 나왔어요.');
-        }
-        redrawEcg();
-      },
-    });
-  });
-
-  // =========================================================================
-  // 구역 5: 지하 보일러 · 발전실 (x -14~-4, z -12~-4) — 장치 14 · 15 · 16
-  // =========================================================================
-  // 지하 캠코더 비상 충전 독
-  const charger2 = box(scene, 0.42, 0.9, 0.36, darkMetal, -5.0, 0.45, -11.3);
-  charger2.name = 'baseCharger';
-  ctx.interact(charger2, {
-    prompt: () => '지하 충전 독에서 캠코더 충전 (100%)',
+  const centSpinBtn = box(scene, 0.28, 0.22, 0.24, mat('#16A34A'), 10.1, 0.99, 3.25);
+  centSpinBtn.name = 'centSpinBtn';
+  hitBox(centSpinBtn, 0.36, 0.34, 0.34);
+  ctx.interact(centSpinBtn, {
+    prompt: () => (s.centSolved ? null : '원심분리기 고속 회전 가동'),
     use: () => {
-      s.battery = 100;
-      asylumAudio.play('beep');
-      updateCamHud();
-      ctx.ui.toast('지하 충전 독에서 캠코더 배터리를 100% 완충했어요!');
-    },
-  });
-
-  // 거대 보일러 탱크 & 증기 배관
-  cylinder(scene, 0.85, 0.85, 2.4, rustMetal, -12.6, 1.2, -10.4, 18);
-  ctx.collider(-13.6, -11.6, -11.4, -9.4);
-
-  // 보일러 압력 연립방정식 안내판 + 5단 차단기 소수 합 안내판
-  const boilerSign = B.plate(
-    canvasTexture(480, 260, (g, w, h) => {
-      g.fillStyle = '#24160E'; g.fillRect(0, 0, w, h);
-      g.strokeStyle = '#D97706'; g.lineWidth = 8; g.strokeRect(8, 8, w - 16, h - 16);
-      g.fillStyle = '#FDE68A'; g.font = "bold 24px 'Gowun Dodum', sans-serif"; g.textAlign = 'center';
-      g.fillText('[지하 보일러 증기압 & 발전기 매뉴얼]', w / 2, 44);
-      g.fillStyle = '#F8FAFC'; g.font = "bold 22px monospace";
-      g.fillText('2X + Y = 7  |  Y + 2Z = 5  |  X + Z = 5', w / 2, 102);
-      g.fillStyle = '#FDBA74'; g.font = "bold 20px 'Gowun Dodum', sans-serif";
-      g.fillText('• 고압 퓨즈 A·B 두 개를 모두 장착하세요', w / 2, 158);
-      g.fillText('• 5단 차단기: 10 미만 소수의 합(2진수) 입력', w / 2, 198);
-    }),
-    1.6, 0.88, -13.88, 1.85, -7.2, '+x'
-  );
-  ctx.interact(boilerSign, {
-    prompt: () => '지하 발전실 매뉴얼 보기',
-    use: () => {
-      recordClue('지하 보일러 & 발전기', '증기 밸브: 2X+Y=7, Y+2Z=5, X+Z=5 (X=3,Y=1,Z=2) / 5단 차단기: 10미만 소수합 17(10001)');
-      ctx.ui.toast('보일러 압력식과 발전기 차단기 규칙을 수첩에 기록했어요! (N키)');
-    },
-  });
-
-  // 장치 14: 보일러 증기 밸브 3개 연립방정식 (X:3, Y:1, Z:2)
-  const bTargets = [3, 1, 2];
-  const bVals = [0, 0, 0];
-  ['X', 'Y', 'Z'].forEach((lbl, idx) => {
-    const vx = -11.4 + idx * 1.65;
-    const vg = new THREE.Group();
-    vg.position.set(vx, 1.35, -4.18);
-    scene.add(vg);
-    const wheel = new THREE.Group();
-    vg.add(wheel);
-    wheel.add(new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.036, 10, 18), mat('#B91C1C', { metalness: 0.55 })));
-    box(wheel, 0.44, 0.04, 0.04, mat('#991B1B'), 0, 0, 0, false);
-    const gMat = new THREE.MeshBasicMaterial({ map: null });
-    const redraw = () => {
-      gMat.map = canvasTexture(200, 90, (g, w, h) => {
-        g.fillStyle = s.boilerDone ? '#14532D' : '#1E2426'; g.fillRect(0, 0, w, h);
-        g.fillStyle = '#F8FAFC'; g.font = "bold 36px 'Gowun Dodum', sans-serif";
-        g.textAlign = 'center'; g.textBaseline = 'middle';
-        g.fillText(`${lbl} : ${bVals[idx]}`, w / 2, h / 2);
-      });
-      gMat.needsUpdate = true;
-    };
-    redraw();
-    const gp = new THREE.Mesh(new THREE.PlaneGeometry(0.44, 0.2), gMat);
-    gp.position.set(0, 0.36, 0.04);
-    vg.add(gp);
-    const hit = hitBox(vg, 0.65, 0.85, 0.42);
-    hit.name = 'bvalve_' + lbl;
-    ctx.interact(hit, {
-      prompt: () => (s.boilerDone ? null : `증기 밸브 ${lbl} 돌리기`),
-      use: () => {
-        if (s.boilerDone) return;
-        bVals[idx] = (bVals[idx] + 1) % 4;
-        wheel.rotation.z -= Math.PI / 2;
-        redraw();
-        asylumAudio.play('beep');
-        if (bVals.every((v, i) => v === bTargets[i])) {
-          s.boilerDone = true;
-          redraw();
-          sound.play('unlock');
-          ctx.ui.toast('쉬이이익—! 보일러 증기압(3,1,2) 균형이 맞춰졌어요!');
-        }
-      },
-    });
-  });
-
-  // 장치 15: 고압 퓨즈 박스 (fuse1 + fuse2 장착)
-  const fuseBox = box(scene, 0.72, 0.9, 0.24, darkMetal, -10.8, 1.4, -11.84);
-  fuseBox.name = 'fuseBox';
-  const fLed1 = new THREE.Mesh(new THREE.PlaneGeometry(0.18, 0.08), new THREE.MeshBasicMaterial({ color: '#7F1D1D' }));
-  fLed1.position.set(-0.16, 0.22, 0.13);
-  const fLed2 = new THREE.Mesh(new THREE.PlaneGeometry(0.18, 0.08), new THREE.MeshBasicMaterial({ color: '#7F1D1D' }));
-  fLed2.position.set(0.16, 0.22, 0.13);
-  fuseBox.add(fLed1, fLed2);
-  ctx.interact(fuseBox, {
-    prompt: () => (s.fuse1In && s.fuse2In ? null : '고압 퓨즈 박스 확인 / 퓨즈 장착'),
-    use: () => {
-      let placed = false;
-      if (ctx.inv.has('fuse1') && !s.fuse1In) {
-        ctx.inv.remove('fuse1'); s.fuse1In = true; fLed1.material.color.set('#22C55E'); placed = true;
-      }
-      if (ctx.inv.has('fuse2') && !s.fuse2In) {
-        ctx.inv.remove('fuse2'); s.fuse2In = true; fLed2.material.color.set('#22C55E'); placed = true;
-      }
-      if (placed) {
-        asylumAudio.play('beep');
-        ctx.ui.toast(s.fuse1In && s.fuse2In ? '고압 퓨즈 A·B 모두 장착 완료!' : '퓨즈 1개를 장착했어요. 나머지 퓨즈도 찾아 끼우세요!');
+      if (s.centSolved) return;
+      // 1번(0), 3번(2), 5번(4) 정삼각형 대칭 검사!
+      if (centOccupied[0] && centOccupied[2] && centOccupied[4] && !centOccupied[1] && !centOccupied[3] && !centOccupied[5]) {
+        s.centSolved = true;
+        ctx.inv.add({ id: 'basementKey', icon: '🔑', name: '지하 수치료실 열쇠' });
+        asylumAudio.play('gen');
+        sound.play('unlock');
+        ctx.ui.toast('우우웅— 띠링! 1·3·5번 정삼각형 균형 회전 성공! [지하 수치료실 열쇠]가 배출됐어요!');
       } else {
         sound.play('wrong');
-        ctx.ui.toast('격리 병동 A(퓨즈 A)와 X선실(퓨즈 B)에서 고압 퓨즈 2개를 찾아와야 해요.');
+        ctx.ui.toast('덜컹덜컹—! 무게중심이 비대칭이라 원심분리기가 급정지했어요! (1번과 대칭이 되는 두 홀을 고르세요)');
       }
     },
   });
 
-  // 장치 16: 5단 비상 발전기 차단기 (소수 합 17 = 10001) + 시동 버튼
-  const genPanel = new THREE.Group();
-  genPanel.position.set(-8.4, 1.4, -11.86);
-  scene.add(genPanel);
-  box(genPanel, 1.38, 0.62, 0.05, darkMetal, 0, 0, -0.02);
-  const gpTitle = labelPlane('5단 발전기 차단기 (10 미만 소수의 합)', 1.15, 0.12, { bg: '#D97706', color: '#111', size: 36, weight: 'bold' });
-  gpTitle.position.set(0, 0.24, 0.02);
-  genPanel.add(gpTitle);
-  B.levers({
-    parent: genPanel, z: 0.02,
-    answer: [true, false, false, false, true],
-    labels: ['16', '8', '4', '2', '1'],
-    onSolve: () => {
-      s.breakerDone = true;
-      asylumAudio.play('beep');
-      ctx.ui.toast('차단기 10001(17) 설정 완료! 이제 옆의 빨간 발전기 시동 버튼을 누르세요!');
+  // =========================================================================
+  // 구역 5: 지하 수치료 · 발전실 (x -14~-4, z -12~-4) — 장치 14 · 15 · 16
+  // =========================================================================
+  const baseCharger = box(scene, 0.42, 0.9, 0.36, darkMetal, -5.0, 0.45, -11.3);
+  baseCharger.name = 'baseCharger';
+  ctx.interact(baseCharger, {
+    prompt: () => '지하 충전 독에서 캠코더 충전 (100%)',
+    use: () => { s.battery = 100; asylumAudio.play('beep'); updateCamHud(); ctx.ui.toast('배터리를 100% 완충했어요!'); },
+  });
+
+  // 장치 14: 수치료 철제 욕조 + 배수 밸브 + 의료용 겸자(tweezers)로 진공관 1 회수!
+  const tubGroup = new THREE.Group();
+  tubGroup.position.set(-9.6, 0, -5.3);
+  scene.add(tubGroup);
+  box(tubGroup, 2.2, 0.72, 1.05, rustMetal, 0, 0.36, 0);
+  const murkyWater = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.96, 0.84),
+    mat('#1E3830', { roughness: 0.15, transparent: true, opacity: 0.88 })
+  );
+  murkyWater.rotation.x = -Math.PI / 2;
+  murkyWater.position.y = 0.68;
+  tubGroup.add(murkyWater);
+  ctx.collider(-10.75, -8.45, -5.88, -4.72);
+
+  const tubValve = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.035, 10, 18), mat('#B91C1C', { metalness: 0.6 }));
+  tubValve.position.set(-8.2, 0.95, -5.3);
+  tubValve.name = 'tubValve';
+  scene.add(tubValve);
+  hitBox(tubValve, 0.52, 0.52, 0.42);
+  ctx.interact(tubValve, {
+    prompt: () => (s.tubDrained ? null : '수치료 욕조 배수 밸브 돌리기'),
+    use: () => {
+      if (s.tubDrained) return;
+      s.tubDrained = true;
+      tubValve.rotation.z -= Math.PI;
+      murkyWater.position.y = 0.12;
+      murkyWater.material.opacity = 0.25;
+      asylumAudio.play('gen');
+      ctx.ui.toast('꾸르르륵— 욕조의 탁한 물이 모두 빠지며 바닥 배수구 속 진공관이 드러났어요!');
     },
   });
 
-  const genStartBtn = box(scene, 0.44, 1.05, 0.42, rustMetal, -6.6, 0.525, -11.4);
-  genStartBtn.name = 'genStartBtn';
-  cylinder(scene, 0.11, 0.11, 0.08, mat('#DC2626'), -6.6, 1.09, -11.4, 14);
-  ctx.collider(-6.9, -6.3, -11.7, -11.1);
-  ctx.interact(genStartBtn, {
-    prompt: () => (s.genStarted ? null : '비상 발전기 시동 걸기'),
+  const tubDrainHit = box(scene, 0.36, 0.12, 0.36, darkMetal, -9.6, 0.73, -5.3);
+  tubDrainHit.material.visible = false;
+  tubDrainHit.name = 'tubDrain';
+  ctx.interact(tubDrainHit, {
+    prompt: () => (s.tube1Fished ? null : '수치료 욕조 내부 살펴보기'),
+    use: () => {
+      if (s.tube1Fished) return;
+      if (!s.tubDrained) {
+        sound.play('click');
+        ctx.ui.toast('차갑고 탁한 물이 가득 차 있어요. 먼저 옆의 배수 밸브를 돌려 물을 빼세요!');
+        return;
+      }
+      if (!ctx.inv.has('tweezers')) {
+        sound.play('wrong');
+        ctx.ui.toast('좁은 배수구 틈에 진공관이 끼어 있어요! 패딩 독방의 [장거리 의료용 겸자]가 필요해요.');
+        return;
+      }
+      ctx.inv.remove('tweezers');
+      s.tube1Fished = true;
+      ctx.inv.add({ id: 'vacuumTube1', icon: '💡', name: '발전기 진공관 릴레이 1' });
+      asylumAudio.play('beep');
+      sound.play('unlock');
+      ctx.ui.toast('딸깍! 의료용 겸자로 욕조 배수구에서 [발전기 진공관 릴레이 1]을 건져냈어요!');
+    },
+  });
+
+  // 장치 15: 골상학 두상 모형(Phrenology Bust) 침술 핀 퍼즐 ('공포' + '시각' 2곳만 ON → 진공관 2!)
+  B.plate(
+    canvasTexture(440, 200, (g, w, h) => {
+      g.fillStyle = '#1E1A16'; g.fillRect(0, 0, w, h);
+      g.strokeStyle = '#A88844'; g.lineWidth = 8; g.strokeRect(6, 6, w - 12, h - 12);
+      g.fillStyle = '#F2E6CE'; g.font = "bold 22px 'Gowun Dodum', sans-serif"; g.textAlign = 'center';
+      g.fillText('[골상학 신경 진정 모형 — 7번 환자]', w / 2, 46);
+      g.font = "19px 'Gowun Dodum', sans-serif";
+      g.fillText('상담 녹음 테이프에서 환자가 호소한', w / 2, 98);
+      g.fillText('과활성 증상 부위 [두 곳]에만 진정 핀을 꽂으세요!', w / 2, 136);
+      g.fillStyle = '#FDE047';
+      g.fillText('(과활성 부위: 공포 · 시각)', w / 2, 174);
+    }),
+    1.5, 0.68, -9.2, 2.08, -11.86, '+z'
+  );
+
+  const phrenDrawer = B.cabinet({
+    x: -6.5, z: -11.35, w: 0.72, h: 1.18, d: 0.54, face: '+z',
+    shelves: [0.58], material: darkMetal,
+    lock: { when: () => false, lockedText: '골상학 두상에서 과활성 뇌 구역 두 곳(공포·시각)만 핀을 꽂아야 열려요.' },
+    prompt: '신경 연구 보관함 열기',
+  });
+  const vacuumTube2 = new THREE.Group();
+  vacuumTube2.position.set(0, 0.66, 0.08);
+  vacuumTube2.name = 'vacuumTube2';
+  cylinder(vacuumTube2, 0.045, 0.045, 0.22, mat('#F59E0B', { emissive: new THREE.Color('#B45309'), emissiveIntensity: 0.5 }), 0, 0, 0, 12);
+  hitBox(vacuumTube2, 0.26, 0.3, 0.24);
+  phrenDrawer.inside.add(vacuumTube2);
+  B.item(vacuumTube2, { id: 'vacuumTube2', name: '발전기 진공관 릴레이 2', icon: '💡', when: () => phrenDrawer.isOpen });
+
+  // 도자기 골상학 두상 장식 + 5개 뇌 구역 침술 핀
+  box(scene, 2.6, 0.85, 0.7, woodDesk, -9.2, 0.425, -11.35);
+  ctx.collider(-10.55, -7.85, -11.75, -10.95);
+  const bustHead = new THREE.Mesh(new THREE.SphereGeometry(0.22, 18, 16), mat('#E6DFCE', { roughness: 0.4 }));
+  bustHead.scale.set(0.88, 1.12, 0.95);
+  bustHead.position.set(-9.2, 1.14, -11.35);
+  scene.add(bustHead);
+
+  const phrenZones = ['기억', '공포', '언어', '시각', '균형'];
+  const phrenState = [false, false, false, false, false];
+  phrenZones.forEach((zn, idx) => {
+    const px = -10.3 + idx * 0.55;
+    const pinBtn = cylinder(scene, 0.055, 0.055, 0.16, mat('#475569'), px, 0.94, -11.15, 12);
+    const lab = labelPlane(zn, 0.26, 0.11, { bg: '#1C1917', color: '#F5F5F4', size: 54, weight: 'bold' });
+    lab.position.set(0, 0.16, 0.1);
+    pinBtn.add(lab);
+    const hit = hitBox(pinBtn, 0.32, 0.34, 0.32);
+    hit.name = 'phren_' + idx;
+    ctx.interact(hit, {
+      prompt: () => (s.phrenSolved ? null : `골상학 [${zn}] 구역 핀 ${phrenState[idx] ? '뽑기' : '꽂기'}`),
+      use: () => {
+        if (s.phrenSolved) return;
+        phrenState[idx] = !phrenState[idx];
+        pinBtn.material.color.set(phrenState[idx] ? '#EAB308' : '#475569');
+        pinBtn.position.y = phrenState[idx] ? 0.89 : 0.94;
+        asylumAudio.play('beep');
+        if (!phrenState[0] && phrenState[1] && !phrenState[2] && phrenState[3] && !phrenState[4]) {
+          s.phrenSolved = true;
+          sound.play('unlock');
+          phrenDrawer.open();
+          ctx.ui.toast('딸깍! [공포]와 [시각] 진정 회로가 맞물리며 옆 연구 보관함이 열렸어요!');
+        }
+      },
+    });
+  });
+
+  // 장치 16: 디젤 발전기 — 진공관 2개 장착 + 연료 프라이머 3BAR 펌핑 + 시동 핸들
+  box(scene, 0.95, 1.35, 2.8, rustMetal, -13.25, 0.675, -8.8);
+  ctx.collider(-13.85, -12.65, -10.3, -7.3);
+
+  const tubeSocket = box(scene, 0.24, 0.42, 0.56, darkMetal, -12.68, 1.15, -7.8);
+  tubeSocket.name = 'tubeSocket';
+  hitBox(tubeSocket, 0.38, 0.52, 0.66);
+  ctx.interact(tubeSocket, {
+    prompt: () => (s.tube1Mounted && s.tube2Mounted ? null : '발전기 진공관 소켓에 릴레이 장착'),
+    use: () => {
+      let ok = false;
+      if (ctx.inv.has('vacuumTube1') && !s.tube1Mounted) { ctx.inv.remove('vacuumTube1'); s.tube1Mounted = true; ok = true; }
+      if (ctx.inv.has('vacuumTube2') && !s.tube2Mounted) { ctx.inv.remove('vacuumTube2'); s.tube2Mounted = true; ok = true; }
+      if (ok) {
+        asylumAudio.play('beep');
+        ctx.ui.toast(s.tube1Mounted && s.tube2Mounted ? '진공관 릴레이 1·2 모두 장착 완료! 이제 연료 프라이머를 3 BAR까지 펌핑하세요!' : '진공관 1개 장착 완료! 나머지 진공관도 찾아 끼우세요.');
+      } else {
+        sound.play('wrong');
+        ctx.ui.toast('수치료 욕조(진공관 1)와 골상학 보관함(진공관 2)에서 진공관을 모아 오세요!');
+      }
+    },
+  });
+
+  const fuelGaugeMat = new THREE.MeshBasicMaterial({ map: null });
+  const redrawFuel = () => {
+    fuelGaugeMat.map = canvasTexture(260, 100, (g, w, h) => {
+      g.fillStyle = s.fuelBar === 3 ? '#14532D' : '#1E1B18'; g.fillRect(0, 0, w, h);
+      g.strokeStyle = '#D97706'; g.lineWidth = 6; g.strokeRect(4, 4, w - 8, h - 8);
+      g.fillStyle = '#FEF3C7'; g.font = "bold 30px 'Gowun Dodum', sans-serif";
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText(`연료압: ${s.fuelBar} / 3 BAR`, w / 2, h / 2);
+    });
+    fuelGaugeMat.needsUpdate = true;
+  };
+  redrawFuel();
+  const fuelGauge = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.24), fuelGaugeMat);
+  fuelGauge.position.set(-12.72, 1.65, -8.8);
+  fuelGauge.rotation.y = Math.PI / 2;
+  scene.add(fuelGauge);
+
+  const fuelPump = cylinder(scene, 0.1, 0.12, 0.34, mat('#DC2626'), -12.65, 1.15, -8.8, 14);
+  fuelPump.rotation.z = -Math.PI / 2;
+  fuelPump.name = 'fuelPump';
+  hitBox(fuelPump, 0.42, 0.42, 0.42);
+  ctx.interact(fuelPump, {
+    prompt: () => (s.genStarted ? null : '연료 프라이머 펌프 누르기 (목표 3 BAR)'),
     use: () => {
       if (s.genStarted) return;
-      if (!s.boilerDone) { sound.play('wrong'); return ctx.ui.toast('먼저 보일러 증기 밸브(X, Y, Z) 압력을 맞춰야 해요!'); }
-      if (!s.fuse1In || !s.fuse2In) { sound.play('wrong'); return ctx.ui.toast('먼저 고압 퓨즈 A·B를 모두 장착해야 해요!'); }
-      if (!s.breakerDone) { sound.play('wrong'); return ctx.ui.toast('먼저 5단 발전기 차단기를 맞춰야 해요!'); }
+      s.fuelBar = (s.fuelBar + 1) % 5;
+      if (s.fuelBar === 4) {
+        s.fuelBar = 0;
+        sound.play('wrong');
+        ctx.ui.toast('푸슈우—! 과압(4 BAR)으로 안전밸브가 열려 0 BAR로 초기화됐어요!');
+      } else {
+        asylumAudio.play('beep');
+        ctx.ui.toast(`연료 압력: ${s.fuelBar} BAR`);
+      }
+      redrawFuel();
+    },
+  });
+
+  const genStartBtn = box(scene, 0.24, 0.42, 0.42, brassMat, -12.68, 1.15, -9.85);
+  genStartBtn.name = 'genStartBtn';
+  hitBox(genStartBtn, 0.38, 0.52, 0.52);
+  ctx.interact(genStartBtn, {
+    prompt: () => (s.genStarted ? null : '디젤 발전기 시동 핸들 당기기'),
+    use: () => {
+      if (s.genStarted) return;
+      if (!s.tube1Mounted || !s.tube2Mounted) {
+        sound.play('wrong');
+        return ctx.ui.toast('먼저 진공관 소켓에 릴레이 1·2 두 개를 모두 장착하세요!');
+      }
+      if (s.fuelBar !== 3) {
+        sound.play('wrong');
+        return ctx.ui.toast(`연료 압력이 ${s.fuelBar} BAR예요! 프라이머 펌프로 정확히 3 BAR를 맞추세요.`);
+      }
       s.genStarted = true;
       asylumAudio.play('gen');
       sound.play('unlock');
       doorLab.open();
-      ctx.ui.toast('우우우웅—!! 비상 발전기가 가동되며 수술·전기치료실 전자문이 열렸어요!');
+      ctx.ui.toast('우우우웅—!! 디젤 발전기가 가동되며 전기충격 치료실 전자기 문이 열렸어요!');
     },
   });
 
   // =========================================================================
-  // 구역 6: 수술 · 전기치료실 (x 4~14, z -12~-4) — 장치 17 · 18
+  // 구역 6: 전기충격 치료실 (x 4~14, z -12~-4) — 장치 17 · 18
   // =========================================================================
-  // 수술대
-  box(scene, 2.2, 0.85, 0.9, mat('#647678', { metalness: 0.5 }), 9.0, 0.425, -8.0);
-  ctx.collider(7.85, 10.15, -8.5, -7.5);
+  box(scene, 2.0, 0.85, 0.9, mat('#5C6E70', { metalness: 0.5 }), 9.2, 0.425, -8.5);
+  ctx.collider(8.15, 10.25, -9.0, -8.0);
 
-  // 3상 변압기 설명판
-  B.plate(
-    canvasTexture(460, 220, (g, w, h) => {
-      g.fillStyle = '#0D1E22'; g.fillRect(0, 0, w, h);
-      g.strokeStyle = '#38BDF8'; g.lineWidth = 8; g.strokeRect(8, 8, w - 16, h - 16);
-      g.fillStyle = '#BAE6FD'; g.font = "bold 24px 'Gowun Dodum', sans-serif"; g.textAlign = 'center';
-      g.fillText('[3상 연동 변압기 동기화]', w / 2, 48);
-      g.fillStyle = '#E2E8F0'; g.font = "20px 'Gowun Dodum', sans-serif";
-      g.fillText('A·B·C 3개 위상을 모두 0°로 맞추면', w / 2, 106);
-      g.fillText('중앙 보안 통제실 원격 잠금이 해제됩니다.', w / 2, 142);
-      g.fillStyle = '#FDE047';
-      g.fillText('(연동 규칙: A→A·B / B→B·C / C→C·A 동시 +90°)', w / 2, 186);
-    }),
-    1.55, 0.74, 9.0, 1.95, -4.12, '-z'
-  );
+  // 장치 17: 구형 제세동기(Defibrillator) 200J 충전 & 패들 방전 서지!
+  box(scene, 1.5, 0.9, 0.72, darkMetal, 8.4, 0.45, -5.0);
+  ctx.collider(7.6, 9.2, -5.42, -4.58);
 
-  // 장치 17: 3상 연동 변압기 (초기 90°, 180°, 270° → A 2회, C 1회로 모두 0°!)
-  const pAngles = ['0°', '90°', '180°', '270°'];
-  const pVals = [1, 2, 3];
-  const pMats = [];
-  const redrawPhases = () => {
-    ['A', 'B', 'C'].forEach((lbl, i) => {
-      pMats[i].map = canvasTexture(220, 96, (g, w, h) => {
-        g.fillStyle = pVals[i] === 0 ? '#14532D' : '#101C22'; g.fillRect(0, 0, w, h);
-        g.strokeStyle = '#38BDF8'; g.lineWidth = 6; g.strokeRect(4, 4, w - 8, h - 8);
-        g.fillStyle = '#F8FAFC'; g.font = "bold 34px 'Gowun Dodum', sans-serif";
-        g.textAlign = 'center'; g.textBaseline = 'middle';
-        g.fillText(`${lbl}: ${pAngles[pVals[i]]}`, w / 2, h / 2);
-      });
-      pMats[i].needsUpdate = true;
+  const defibLevels = ['100J', '150J', '200J', '300J'];
+  const defibMat = new THREE.MeshBasicMaterial({ map: null });
+  const redrawDefib = () => {
+    defibMat.map = canvasTexture(360, 150, (g, w, h) => {
+      g.fillStyle = s.defibShocked ? '#14532D' : '#101C20'; g.fillRect(0, 0, w, h);
+      g.strokeStyle = '#38BDF8'; g.lineWidth = 6; g.strokeRect(4, 4, w - 8, h - 8);
+      g.fillStyle = '#E0F2FE'; g.font = "bold 22px 'Gowun Dodum', sans-serif"; g.textAlign = 'center';
+      g.fillText('[제세동기 서지 발생기 — 목표 200J]', w / 2, 38);
+      g.fillStyle = '#FDE047'; g.font = 'bold 34px monospace';
+      g.fillText(s.defibShocked ? 'EM LOCK OVERRIDDEN' : `CHARGE : ${defibLevels[s.defibIdx]}`, w / 2, 92);
+      g.fillStyle = '#94A3B8'; g.font = "18px 'Gowun Dodum', sans-serif";
+      g.fillText('200J에 맞춘 뒤 우측 방전 패들을 누르세요', w / 2, 130);
     });
+    defibMat.needsUpdate = true;
   };
-  ['A', 'B', 'C'].forEach((lbl, idx) => {
-    const px = 7.2 + idx * 1.8;
-    const pg = new THREE.Group();
-    pg.position.set(px, 1.15, -4.45);
-    pg.rotation.y = Math.PI;
-    scene.add(pg);
-    cylinder(pg, 0.28, 0.32, 0.9, darkMetal, 0, -0.45, 0, 14);
-    const pm = new THREE.MeshBasicMaterial({ map: null });
-    pMats.push(pm);
-    const pl = new THREE.Mesh(new THREE.PlaneGeometry(0.56, 0.24), pm);
-    pl.position.set(0, 0.28, 0.04);
-    pg.add(pl);
-    const hit = hitBox(pg, 0.72, 1.15, 0.65);
-    hit.name = 'phase_' + lbl;
-    ctx.interact(hit, {
-      prompt: () => (s.phaseDone ? null : `3상 변압기 ${lbl} 위상 돌리기`),
-      use: () => {
-        if (s.phaseDone) return;
-        pVals[idx] = (pVals[idx] + 1) % 4;
-        pVals[(idx + 1) % 3] = (pVals[(idx + 1) % 3] + 1) % 4;
-        redrawPhases();
-        asylumAudio.play('beep');
-        if (pVals.every((v) => v === 0)) {
-          s.phaseDone = true;
-          sound.play('unlock');
-          ctx.ui.toast('3상 변압기 0° 동기화 완료! 중앙 보안 통제실 원격 잠금이 해제됐어요!');
-        }
-      },
-    });
-  });
-  redrawPhases();
+  redrawDefib();
+  const defibScreen = new THREE.Mesh(new THREE.PlaneGeometry(1.05, 0.44), defibMat);
+  defibScreen.position.set(8.4, 1.62, -4.14);
+  defibScreen.rotation.y = Math.PI;
+  scene.add(defibScreen);
 
-  // 장치 18: 냉동 시약고 ('705' / '999') → 병원장 마스터 카드키(masterCard)
+  const defibDial = cylinder(scene, 0.12, 0.14, 0.14, brassMat, 7.95, 0.98, -5.0, 14);
+  defibDial.name = 'defibDial';
+  hitBox(defibDial, 0.36, 0.34, 0.36);
+  ctx.interact(defibDial, {
+    prompt: () => (s.defibShocked ? null : '제세동기 전압 다이얼 돌리기'),
+    use: () => {
+      if (s.defibShocked) return;
+      s.defibIdx = (s.defibIdx + 1) % 4;
+      asylumAudio.play('beep');
+      redrawDefib();
+    },
+  });
+
+  const defibShock = box(scene, 0.34, 0.18, 0.28, mat('#EF4444'), 8.85, 0.99, -5.0);
+  defibShock.name = 'defibShock';
+  hitBox(defibShock, 0.42, 0.34, 0.38);
+  ctx.interact(defibShock, {
+    prompt: () => (s.defibShocked ? null : '제세동기 패들 방전(SHOCK) 실행'),
+    use: () => {
+      if (s.defibShocked) return;
+      if (s.defibIdx !== 2) {
+        sound.play('wrong');
+        ctx.ui.toast(`현재 전압이 ${defibLevels[s.defibIdx]}예요! 다이얼을 200J에 맞추고 방전하세요.`);
+        return;
+      }
+      s.defibShocked = true;
+      redrawDefib();
+      asylumAudio.play('nv');
+      sound.play('unlock');
+      ctx.ui.toast('퍽— 삐이이—! 200J 서지 방전으로 중앙 보안 통제실 전자기 락이 해제됐어요!');
+    },
+  });
+
+  // 장치 18: 시약 냉장고 ('839' / '999') → 원장 보안 배지(directorBadge)
   const cryoSafe = B.cabinet({
     x: 13.2, z: -8.0, w: 0.78, h: 1.45, d: 0.58, face: '-x',
     shelves: [0.75], material: mat('#3B5864', { metalness: 0.55, roughness: 0.35 }),
-    lock: { code: ['705', '999'], title: '냉동 시약고 해동 코드 (3자리)' },
-    prompt: '냉동 시약고 열기',
+    lock: { code: ['839', '999'], title: '시약 냉장고 잠금 코드 (3자리)' },
+    prompt: '시약 냉장고 열기',
     onOpen: () => {
       s.cryoOpen = true;
       asylumAudio.play('beep');
-      ctx.ui.toast('냉동 시약고가 열렸어요! 안에서 병원장 마스터 카드키가 나왔어요.');
+      ctx.ui.toast('시약 냉장고가 열렸어요! 안에 원장 보안 배지가 있어요.');
     },
   });
   cryoSafe.door.name = 'cryoSafeDoor';
-  const masterCard = keyMesh('#38E080', 1.3);
-  masterCard.name = 'masterCard';
-  masterCard.position.set(0, 0.82, 0.08);
-  cryoSafe.inside.add(masterCard);
-  B.item(masterCard, { id: 'masterCard', name: '병원장 마스터 카드키', icon: '💳', when: () => cryoSafe.isOpen });
+  const directorBadge = keyMesh('#38E080', 1.3);
+  directorBadge.name = 'directorBadge';
+  directorBadge.position.set(0, 0.82, 0.08);
+  cryoSafe.inside.add(directorBadge);
+  B.item(directorBadge, { id: 'directorBadge', name: '원장 보안 배지', icon: '🪪', when: () => cryoSafe.isOpen });
 
   // =========================================================================
-  // 구역 7: 중앙 보안 통제실 (x -4~4, z -12~-5) — 장치 19 (CCTV + 오버라이드 → 최종 추격!)
+  // 구역 7: 중앙 보안 통제실 (x -4~4, z -12~-5) — 장치 19 (3채널 CCTV + 봉쇄 해제 → 3D 환자 추격!)
   // =========================================================================
   box(scene, 3.8, 0.92, 0.85, darkMetal, 0.0, 0.46, -10.6);
   ctx.collider(-1.95, 1.95, -11.08, -10.12);
 
-  // 장치 19-A: 3채널 보안 CCTV 모니터
   const cctvMon = new THREE.Group();
   cctvMon.position.set(-0.9, 1.24, -10.55);
   scene.add(cctvMon);
   box(cctvMon, 0.84, 0.52, 0.34, darkMetal, 0, 0, 0);
-  const monFace = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 0.4), new THREE.MeshBasicMaterial({ map: loadTex('cctv_1.png') }));
+  const monFace = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 0.4), new THREE.MeshBasicMaterial({ map: loadTex('cctv_2.png') }));
   monFace.position.set(0, 0.02, 0.175);
   cctvMon.add(monFace);
   const cctvHit = hitBox(cctvMon, 0.95, 0.68, 0.5);
@@ -1523,57 +1829,37 @@ function build(ctx) {
     use: () => openCctv(),
   });
 
-  // 장치 19-B: 정문 셔터 오버라이드 레버 (책상 위 우측 배치) → 최종 아웃라스트 추격전 발동!
   const overrideStand = box(scene, 0.46, 0.42, 0.36, darkMetal, 1.2, 1.13, -10.42);
   overrideStand.name = 'shutterOverride';
   cylinder(scene, 0.11, 0.11, 0.08, mat('#EF4444'), 1.2, 1.38, -10.42, 14);
   hitBox(overrideStand, 0.56, 0.56, 0.46);
   ctx.interact(overrideStand, {
-    prompt: () => (s.shutterOverride ? null : '정문 비상 셔터 오버라이드 해제'),
+    prompt: () => (s.shutterOverride ? null : '정문 비상 셔터 봉쇄 해제 레버'),
     use: () => {
       if (s.shutterOverride) return;
       s.shutterOverride = true;
       exitLed.material.color.set('#EAB308');
       asylumAudio.play('gen');
       sound.play('unlock');
-      ctx.ui.toast('정문 비상 셔터 오버라이드 해제! 남쪽 정문 단말기에 CCTV 코드(6294)를 입력해 탈출하세요!');
+      ctx.ui.toast('정문 봉쇄 해제! 남쪽 정문 단말기에 CCTV 코드(7419)를 입력해 탈출하세요!');
       if (ctx.scare) {
-        blackout = 0.7;
-        later(600, () => {
+        blackout = 0.65;
+        later(550, () => {
           triggerScare(620);
           escapeChase = true;
           asylumAudio.setChase(true);
-          chaser.g.position.set(0.0, 0, -2.5);
-          chaser.g.visible = true;
+          stalkerChaser.group.position.set(0.0, 0, -2.2);
+          stalkerChaser.group.visible = true;
           chaseHud.style.display = 'block';
-          ctx.ui.toast('경보— 제7병동 그림자가 복도에서 쫓아와요! 남쪽 정문 셔터까지 전력으로 뛰세요!');
+          ctx.ui.toast('경보— 7번 환자가 중앙 복도에서 팔을 뻗으며 달려와요! 남쪽 정문까지 뛰세요!');
         });
       }
     },
   });
 
-  // 복도 공포 장식 (쓰러진 링거대 & 적외선 낙서)
-  cylinder(scene, 0.02, 0.02, 1.6, darkMetal, -2.6, 0.15, 3.2, 8).rotation.z = Math.PI / 2;
-  const irWarn = registerIrOnly(new THREE.Mesh(
-    new THREE.PlaneGeometry(1.8, 0.48),
-    new THREE.MeshBasicMaterial({
-      map: canvasTexture(420, 110, (g, w, h) => {
-        g.clearRect(0, 0, w, h);
-        g.fillStyle = '#7DFF9E';
-        g.font = "bold 46px 'Gowun Dodum', sans-serif";
-        g.textAlign = 'center'; g.textBaseline = 'middle';
-        g.fillText('DON\'T LOOK BACK', w / 2, h / 2);
-      }),
-      transparent: true,
-    })
-  ));
-  irWarn.position.set(-3.88, 1.75, 4.2);
-  irWarn.rotation.y = Math.PI / 2;
-  scene.add(irWarn);
+  ctx.setGoal('캠코더 나이트비전(F키)과 20개 고유 정신병동 장치를 풀어 제7병동을 탈출하세요! (N키: 수첩)');
 
-  ctx.setGoal('캠코더 나이트비전(F키)으로 단서를 찾고 20개 장치를 가동해 제7병동을 탈출하세요. (N키: 수첩)');
-
-  // 손전등 근거리 밝기 자동 보정
+  // 손전등 근거리 자동 밝기 보정
   const torchRay = new THREE.Raycaster();
   torchRay.far = 6;
   const torchDir = new THREE.Vector3();
@@ -1595,43 +1881,51 @@ function build(ctx) {
 
   let flickT = 3.5;
   let hudTick = 0;
+  let animClock = 0;
   const camDir = new THREE.Vector3();
 
   return {
     hint() {
-      if (!s.lobbySafe) return '로비에서 [F] 키로 나이트비전을 켜면 북쪽 공고판에 숨겨진 숫자 417이 보여요. 접수대 금고에 입력하세요.';
-      if (!s.tubeSent) return '로비 북동쪽 공압 튜브 레버를 당겨 격리 병동 회진 순서(103→101→104→102)를 확인하세요.';
-      if (!s.loDone) return '기록보관실 3×3 전자 잠금: 꺼진 대각선 3칸(1,1 · 2,2 · 3,3)을 누르면 X선 필름이 나와요.';
-      if (!s.projDone) return '기록보관실 마이크로필름 영사기 다이얼을 초점:2, 조리개:1, 배율:3으로 맞추면 코드 3826이 나와요.';
-      if (!s.intercomDone) return '격리 병동 A(3826)의 인터콤 4개를 103호→101호→104호→102호 순으로 호출하세요.';
-      if (!s.drainFished) return '간호 스테이션 약품함에서 자석 막대를 챙겨 104호 바닥 배수구에서 X선실 열쇠를 꺼내세요.';
-      if (!s.xrayMounted) return 'X선실 라이트박스에 X선 필름을 끼우면 냉동 시약고 코드 705가 보여요.';
-      if (!s.scaleDone) return 'X선실 정밀 약품 저울에 2g + 5g + 10g 분동을 올려 17g을 맞추면 지하 발전실 열쇠가 나와요.';
-      if (!s.ecgDone) return 'X선실 심전도(ECG) 노브를 A:2, B:3, C:1로 맞추면 고압 퓨즈 B가 나와요.';
-      if (!s.boilerDone) return '지하 발전실 증기 밸브 연립방정식(2X+Y=7, Y+2Z=5, X+Z=5)의 해는 X:3, Y:1, Z:2예요.';
-      if (!s.genStarted) return '지하 퓨즈 박스에 퓨즈 A·B를 끼우고, 5단 차단기를 10001(16▲, 1▲)로 맞춘 뒤 시동 버튼을 누르세요.';
-      if (!s.phaseDone) return '수술실 3상 연동 변압기(초기 90·180·270°): A를 2번, C를 1번 돌리면 모두 0°가 돼요!';
-      if (!s.cryoOpen) return '수술실 냉동 시약고에 X선 코드 705를 입력해 병원장 마스터 카드키를 챙기세요.';
-      if (!s.shutterOverride) return '중앙 보안 통제실에서 CCTV(코드 6294)를 확인하고 정문 셔터 오버라이드를 해제하세요.';
-      return '남쪽 정문 비상 셔터 단말기에 6294를 입력해 탈출하세요!';
+      if (!s.wristbandMade) return '로비 북쪽 벽의 UV 살균등 스위치를 켜고 [F] 키 나이트비전으로 칠판을 보면 획수 3·6·2가 보여요. 손목밴드 발급기에 362를 입력하세요.';
+      if (!s.recordsOpen) return '출력된 손목밴드를 중앙 복도 동쪽 기록실 문 옆 바코드 스캐너에 찍고, 로비 공압 캡슐도 회수하세요.';
+      if (!s.reelSolved) return '상담실 릴투릴 녹음기의 속도를 1.5x, 필터를 HIGH로 맞추면 음성이 복원되며 투명 X선 필름 A가 나와요.';
+      if (!s.rorschachSolved) return '상담실 남쪽 벽 로르샤흐 카드 4장 중 좌우 대칭이 깨진 3번 카드를 누르면 격리 병동 코드 5184가 나와요.';
+      if (!s.padSolved) return '격리 병동(5184) 패딩 독방 3×3 매트를 (1,2)→(2,2)→(2,1)→(3,1)→(3,2) 순서로 누르면 필름 B와 의료용 겸자가 나와요.';
+      if (!s.jacketSolved) return '격리 병동 구속복 마네킹 버클을 허리 → 오른팔 → 왼팔 → 목 순서로 풀면 조제·X선실 열쇠가 나와요.';
+      if (!s.xrayAligned) return 'X선 라이트박스에 투명 필름 A·B 두 장을 모두 끼운 뒤, 회전 정렬 버튼을 2번(180°) 누르면 코드 839가 합성돼요.';
+      if (!s.pillsSolved) return '조제실 4칸 알약 투약기를 아침:노랑(1회)·점심:빨강(2회)·저녁:초록(3회)·취침:파랑(4회)으로 맞추세요.';
+      if (!s.centSolved) return '6슬롯 원심분리기의 1번 고정 시료와 정삼각형 대칭이 되도록 3번·5번 홀에 시료를 꽂고 가동하세요.';
+      if (!s.tube1Fished) return '지하 수치료실 욕조 배수 밸브를 돌려 물을 빼고, 의료용 겸자로 바닥의 진공관 1을 건지세요.';
+      if (!s.phrenSolved) return '지하 골상학 두상에서 환자가 호소한 과활성 부위 [공포]와 [시각] 두 핀만 꽂으면 진공관 2가 나와요.';
+      if (!s.genStarted) return '지하 발전기에 진공관 1·2를 끼우고, 연료 프라이머를 3 BAR(3회)로 맞춘 뒤 시동 핸들을 당기세요!';
+      if (!s.defibShocked) return '전기충격실 제세동기 다이얼을 200J(2회 클릭)로 맞추고 패들 방전 버튼을 누르세요.';
+      if (!s.cryoOpen) return '전기충격실 시약 냉장고에 X선 합성 코드 839를 입력해 원장 보안 배지를 챙기세요.';
+      if (!s.shutterOverride) return '중앙 보안 통제실 CCTV(CAM 1: 74, CAM 3: 19 → 7419)를 확인하고 정문 봉쇄 레버를 당기세요!';
+      return '남쪽 정문 비상 셔터 단말기에 7419를 입력해 탈출하세요!';
     },
     update(dt) {
+      animClock += dt;
       nearSmooth += (nearFactor(dt) - nearSmooth) * Math.min(1, dt * 8);
       if (blackout > 0) blackout = Math.max(0, blackout - dt);
       if (chaseCool > 0) chaseCool = Math.max(0, chaseCool - dt);
 
-      // 나이트비전 배터리 소모 (초당 0.45%)
+      // 릴투릴 테이프 회전 애니메이션
+      const rSpd = [1.2, 2.4, 4.2, 6.5][s.reelSpeed] || 2.4;
+      reelL.rotation.y += dt * rSpd;
+      reelR.rotation.y += dt * rSpd;
+      if (s.centSolved) centRotor.rotation.y += dt * 14.0;
+
+      // 나이트비전 배터리 소모
       if (s.nvOn) {
-        s.battery = Math.max(0, s.battery - dt * 0.45);
+        s.battery = Math.max(0, s.battery - dt * 0.42);
         if (s.battery <= 0) {
           setNightVision(false);
-          ctx.ui.toast('캠코더 배터리가 모두 방전됐어요! 충전 독에서 충전하세요.');
+          ctx.ui.toast('캠코더 배터리가 모두 소모됐어요! 충전 독에서 충전하세요.');
         }
       }
       hudTick += dt;
       if (hudTick > 0.4) { hudTick = 0; updateCamHud(); }
 
-      // 손전등 / 나이트비전 조명 전환
       if (s.nvOn) {
         torch.color.set(0x78ff98);
         torch.angle = Math.PI / 2.6;
@@ -1656,12 +1950,11 @@ function build(ctx) {
         L.l.intensity = blackout > 0 ? 0 : L.base * drop * powerMult;
       });
 
-      // 탈출 셔터 상승 애니메이션
       if (s.exit && shutterMesh.position.y < 3.6) {
         shutterMesh.position.y += dt * 2.1;
       }
 
-      // 180도 뒤돌아보기 기습
+      // 180도 뒤돌아보기 4,072폴리곤 3D 환자 돌진 기습
       if (ambushArmed && performance.now() - ambushArmed.armedAt > 350) {
         camera.getWorldDirection(camDir);
         const dot = camDir.x * ambushArmed.initX + camDir.z * ambushArmed.initZ;
@@ -1670,42 +1963,49 @@ function build(ctx) {
           ambushArmed = null;
           const len = Math.hypot(camDir.x, camDir.z) || 1;
           const fx = camDir.x / len, fz = camDir.z / len;
-          startGhostMove({
+          startPatientRush({
             from: [camera.position.x + fx * cfg.dist, camera.position.z + fz * cfg.dist],
-            to: [camera.position.x + fx * 0.65, camera.position.z + fz * 0.65],
-            dur: 0.48,
+            to: [camera.position.x + fx * 0.72, camera.position.z + fz * 0.72],
+            dur: 0.55,
             msg: cfg.msg,
           });
-          triggerScare(520);
+          triggerScare(540);
         }
       }
 
+      // 3D 정신병자 기습 이동 & 팔다리/머리 경련 애니메이션
       if (ghostMove) {
         ghostMove.elapsed += dt;
         const p = Math.min(1, ghostMove.elapsed / ghostMove.dur);
-        ghost.g.position.x = ghostMove.from[0] + (ghostMove.to[0] - ghostMove.from[0]) * p;
-        ghost.g.position.z = ghostMove.from[1] + (ghostMove.to[1] - ghostMove.from[1]) * p;
-        ghost.g.lookAt(camera.position.x, 0, camera.position.z);
-        if (p >= 1) { ghost.g.visible = false; ghostMove = null; }
+        stalkerAmbush.group.position.x = ghostMove.from[0] + (ghostMove.to[0] - ghostMove.from[0]) * p;
+        stalkerAmbush.group.position.z = ghostMove.from[1] + (ghostMove.to[1] - ghostMove.from[1]) * p;
+        stalkerAmbush.group.lookAt(camera.position.x, 0, camera.position.z);
+        stalkerAmbush.animate(animClock, 1.45);
+        if (p >= 1) {
+          stalkerAmbush.group.visible = false;
+          ghostMove = null;
+        }
       }
 
-      // 최종 아웃라스트 추격전
+      // 최종 4,072폴리곤 3D 정신병자 실시간 추격전!
       if (escapeChase && !s.exit) {
-        const dx = camera.position.x - chaser.g.position.x;
-        const dz = camera.position.z - chaser.g.position.z;
+        const dx = camera.position.x - stalkerChaser.group.position.x;
+        const dz = camera.position.z - stalkerChaser.group.position.z;
         const dist = Math.hypot(dx, dz) || 1;
         const speed = 1.95;
-        chaser.g.position.x += (dx / dist) * speed * dt;
-        chaser.g.position.z += (dz / dist) * speed * dt;
-        chaser.g.lookAt(camera.position.x, 0, camera.position.z);
-        chaseHud.textContent = `⚠️ 제7병동 그림자 추격 중 — 거리: ${dist.toFixed(1)}m (남쪽 정문 셔터로 뛰세요!)`;
+        stalkerChaser.group.position.x += (dx / dist) * speed * dt;
+        stalkerChaser.group.position.z += (dz / dist) * speed * dt;
+        stalkerChaser.group.lookAt(camera.position.x, 0, camera.position.z);
+        stalkerChaser.animate(animClock, 1.3);
+
+        chaseHud.textContent = `⚠️ 7번 환자 추격 중 — 거리: ${dist.toFixed(1)}m (남쪽 정문 7419!)`;
         if (dist < 1.15 && chaseCool <= 0) {
           chaseCool = 2.6;
           triggerScare(720);
           camera.position.set(checkpoint.x, 1.6, checkpoint.z);
           camera.rotation.y = checkpoint.yaw;
-          chaser.g.position.set(0.0, 0, -2.5);
-          ctx.ui.toast(`그림자에게 붙잡혔어요! (${checkpoint.name} 체크포인트로 복귀)`);
+          stalkerChaser.group.position.set(0.0, 0, -2.2);
+          ctx.ui.toast(`7번 환자에게 붙잡혔어요! (${checkpoint.name} 체크포인트로 복귀)`);
         }
       }
     },
