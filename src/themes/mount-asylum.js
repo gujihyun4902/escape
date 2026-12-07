@@ -1,4 +1,4 @@
-// 마운트사이드 정신병원: 제7병동 (EXTREME HORROR / PBR & GLB VER. 4)
+// 마운트사이드 정신병원: 제7병동 (EXTREME HORROR / PBR & GLB VER. 5)
 // (난이도: 극악 · 9구역 28×24m · 20개 물리장치 · 실사 공포 텍스처 5종 · monster.glb 정규화 · 예측불가 랜덤 출몰)
 //
 // ※ 필수 이미지 에셋 (assets/mount-asylum/ 폴더):
@@ -251,10 +251,14 @@ function createReal3DPatient(THREE, atlasTex, scale = 1.0) {
   const root = new THREE.Group();
   root.scale.setScalar(scale);
 
-  // 어둠 속에서도 괴물 얼굴·질감이 선명히 드러나는 점멸 붉은 조명
-  const auraLight = new THREE.PointLight(0xcc2222, 2.4, 6.5);
-  auraLight.position.set(0, 1.5, 0.55);
+  // 어둠 속에서도 괴물 얼굴·질감이 선명히 드러나는 점멸 붉은 조명 + 얼굴 전용 조명
+  const auraLight = new THREE.PointLight(0xcc2222, 3.2, 7.5);
+  auraLight.position.set(0, 1.85, 0.85);
   root.add(auraLight);
+
+  const faceLight = new THREE.PointLight(0xffe0dc, 1.4, 3.6);
+  faceLight.position.set(0, 1.85, 0.75);
+  root.add(faceLight);
 
   let mixer = null;
   let modelRoot = null;
@@ -295,12 +299,12 @@ function createReal3DPatient(THREE, atlasTex, scale = 1.0) {
           }
         });
 
-        // 2) 월드 행렬 갱신 후 크기 정규화 (1.85m)
+        // 2) 월드 행렬 갱신 후 실제 키(size.y) 기준으로 2.35m 정규화 (플레이어 눈높이 1.6m에 얼굴이 정면으로 오도록)
         model.updateMatrixWorld(true);
         const box3 = new THREE.Box3().setFromObject(model);
         const size = box3.getSize(new THREE.Vector3());
-        const maxDim = Math.max(size.x, size.y, size.z, 0.001);
-        model.scale.setScalar(1.85 / maxDim);
+        const hDim = Math.max(size.y, 0.001);
+        model.scale.setScalar(2.35 / hDim);
 
         // 3) 스케일 변경 후 반드시 다시 월드 행렬을 갱신해야 중심점/발바닥 좌표가 정확함
         model.updateMatrixWorld(true);
@@ -329,7 +333,8 @@ function createReal3DPatient(THREE, atlasTex, scale = 1.0) {
     const dt = prevT ? Math.min(0.1, t - prevT) : 0.016;
     prevT = t;
 
-    auraLight.intensity = Math.random() < 0.22 ? 0.35 : (2.0 + Math.random() * 1.5);
+    auraLight.intensity = Math.random() < 0.16 ? 0.8 : (2.6 + Math.random() * 1.4);
+    faceLight.intensity = Math.random() < 0.12 ? 0.45 : (1.2 + Math.random() * 0.6);
 
     if (mixer) {
       mixer.update(dt * speed);
@@ -365,9 +370,81 @@ function build(ctx) {
     return t;
   };
 
+  // 자동 누끼(배경 투명화) 텍스처 로더 — 별도 누끼 작업 없이도 격자/단색 배경 자동 제거
+  const loadAutoCutoutTex = (name, mode) => {
+    const tex = new THREE.Texture();
+    tex.colorSpace = THREE.SRGBColorSpace;
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      const w = img.naturalWidth || img.width;
+      const h = img.naturalHeight || img.height;
+      const cv = document.createElement('canvas');
+      cv.width = w;
+      cv.height = h;
+      const g = cv.getContext('2d');
+      g.drawImage(img, 0, 0, w, h);
+      const id = g.getImageData(0, 0, w, h);
+      const d = id.data;
+
+      if (mode === 'blood') {
+        // 흰색/회색 체크무늬(저채도 + 밝은 픽셀)만 투명 처리하고 붉은 핏자국만 남김
+        for (let i = 0; i < d.length; i += 4) {
+          const r = d[i], gr = d[i + 1], b = d[i + 2], a = d[i + 3];
+          if (a < 15) continue;
+          const maxC = Math.max(r, gr, b);
+          const minC = Math.min(r, gr, b);
+          const sat = maxC - minC;
+          const lum = (r + gr + b) / 3;
+          if (sat < 22 && lum > 135) {
+            d[i + 3] = 0;
+          } else if (sat < 36 && lum > 150) {
+            d[i + 3] = Math.round(a * Math.max(0, (sat - 18) / 18));
+          }
+        }
+      } else if (mode === 'mannequin') {
+        // 외곽 4변에서 BFS 플러드필로 단색 어두운 배경만 제거 (내부 눈구멍/검은 가죽끈은 보존)
+        const bgR = d[0], bgG = d[1], bgB = d[2];
+        const visited = new Uint8Array(w * h);
+        const queue = new Int32Array(w * h);
+        let head = 0, tail = 0;
+        const isBg = (idx) => {
+          const p = idx * 4;
+          if (d[p + 3] < 20) return true;
+          const dist = Math.abs(d[p] - bgR) + Math.abs(d[p + 1] - bgG) + Math.abs(d[p + 2] - bgB);
+          return dist < 72;
+        };
+        const push = (x, y) => {
+          const idx = y * w + x;
+          if (!visited[idx] && isBg(idx)) {
+            visited[idx] = 1;
+            queue[tail++] = idx;
+          }
+        };
+        for (let x = 0; x < w; x++) { push(x, 0); push(x, h - 1); }
+        for (let y = 0; y < h; y++) { push(0, y); push(w - 1, y); }
+        while (head < tail) {
+          const idx = queue[head++];
+          d[idx * 4 + 3] = 0;
+          const x = idx % w;
+          const y = (idx - x) / w;
+          if (x > 0) push(x - 1, y);
+          if (x < w - 1) push(x + 1, y);
+          if (y > 0) push(x, y - 1);
+          if (y < h - 1) push(x, y + 1);
+        }
+      }
+      g.putImageData(id, 0, 0);
+      tex.image = cv;
+      tex.needsUpdate = true;
+    };
+    img.src = `assets/mount-asylum/${name}`;
+    return tex;
+  };
+
   const patientAtlasTex = loadTex('patient_atlas.jpg');
-  const bloodDecalTex = loadTex('blood_decal.png');
-  const mannequinTex = loadTex('mannequin.png');
+  const bloodDecalTex = loadAutoCutoutTex('blood_decal.png', 'blood');
+  const mannequinTex = loadAutoCutoutTex('mannequin.png', 'mannequin');
 
   // 리얼 핏자국 데칼 배치 헬퍼 (벽지 반복 없이 공포 포인트에만 1장씩 부착)
   function addBloodDecal(x, y, z, w, h, rotX = 0, rotY = 0, rotZ = 0, opacity = 0.88) {
@@ -730,7 +807,7 @@ function build(ctx) {
     if (!ctx.scare) return;
     stalkerAmbush.group.position.set(spec.from[0], 0, spec.from[1]);
     stalkerAmbush.group.visible = true;
-    ghostMove = { ...spec, elapsed: 0 };
+    ghostMove = { hold: 0.65, ...spec, elapsed: 0 };
     asylumAudio.play('scare');
     if (spec.msg) ctx.ui.toast(spec.msg);
   }
@@ -754,10 +831,11 @@ function build(ctx) {
     const fx = d.x / len, fz = d.z / len;
     later(300, () => {
       startPatientRush({
-        from: [camera.position.x + fx * 3.1, camera.position.z + fz * 3.1],
-        to: [camera.position.x + fx * 0.8, camera.position.z + fz * 0.8],
-        dur: 0.54,
-        msg: '경보 소음을 듣고 어둠 속에서 7번 환자가 달려들었어요!!',
+        from: [camera.position.x + fx * 4.5, camera.position.z + fz * 4.5],
+        to: [camera.position.x + fx * 1.15, camera.position.z + fz * 1.15],
+        dur: 1.45,
+        hold: 0.65,
+        msg: '경보 소음을 듣고 어둠 속에서 7번 환자가 다가오고 있어요!!',
       });
       triggerScare(520);
     });
@@ -785,9 +863,10 @@ function build(ctx) {
       const len = Math.hypot(d.x, d.z) || 1;
       const fx = d.x / len, fz = d.z / len;
       startPatientRush({
-        from: [camera.position.x + fx * 2.6, camera.position.z + fz * 2.6],
-        to: [camera.position.x + fx * 0.78, camera.position.z + fz * 0.78],
-        dur: 0.46,
+        from: [camera.position.x + fx * 4.2, camera.position.z + fz * 4.2],
+        to: [camera.position.x + fx * 1.15, camera.position.z + fz * 1.15],
+        dur: 1.35,
+        hold: 0.65,
       });
       triggerScare(480);
     }
@@ -2386,8 +2465,8 @@ function build(ctx) {
           const fx = camDir.x / len, fz = camDir.z / len;
 
           if (Math.random() < 0.55) {
-            const bx = Math.max(X0 + 1, Math.min(X1 - 1, camera.position.x - fx * 2.8));
-            const bz = Math.max(Z0 + 1, Math.min(Z1 - 1, camera.position.z - fz * 2.8));
+            const bx = Math.max(X0 + 1, Math.min(X1 - 1, camera.position.x - fx * 3.6));
+            const bz = Math.max(Z0 + 1, Math.min(Z1 - 1, camera.position.z - fz * 3.6));
             stalkerAmbush.group.position.set(bx, 0, bz);
             stalkerAmbush.group.visible = true;
             silentWatcher = { mode: 'behind', ttl: 14.0 };
@@ -2419,8 +2498,9 @@ function build(ctx) {
           silentWatcher = null;
           startPatientRush({
             from: [gx, gz],
-            to: [camera.position.x + (dx / dist) * 0.75, camera.position.z + (dz / dist) * 0.75],
-            dur: 0.45,
+            to: [camera.position.x + (dx / dist) * 1.15, camera.position.z + (dz / dist) * 1.15],
+            dur: 1.25,
+            hold: 0.65,
           });
           triggerScare(520);
         } else if (silentWatcher.mode === 'peek' && (dist < 4.0 || (lookDot > 0.9 && silentWatcher.ttl < 7.2))) {
@@ -2443,32 +2523,36 @@ function build(ctx) {
           const len = Math.hypot(camDir.x, camDir.z) || 1;
           const fx = camDir.x / len, fz = camDir.z / len;
           startPatientRush({
-            from: [camera.position.x + fx * cfg.dist, camera.position.z + fz * cfg.dist],
-            to: [camera.position.x + fx * 0.78, camera.position.z + fz * 0.78],
-            dur: 0.52,
+            from: [camera.position.x + fx * Math.max(cfg.dist, 4.0), camera.position.z + fz * Math.max(cfg.dist, 4.0)],
+            to: [camera.position.x + fx * 1.15, camera.position.z + fz * 1.15],
+            dur: 1.4,
+            hold: 0.65,
             msg: cfg.msg,
           });
           triggerScare(560);
         }
       }
 
-      // 3D 괴물 기습 돌진 애니메이션
+      // 3D 괴물 접근 + 눈앞 얼굴 응시(hold) 애니메이션
       if (ghostMove) {
         ghostMove.elapsed += dt;
+        const holdDur = ghostMove.hold ?? 0.65;
         const rawP = Math.min(1, ghostMove.elapsed / ghostMove.dur);
-        const p = rawP * rawP;
+        const p = Math.pow(rawP, 1.3);
         stalkerAmbush.group.position.x = ghostMove.from[0] + (ghostMove.to[0] - ghostMove.from[0]) * p;
         stalkerAmbush.group.position.z = ghostMove.from[1] + (ghostMove.to[1] - ghostMove.from[1]) * p;
         stalkerAmbush.group.lookAt(camera.position.x, 0, camera.position.z);
-        stalkerAmbush.animate(animClock, 1.85);
+        stalkerAmbush.animate(animClock, rawP < 1 ? 1.25 : 0.75);
 
-        torch.intensity *= Math.random() < 0.35 ? 0.15 : 1.0;
-        camera.rotation.z = (Math.random() - 0.5) * 0.065 * rawP;
-        bloodVignette.style.opacity = String(0.3 + rawP * 0.55);
+        // 얼굴이 잘 보이도록 손전등이 완전히 꺼지지 않게 유지하고, 눈앞에 섰을 때만 미세 떨림
+        torch.intensity *= Math.random() < 0.18 ? 0.55 : 1.0;
+        camera.rotation.z = rawP >= 1 ? (Math.random() - 0.5) * 0.025 : 0;
+        bloodVignette.style.opacity = String(0.25 + rawP * 0.55);
 
-        if (rawP >= 1) {
+        if (ghostMove.elapsed >= ghostMove.dur + holdDur) {
           stalkerAmbush.group.visible = false;
           camera.rotation.z = 0;
+          blackout = 0.25;
           if (!escapeChase && !scareTimer) bloodVignette.style.opacity = '0';
           ghostMove = null;
         }
