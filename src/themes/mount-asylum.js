@@ -1,4 +1,4 @@
-// 마운트사이드 정신병원: 제7병동 (EXTREME HORROR / PBR & GLB VER. 5)
+// 마운트사이드 정신병원: 제7병동 (EXTREME HORROR / PBR & GLB VER. 6)
 // (난이도: 극악 · 9구역 28×24m · 20개 물리장치 · 실사 공포 텍스처 5종 · monster.glb 정규화 · 예측불가 랜덤 출몰)
 //
 // ※ 필수 이미지 에셋 (assets/mount-asylum/ 폴더):
@@ -6,7 +6,11 @@
 //    - floor_tile.png  : 금이 가고 오염된 바닥 타일 텍스처
 //    - wall_padded.png : 피 묻고 찢어진 패딩 독방 벽 텍스처
 //    - mannequin.png   : 투명 배경 구속복 마네킹 이미지
-//    - blood_decal.png : 투명 배경 사실적 피 손자국/핏자국 데칼
+//    - blood_decal.png : 투명 배경 사실적 피 손자국/핏자국 데칼 (자동 누끼)
+//    - wall_basement.png: 지하 콘크리트 곰팡이 벽 텍스처
+//    - door_asylum.png : 폐정신병원 녹슨 철문 텍스처
+//    - shutter_door.png: 정문 비상 철제 셔터 텍스처
+//    - wall_scratches.png: 벽면 손톱 스크래치/광기 낙서 데칼 (자동 누끼)
 //    - monster.glb     : 3D 괴물 모델 (updateMatrixWorld + frustumCulled=false 완벽 대응)
 //
 // ※ 기존 20개 물리 기믹 · 오브젝트 name · 테스터 마스터 키('999' / '9999') 100% 호환
@@ -396,10 +400,10 @@ function build(ctx) {
           const minC = Math.min(r, gr, b);
           const sat = maxC - minC;
           const lum = (r + gr + b) / 3;
-          if (sat < 22 && lum > 135) {
+          if (sat < 20 && lum > 145) {
             d[i + 3] = 0;
-          } else if (sat < 36 && lum > 150) {
-            d[i + 3] = Math.round(a * Math.max(0, (sat - 18) / 18));
+          } else if (sat < 34 && lum > 160) {
+            d[i + 3] = Math.round(a * Math.max(0, (sat - 16) / 18));
           }
         }
       } else if (mode === 'mannequin') {
@@ -444,7 +448,10 @@ function build(ctx) {
 
   const patientAtlasTex = loadTex('patient_atlas.jpg');
   const bloodDecalTex = loadAutoCutoutTex('blood_decal.png', 'blood');
+  const wallScratchTex = loadAutoCutoutTex('wall_scratches.png', 'blood');
   const mannequinTex = loadAutoCutoutTex('mannequin.png', 'mannequin');
+  const doorAsylumTex = loadTex('door_asylum.png');
+  const shutterDoorTex = loadTex('shutter_door.png');
 
   // 리얼 핏자국 데칼 배치 헬퍼 (벽지 반복 없이 공포 포인트에만 1장씩 부착)
   function addBloodDecal(x, y, z, w, h, rotX = 0, rotY = 0, rotZ = 0, opacity = 0.88) {
@@ -457,6 +464,28 @@ function build(ctx) {
         alphaTest: 0.05,
         roughness: 0.42,
         metalness: 0.08,
+        depthWrite: false,
+        polygonOffset: true,
+        polygonOffsetFactor: -2,
+      })
+    );
+    mesh.position.set(x, y, z);
+    mesh.rotation.set(rotX, rotY, rotZ);
+    mesh.raycast = () => {};
+    scene.add(mesh);
+    return mesh;
+  }
+
+  function addScratchDecal(x, y, z, w, h, rotX = 0, rotY = 0, rotZ = 0, opacity = 0.86) {
+    const mesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(w, h),
+      new THREE.MeshStandardMaterial({
+        map: wallScratchTex,
+        transparent: true,
+        opacity,
+        alphaTest: 0.05,
+        roughness: 0.72,
+        metalness: 0.04,
         depthWrite: false,
         polygonOffset: true,
         polygonOffsetFactor: -2,
@@ -698,7 +727,7 @@ function build(ctx) {
   const wallWard = mat('#8C9690', { map: loadRepeatTex('wall_ward.png', 5, 1), roughness: 0.9 });
   const wallPadded = mat('#989690', { map: loadRepeatTex('wall_padded.png', 3, 2), roughness: 0.94 });
   const wallLab = mat('#789094', { map: loadRepeatTex('wall_ward.png', 5, 1), roughness: 0.82 });
-  const wallBase = mat('#2E3535', { map: makeConcreteTex(5, 2), roughness: 0.94 });
+  const wallBase = mat('#787E7C', { map: loadRepeatTex('wall_basement.png', 4, 1), roughness: 0.94 });
 
   const darkMetal = mat('#242C2E', { map: makeGrimeMetalTex('#242C2E', 'rgba(75,48,32,0.28)'), metalness: 0.65, roughness: 0.52 });
   const rustMetal = mat('#46342A', { map: makeGrimeMetalTex('#402E24', 'rgba(115,54,26,0.42)'), metalness: 0.55, roughness: 0.7 });
@@ -706,7 +735,7 @@ function build(ctx) {
   const brassMat = mat('#A88844', { metalness: 0.72, roughness: 0.36 });
   const wornCloth = mat('#C4BCAA', { map: makeWornFabricTex('#C4BCAA'), roughness: 0.92 });
   const leatherStrap = mat('#362318', { roughness: 0.82 });
-  const shutterMat = mat('#2A3236', { map: makeShutterTex(), metalness: 0.58, roughness: 0.48 });
+  const shutterMat = mat('#9AA0A2', { map: shutterDoorTex, metalness: 0.52, roughness: 0.55 });
 
   const lamps = [];
   function addLamp(x, z, color, baseInt, dist = 14, emergency = false) {
@@ -777,6 +806,12 @@ function build(ctx) {
   addBloodDecal(9.2, 0.015, -8.5, 1.9, 1.9, -Math.PI / 2, 0, -0.6, 0.86);      // 전기충격 침대 아래 바닥
   addBloodDecal(-2.1, 1.48, -4.86, 1.25, 1.25, 0, 0, 0.12, 0.85);              // 중앙 복도 보안실 옆 벽
 
+  // 벽면 광기 손톱 스크래치 데칼 4곳 배치
+  addScratchDecal(-13.85, 1.55, 8.2, 1.65, 1.65, 0, Math.PI / 2, 0.04, 0.82);  // 입원 수속 로비 서쪽 벽
+  addScratchDecal(-8.8, 1.62, -3.86, 1.75, 1.75, 0, 0, -0.05, 0.88);           // 격리 병동 패딩 독방 북쪽 벽
+  addScratchDecal(3.86, 1.52, 4.2, 1.5, 1.5, 0, -Math.PI / 2, 0.08, 0.8);      // 중앙 복도 동쪽 벽
+  addScratchDecal(-6.2, 1.5, -4.14, 1.55, 1.55, 0, Math.PI, -0.06, 0.84);      // 지하 수치료실 남쪽 벽
+
   B.sign('입원 수속 로비', -3.86, 2.65, 8.0, '+x', 1.35, 0.24, { bg: '#1A2422', color: '#D4E4DC' });
   B.sign('격리 병동 · 독방', -3.86, 2.65, 0.0, '+x', 1.45, 0.24, { bg: '#2A1818', color: '#F0B4B4' });
   B.sign('지하 수치료 · 발전실', -3.86, 2.65, -8.0, '+x', 1.55, 0.24, { bg: '#2A1E16', color: '#E8C496' });
@@ -807,7 +842,7 @@ function build(ctx) {
     if (!ctx.scare) return;
     stalkerAmbush.group.position.set(spec.from[0], 0, spec.from[1]);
     stalkerAmbush.group.visible = true;
-    ghostMove = { hold: 0.65, ...spec, elapsed: 0 };
+    ghostMove = { hold: 0.48, ...spec, elapsed: 0 };
     asylumAudio.play('scare');
     if (spec.msg) ctx.ui.toast(spec.msg);
   }
@@ -832,10 +867,10 @@ function build(ctx) {
     later(300, () => {
       startPatientRush({
         from: [camera.position.x + fx * 4.5, camera.position.z + fz * 4.5],
-        to: [camera.position.x + fx * 1.15, camera.position.z + fz * 1.15],
-        dur: 1.45,
-        hold: 0.65,
-        msg: '경보 소음을 듣고 어둠 속에서 7번 환자가 다가오고 있어요!!',
+        to: [camera.position.x + fx * 1.05, camera.position.z + fz * 1.05],
+        dur: 0.86,
+        hold: 0.48,
+        msg: '경보 소음을 듣고 어둠 속에서 7번 환자가 덮쳐와요!!',
       });
       triggerScare(520);
     });
@@ -864,9 +899,9 @@ function build(ctx) {
       const fx = d.x / len, fz = d.z / len;
       startPatientRush({
         from: [camera.position.x + fx * 4.2, camera.position.z + fz * 4.2],
-        to: [camera.position.x + fx * 1.15, camera.position.z + fz * 1.15],
-        dur: 1.35,
-        hold: 0.65,
+        to: [camera.position.x + fx * 1.05, camera.position.z + fz * 1.05],
+        dur: 0.82,
+        hold: 0.48,
       });
       triggerScare(480);
     }
@@ -890,7 +925,7 @@ function build(ctx) {
   // --------------------- 8. 방 연결 문 6개 + 정문 비상 셔터 ---------------------
   const doorRecords = B.door({
     axis: 'z', at: 8.0, fixed: 4.0, w: 1.4, h: 2.35,
-    material: mat('#4A4036', { map: makeWornWoodTex(), roughness: 0.78 }), opensTo: '+x',
+    material: mat('#9E9488', { map: doorAsylumTex, metalness: 0.35, roughness: 0.68 }), opensTo: '+x',
     lock: { when: () => s.recordsOpen, lockedText: '문 옆 바코드 스캐너에 환자 손목밴드를 먼저 찍어야 열려요.' },
     onOpen: () => savePoint(5.5, 8.0, '기록보관 · 상담실'),
   });
@@ -898,7 +933,7 @@ function build(ctx) {
 
   const doorWardA = B.door({
     axis: 'z', at: 0.0, fixed: -4.0, w: 1.4, h: 2.35,
-    material: mat('#4A3232', { map: makeGrimeMetalTex('#422A2A', 'rgba(90,32,26,0.38)'), metalness: 0.35, roughness: 0.65 }), opensTo: '-x',
+    material: mat('#A88080', { map: doorAsylumTex, metalness: 0.42, roughness: 0.62 }), opensTo: '-x',
     lock: { code: ['5184', '9999'], title: '격리 병동 보안 키패드 (4자리)' },
     onOpen: () => {
       s.wardAOpen = true;
@@ -910,7 +945,7 @@ function build(ctx) {
 
   const doorXray = B.door({
     axis: 'z', at: 0.0, fixed: 4.0, w: 1.4, h: 2.35,
-    material: mat('#34484C', { map: makeGrimeMetalTex('#304448', 'rgba(40,60,64,0.3)'), metalness: 0.45, roughness: 0.55 }), opensTo: '+x',
+    material: mat('#88A2A6', { map: doorAsylumTex, metalness: 0.45, roughness: 0.58 }), opensTo: '+x',
     lock: { key: 'pharmacyKey', lockedText: '조제·X선실 문이 잠겨 있어요. 격리 병동 구속복 마네킹을 조사해 보세요.' },
     onOpen: () => { s.xrayOpen = true; savePoint(5.5, 0.0, '조제실 · X선 판독실'); },
   });
@@ -918,7 +953,7 @@ function build(ctx) {
 
   const doorBasement = B.door({
     axis: 'z', at: -8.0, fixed: -4.0, w: 1.4, h: 2.35,
-    material: rustMetal, opensTo: '-x',
+    material: mat('#8C7668', { map: doorAsylumTex, metalness: 0.5, roughness: 0.7 }), opensTo: '-x',
     lock: { key: 'basementKey', lockedText: '지하 수치료·발전실 철문이 잠겨 있어요. 원심분리기를 먼저 가동해 보세요.' },
     onOpen: () => {
       s.basementOpen = true;
@@ -936,7 +971,7 @@ function build(ctx) {
 
   const doorLab = B.door({
     axis: 'z', at: -8.0, fixed: 4.0, w: 1.4, h: 2.35,
-    material: mat('#2E4A4E', { map: makeGrimeMetalTex('#284246', 'rgba(40,70,72,0.3)'), metalness: 0.6, roughness: 0.4 }), opensTo: '+x',
+    material: mat('#7E9EA2', { map: doorAsylumTex, metalness: 0.52, roughness: 0.5 }), opensTo: '+x',
     lock: { when: () => s.genStarted, lockedText: '전자기 잠금 상태예요. 지하 디젤 발전기를 시동해야 열려요.' },
     onOpen: () => savePoint(5.5, -8.0, '전기충격 치료실'),
   });
@@ -944,7 +979,7 @@ function build(ctx) {
 
   const doorSecurity = B.door({
     axis: 'x', at: 0.0, fixed: -5.0, w: 1.4, h: 2.35,
-    material: mat('#263C32', { map: makeGrimeMetalTex('#22362D', 'rgba(30,60,45,0.3)'), metalness: 0.6, roughness: 0.4 }), opensTo: '-z',
+    material: mat('#7EA08E', { map: doorAsylumTex, metalness: 0.55, roughness: 0.48 }), opensTo: '-z',
     lock: {
       when: () => s.defibShocked && ctx.inv.has('directorBadge'),
       lockedText: '전기충격실 제세동기 서지 방전과 원장 보안 배지가 모두 필요해요.',
@@ -2498,9 +2533,9 @@ function build(ctx) {
           silentWatcher = null;
           startPatientRush({
             from: [gx, gz],
-            to: [camera.position.x + (dx / dist) * 1.15, camera.position.z + (dz / dist) * 1.15],
-            dur: 1.25,
-            hold: 0.65,
+            to: [camera.position.x + (dx / dist) * 1.05, camera.position.z + (dz / dist) * 1.05],
+            dur: 0.78,
+            hold: 0.48,
           });
           triggerScare(520);
         } else if (silentWatcher.mode === 'peek' && (dist < 4.0 || (lookDot > 0.9 && silentWatcher.ttl < 7.2))) {
@@ -2523,36 +2558,44 @@ function build(ctx) {
           const len = Math.hypot(camDir.x, camDir.z) || 1;
           const fx = camDir.x / len, fz = camDir.z / len;
           startPatientRush({
-            from: [camera.position.x + fx * Math.max(cfg.dist, 4.0), camera.position.z + fz * Math.max(cfg.dist, 4.0)],
-            to: [camera.position.x + fx * 1.15, camera.position.z + fz * 1.15],
-            dur: 1.4,
-            hold: 0.65,
+            from: [camera.position.x + fx * Math.max(cfg.dist, 4.2), camera.position.z + fz * Math.max(cfg.dist, 4.2)],
+            to: [camera.position.x + fx * 1.05, camera.position.z + fz * 1.05],
+            dur: 0.84,
+            hold: 0.48,
             msg: cfg.msg,
           });
           triggerScare(560);
         }
       }
 
-      // 3D 괴물 접근 + 눈앞 얼굴 응시(hold) 애니메이션
+      // 3D 괴물 2단계 공포 가속(느린 인지 → 폭발적 급가속 돌진 → 눈앞 응시) 애니메이션
       if (ghostMove) {
         ghostMove.elapsed += dt;
-        const holdDur = ghostMove.hold ?? 0.65;
+        const holdDur = ghostMove.hold ?? 0.48;
         const rawP = Math.min(1, ghostMove.elapsed / ghostMove.dur);
-        const p = Math.pow(rawP, 1.3);
+        // 초반 35% 시간 동안은 12%만 느리게 다가와 실루엣/얼굴을 인지시킨 뒤, 나머지 65%에서 급가속으로 덮침
+        let p;
+        if (rawP < 0.35) {
+          p = (rawP / 0.35) * 0.12;
+        } else {
+          const burstT = (rawP - 0.35) / 0.65;
+          p = 0.12 + 0.88 * Math.pow(burstT, 2.35);
+        }
         stalkerAmbush.group.position.x = ghostMove.from[0] + (ghostMove.to[0] - ghostMove.from[0]) * p;
         stalkerAmbush.group.position.z = ghostMove.from[1] + (ghostMove.to[1] - ghostMove.from[1]) * p;
         stalkerAmbush.group.lookAt(camera.position.x, 0, camera.position.z);
-        stalkerAmbush.animate(animClock, rawP < 1 ? 1.25 : 0.75);
+        const animSpd = rawP < 0.35 ? 0.85 : (rawP < 1 ? 2.15 : 0.7);
+        stalkerAmbush.animate(animClock, animSpd);
 
-        // 얼굴이 잘 보이도록 손전등이 완전히 꺼지지 않게 유지하고, 눈앞에 섰을 때만 미세 떨림
-        torch.intensity *= Math.random() < 0.18 ? 0.55 : 1.0;
-        camera.rotation.z = rawP >= 1 ? (Math.random() - 0.5) * 0.025 : 0;
-        bloodVignette.style.opacity = String(0.25 + rawP * 0.55);
+        // 급가속 구간과 눈앞 응시 구간에서 얼굴 조명은 유지하면서 화면 미세 떨림 + 붉은 비네팅 강화
+        torch.intensity *= Math.random() < 0.16 ? 0.52 : 1.0;
+        camera.rotation.z = rawP >= 0.65 ? (Math.random() - 0.5) * 0.038 : 0;
+        bloodVignette.style.opacity = String(0.22 + p * 0.68);
 
         if (ghostMove.elapsed >= ghostMove.dur + holdDur) {
           stalkerAmbush.group.visible = false;
           camera.rotation.z = 0;
-          blackout = 0.25;
+          blackout = 0.22;
           if (!escapeChase && !scareTimer) bloodVignette.style.opacity = '0';
           ghostMove = null;
         }
@@ -2564,11 +2607,13 @@ function build(ctx) {
         const dz = camera.position.z - stalkerChaser.group.position.z;
         const dist = Math.hypot(dx, dz) || 1;
 
-        const burst = Math.sin(animClock * 3.4) > 0.58 ? 2.85 : 2.08;
-        stalkerChaser.group.position.x += (dx / dist) * burst * dt;
-        stalkerChaser.group.position.z += (dz / dist) * burst * dt;
+        // 플레이어 기본 속도와 아슬아슬한 비율(2.55 m/s) + 주기적 폭발 돌진 버스트(3.65 m/s)
+        const isBurst = Math.sin(animClock * 2.6) > 0.62;
+        const chaseSpd = isBurst ? 3.65 : 2.55;
+        stalkerChaser.group.position.x += (dx / dist) * chaseSpd * dt;
+        stalkerChaser.group.position.z += (dz / dist) * chaseSpd * dt;
         stalkerChaser.group.lookAt(camera.position.x, 0, camera.position.z);
-        stalkerChaser.animate(animClock, burst > 2.2 ? 1.9 : 1.25);
+        stalkerChaser.animate(animClock, isBurst ? 2.25 : 1.45);
 
         if (dist < 6.0) {
           const danger = 1 - dist / 6.0;
