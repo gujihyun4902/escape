@@ -320,7 +320,6 @@ function createReal3DPatient(THREE, atlasTex, scale = 1.0) {
   const root = new THREE.Group();
   root.scale.setScalar(scale);
 
-  // 어둠 속에서도 괴물 얼굴·질감이 선명히 드러나는 점멸 붉은 조명 + 얼굴 전용 조명
   const auraLight = new THREE.PointLight(0xcc2222, 3.2, 7.5);
   auraLight.position.set(0, 1.65, 0.85);
   root.add(auraLight);
@@ -329,13 +328,21 @@ function createReal3DPatient(THREE, atlasTex, scale = 1.0) {
   faceLight.position.set(0, 1.65, 0.75);
   root.add(faceLight);
 
-  let mixer = null;
-  let modelRoot = null;
+  const files = ['monster.glb', 'monster2.glb', 'monster3.glb'];
+  const variants = [];
+  let activeIdx = 0;
+  let fallbackRoot = null;
   let prevT = 0;
 
+  const showVariant = (idx) => {
+    activeIdx = idx;
+    variants.forEach((v, i) => { v.model.visible = (i === idx); });
+  };
+
   const loadFallbackMesh = () => {
+    if (fallbackRoot || variants.length > 0) return;
     fetchPatientData().then((data) => {
-      if (!data) return;
+      if (!data || variants.length > 0) return;
       const geo = new THREE.BufferGeometry();
       geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(data.p), 3));
       geo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(data.u), 2));
@@ -348,55 +355,67 @@ function createReal3DPatient(THREE, atlasTex, scale = 1.0) {
       mesh.raycast = () => {};
       mesh.frustumCulled = false;
       root.add(mesh);
-      modelRoot = mesh;
+      fallbackRoot = mesh;
     });
   };
 
   getGLTFLoaderClass().then((GLTFLoader) => {
     if (!GLTFLoader) { loadFallbackMesh(); return; }
     const loader = new GLTFLoader();
-    loader.load(
-      'assets/mount-asylum/monster.glb',
-      (gltf) => {
-        const model = gltf.scene;
+    let failed = 0;
 
-        // 1) 모든 SkinnedMesh/Mesh의 frustumCulled 해제 + raycast 차단
-        model.traverse((obj) => {
-          if (obj.isMesh) {
-            obj.raycast = () => {};
-            obj.frustumCulled = false;
+    files.forEach((fname) => {
+      loader.load(
+        `assets/mount-asylum/${fname}`,
+        (gltf) => {
+          const model = gltf.scene;
+          model.traverse((obj) => {
+            if (obj.isMesh) {
+              obj.raycast = () => {};
+              obj.frustumCulled = false;
+            }
+          });
+
+          model.updateMatrixWorld(true);
+          const box3 = new THREE.Box3().setFromObject(model);
+          const size = box3.getSize(new THREE.Vector3());
+          const hDim = Math.max(size.y, 0.001);
+          model.scale.setScalar(2.05 / hDim);
+
+          model.updateMatrixWorld(true);
+          const boxAfter = new THREE.Box3().setFromObject(model);
+          const center = boxAfter.getCenter(new THREE.Vector3());
+          model.position.set(-center.x, -boxAfter.min.y, -center.z);
+
+          let mixer = null;
+          if (gltf.animations && gltf.animations.length > 0) {
+            mixer = new THREE.AnimationMixer(model);
+            mixer.clipAction(gltf.animations[0]).play();
           }
-        });
 
-        // 2) 월드 행렬 갱신 후 실제 키(size.y) 기준으로 2.35m 정규화 (플레이어 눈높이 1.6m에 얼굴이 정면으로 오도록)
-        model.updateMatrixWorld(true);
-        const box3 = new THREE.Box3().setFromObject(model);
-        const size = box3.getSize(new THREE.Vector3());
-        const hDim = Math.max(size.y, 0.001);
-        model.scale.setScalar(2.05 / hDim);
+          if (fallbackRoot) {
+            root.remove(fallbackRoot);
+            fallbackRoot = null;
+          }
 
-        // 3) 스케일 변경 후 반드시 다시 월드 행렬을 갱신해야 중심점/발바닥 좌표가 정확함
-        model.updateMatrixWorld(true);
-        const boxAfter = new THREE.Box3().setFromObject(model);
-        const center = boxAfter.getCenter(new THREE.Vector3());
-        model.position.set(-center.x, -boxAfter.min.y, -center.z);
-
-        root.add(model);
-        modelRoot = model;
-
-        if (gltf.animations && gltf.animations.length > 0) {
-          mixer = new THREE.AnimationMixer(model);
-          mixer.clipAction(gltf.animations[0]).play();
+          model.visible = (variants.length === 0);
+          root.add(model);
+          variants.push({ model, mixer });
+        },
+        undefined,
+        () => {
+          failed += 1;
+          if (failed === files.length) loadFallbackMesh();
         }
-        console.log('monster.glb 로드 성공! 원본 크기:', size);
-      },
-      undefined,
-      (err) => {
-        console.error('monster.glb 로드 실패 (폴백 전환):', err);
-        loadFallbackMesh();
-      }
-    );
+      );
+    });
   });
+
+  function randomize() {
+    if (variants.length > 1) {
+      showVariant(Math.floor(Math.random() * variants.length));
+    }
+  }
 
   function animate(t, speed = 1.0) {
     const dt = prevT ? Math.min(0.1, t - prevT) : 0.016;
@@ -405,16 +424,20 @@ function createReal3DPatient(THREE, atlasTex, scale = 1.0) {
     auraLight.intensity = Math.random() < 0.16 ? 0.8 : (2.6 + Math.random() * 1.4);
     faceLight.intensity = Math.random() < 0.12 ? 0.45 : (1.2 + Math.random() * 0.6);
 
-    if (mixer) {
-      mixer.update(dt * speed);
-    } else if (modelRoot) {
-      const snap = Math.sin(t * 27 * speed) > 0.78 ? (Math.random() - 0.5) * 0.25 : 0;
-      modelRoot.rotation.z = Math.sin(t * 13 * speed) * 0.1 + snap;
-      modelRoot.position.y = Math.abs(Math.sin(t * 9.5 * speed)) * 0.07;
+    const cur = variants[activeIdx];
+    if (cur && cur.mixer) {
+      cur.mixer.update(dt * speed);
+    } else {
+      const target = cur ? cur.model : fallbackRoot;
+      if (target) {
+        const snap = Math.sin(t * 27 * speed) > 0.78 ? (Math.random() - 0.5) * 0.25 : 0;
+        target.rotation.z = Math.sin(t * 13 * speed) * 0.1 + snap;
+        target.position.y = Math.abs(Math.sin(t * 9.5 * speed)) * 0.07;
+      }
     }
   }
 
-  return { group: root, light: auraLight, animate };
+  return { group: root, light: auraLight, animate, randomize };
 }
 
 // =====================================================================
@@ -957,6 +980,8 @@ function build(ctx) {
   function startPatientRush(spec) {
     if (!ctx.scare) return;
     stalkerAmbush.group.position.set(spec.from[0], 0, spec.from[1]);
+	stalkerAmbush.randomize();
+    stalkerAmbush.group.visible = true;
     stalkerAmbush.group.visible = true;
     ghostMove = { hold: 0.48, ...spec, elapsed: 0 };
     asylumAudio.play('scare');
@@ -2485,6 +2510,7 @@ function build(ctx) {
           escapeChase = true;
           asylumAudio.setChase(true);
           stalkerChaser.group.position.set(0.0, 0, -2.2);
+          stalkerChaser.randomize();
           stalkerChaser.group.visible = true;
           chaseHud.style.display = 'block';
           ctx.ui.toast('경보— 7번 환자가 중앙 복도에서 전력 질주해 와요! 남쪽 정문까지 뛰세요!!');
@@ -2650,6 +2676,8 @@ function build(ctx) {
           const len = Math.hypot(camDir.x, camDir.z) || 1;
           const fx = camDir.x / len, fz = camDir.z / len;
 
+		  stalkerAmbush.randomize();
+		  
           if (Math.random() < 0.78) {
             const bx = Math.max(X0 + 1, Math.min(X1 - 1, camera.position.x - fx * 3.6));
             const bz = Math.max(Z0 + 1, Math.min(Z1 - 1, camera.position.z - fz * 3.6));
