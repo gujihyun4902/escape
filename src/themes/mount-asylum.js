@@ -1,12 +1,19 @@
-// 마운트사이드 정신병원: 제7병동 (GORE / R-RATED VER.) — 아웃라스트(Outlast) 스타일 하드코어 공포 테마
-// (난이도: 최상 · 9구역 28×24m · 독창적 의료·정신병동 물리장치 20개 · 4,072폴리곤 실사 3D 정신병자 모델)
+// 마운트사이드 정신병원: 제7병동 (HARDCORE / GLB VER.) — 아웃라스트(Outlast) 스타일 최상 난이도 공포 테마
+// (난이도: 최상 · 9구역 28×24m · 독창적 의료·정신병동 물리장치 20개 · GLB 3D 괴물 모델 + 추리 난이도 전면 개편)
 //
-// ※ 하드코어 공포 연출 강화판:
-//    - 바닥·벽면·패딩 독방 혈흔, 피 묻은 손자국, 끌려간 핏자국 데칼 및 혈서("살려줘", "나가지 마")
-//    - 핏물로 가득 찬 지하 수치료 욕조, 피범벅 전기충격 구속 침대 & 수술 도구 트레이
-//    - 눈구멍과 구속복에서 피가 배어 나오는 마네킹, 두개골 절개선과 혈흔이 흐르는 골상학 두상
-//    - 붉은 적외선 안광과 점멸하는 핏빛 오라의 3D 환자 + 근접 시 화면 가장자리 혈흔 비네팅 & 섬광 점프스케어
-//    - 기존 20개 물리 기믹 · 오브젝트 name · 테스터 마스터 키('999' / '9999') 100% 호환
+// ※ 하드코어 개편 사항:
+//    1. GLTFLoader로 assets/mount-asylum/monster.glb 자동 로드 (키 1.85m 자동 정규화 + 내장 애니메이션 재생, 실패 시 기존 메쉬 폴백)
+//    2. 화면 밝기·안개·손전등 광량 최적화 (시야 확보 + 공포 대비 유지) & 어색한 도형 핏자국 제거
+//    3. 모든 장치의 직접 정답 문구 삭제 → 다른 방 차트·수첩·공식·논리 조건을 교차 추리해야 해독 가능
+//       - 로비 UV 손톱 획수: 거울 역순 판독 (2·6·3 → 362)
+//       - 패딩 독방 3×3 매트: 바닥 좌표 제거, 방향 화살표로 공간 추리
+//       - 알약 처방기: 정답 요약 삭제, 4개 순수 논리 조건으로 직접 배치
+//       - 구속복 마네킹: 은유 지문 해독 / 로르샤흐: 미세 비대칭 판별
+//       - 2중 X선: 합성 수치 연산(412 + 427 = 839) / 발전기: 안전규정(4 BAR 직전 = 3 BAR) / 제세동기: 체중 공식(80kg × 2.5J = 200J)
+//    4. 오답 소음 어그로 패널티: 장치 오답 시 경보 + 순간 정전 + 3D 괴물 돌진 기습
+//    5. 나이트비전 배터리 압박: 소모 속도 상향 + 충전 독 횟수 제한(각 3회, +60%)
+//
+// ※ 기존 20개 물리 기믹 · 오브젝트 name · 테스터 마스터 키('999' / '9999') 100% 호환
 
 import { canvasTexture, mat, box, cylinder, hitBox, labelPlane } from '../kit.js';
 import { builder, keyMesh, paperMesh } from '../build.js';
@@ -29,11 +36,11 @@ export default {
   id: 'mount-asylum',
   level: '최상',
   name: '마운트사이드 정신병원: 제7병동',
-  desc: '하드코어 공포 · 최상 · 아웃라스트 · 혈흔/잔혹 연출 · 4,072폴리곤 3D 환자 · 나이트비전[F] · 9구역 · 20기믹',
+  desc: '하드코어 공포 · 최상 · GLB 3D 괴물 · 교차 추리 · 오답 기습 패널티 · 나이트비전[F] · 9구역 · 20기믹',
   author: '제7병동 탐사 기자',
   ready: true,
   scary: true,
-  goal: '캠코더 나이트비전(F키)으로 핏빛 어둠을 비추며 20개의 정신병동 물리장치를 풀고 제7병동을 탈출하기',
+  goal: '캠코더 나이트비전(F키)과 흩어진 단서를 교차 추리해 20개 물리장치를 풀고 제7병동을 탈출하기',
   ambient: 'hospital',
   maxHints: 5,
   room: { minX: X0, maxX: X1, minZ: Z0, maxZ: Z1 },
@@ -116,49 +123,8 @@ function createAsylumAudio() {
 }
 
 // =====================================================================
-// 2. 고해상도 절차적 폐병동 · 혈흔 · 잔혹 오염 텍스처 도우미
+// 2. 깔끔한 절차적 폐병동 질감 텍스처 (어색한 도형 핏자국 제거 · 노이즈/균열 중심)
 // =====================================================================
-function drawBloodSplatter(g, cx, cy, r, seed = 1) {
-  g.fillStyle = 'rgba(72, 6, 8, 0.78)';
-  g.beginPath();
-  g.arc(cx, cy, r, 0, Math.PI * 2);
-  g.fill();
-  g.fillStyle = 'rgba(115, 10, 12, 0.65)';
-  for (let i = 0; i < 9; i++) {
-    const a = ((i * 1.9 + seed) % 6.28);
-    const d = r * (0.7 + ((i * 17 + seed * 7) % 10) * 0.14);
-    const sr = Math.max(1.5, r * (0.14 + (i % 3) * 0.08));
-    g.beginPath();
-    g.arc(cx + Math.cos(a) * d, cy + Math.sin(a) * d, sr, 0, Math.PI * 2);
-    g.fill();
-  }
-}
-
-function drawBloodHandprint(g, cx, cy, scale = 1.0) {
-  g.save();
-  g.translate(cx, cy);
-  g.scale(scale, scale);
-  g.fillStyle = 'rgba(92, 8, 10, 0.76)';
-  // 손바닥
-  g.beginPath();
-  g.ellipse(0, 8, 14, 17, 0, 0, Math.PI * 2);
-  g.fill();
-  // 다섯 손가락 + 흘러내린 핏줄기
-  const fingers = [[-13, -6, -0.35, 16], [-7, -14, -0.15, 22], [0, -16, 0, 24], [7, -14, 0.15, 21], [14, -4, 0.4, 15]];
-  fingers.forEach(([fx, fy, rot, len]) => {
-    g.save();
-    g.translate(fx, fy);
-    g.rotate(rot);
-    g.fillRect(-2.5, -len, 5, len);
-    g.restore();
-  });
-  // 아래로 번진 피
-  g.fillStyle = 'rgba(65, 4, 6, 0.55)';
-  g.fillRect(-10, 20, 4, 24);
-  g.fillRect(2, 22, 3, 34);
-  g.restore();
-}
-
 function makeAsylumTileTex(c1, c2, grout, rx, ry) {
   return canvasTexture(256, 256, (g, w, h) => {
     g.fillStyle = grout;
@@ -167,24 +133,26 @@ function makeAsylumTileTex(c1, c2, grout, rx, ry) {
       for (let x = 0; x < 4; x++) {
         g.fillStyle = (x + y) % 2 === 0 ? c1 : c2;
         g.fillRect(x * 64 + 2, y * 64 + 2, 60, 60);
-        g.fillStyle = 'rgba(8,14,12,0.24)';
-        g.fillRect(x * 64 + ((x * 19 + y * 31) % 36), y * 64 + ((x * 23 + y * 13) % 36), 18, 14);
-        if ((x * 3 + y * 7) % 4 === 0) {
-          g.strokeStyle = 'rgba(0,0,0,0.5)';
-          g.lineWidth = 2;
+        // 미세한 때와 마모 노이즈
+        for (let k = 0; k < 8; k++) {
+          g.fillStyle = k % 2 === 0 ? 'rgba(6,10,9,0.16)' : 'rgba(130,145,140,0.06)';
+          g.fillRect(
+            x * 64 + 4 + ((x * 29 + y * 17 + k * 19) % 44),
+            y * 64 + 4 + ((x * 13 + y * 31 + k * 23) % 44),
+            12, 8
+          );
+        }
+        if ((x * 3 + y * 7) % 5 === 0) {
+          g.strokeStyle = 'rgba(0,0,0,0.42)';
+          g.lineWidth = 1.5;
           g.beginPath();
-          g.moveTo(x * 64 + 8, y * 64 + 10);
-          g.lineTo(x * 64 + 34, y * 64 + 28);
-          g.lineTo(x * 64 + 54, y * 64 + 50);
+          g.moveTo(x * 64 + 8, y * 64 + 12);
+          g.lineTo(x * 64 + 34, y * 64 + 29);
+          g.lineTo(x * 64 + 54, y * 64 + 48);
           g.stroke();
         }
       }
     }
-    // 타일 위 검붉은 혈흔 얼룩 및 핏방울
-    drawBloodSplatter(g, 74, 142, 16, 3);
-    drawBloodSplatter(g, 198, 56, 11, 7);
-    g.fillStyle = 'rgba(60, 5, 7, 0.35)';
-    g.fillRect(62, 148, 38, 9);
   }, [rx, ry]);
 }
 
@@ -196,85 +164,69 @@ function makeAsylumWallTex(topCol, botCol, stripeCol, rx) {
     g.fillRect(0, h * 0.56, w, h * 0.44);
     g.fillStyle = stripeCol;
     g.fillRect(0, h * 0.55, w, 6);
-    // 곰팡이·습기 얼룩
-    for (let i = 0; i < 24; i++) {
-      g.fillStyle = i % 2 === 0 ? 'rgba(8,14,10,0.24)' : 'rgba(22,30,24,0.18)';
-      g.fillRect((i * 47) % w, (i * 61) % h, 4 + (i % 6), 24 + (i % 5) * 14);
+    // 미세한 콘크리트 입자 + 하단 습기 그라데이션 (반복 패턴 티 안 나게)
+    const grad = g.createLinearGradient(0, h * 0.65, 0, h);
+    grad.addColorStop(0, 'rgba(0,0,0,0)');
+    grad.addColorStop(1, 'rgba(6,10,8,0.45)');
+    g.fillStyle = grad;
+    g.fillRect(0, h * 0.65, w, h * 0.35);
+
+    for (let i = 0; i < 320; i++) {
+      g.fillStyle = i % 2 === 0 ? 'rgba(0,0,0,0.12)' : 'rgba(180,195,190,0.05)';
+      g.fillRect((i * 53) % w, (i * 97) % h, 4 + (i % 5), 3 + (i % 4));
     }
-    // 흘러내린 검붉은 혈흔 줄기 + 피 묻은 손자국
-    for (let i = 0; i < 9; i++) {
-      const bx = (i * 31 + 14) % w;
-      const by = 40 + (i % 4) * 36;
-      g.fillStyle = i % 2 === 0 ? 'rgba(86, 6, 8, 0.62)' : 'rgba(54, 4, 6, 0.5)';
-      g.fillRect(bx, by, 2 + (i % 3), 38 + (i % 4) * 24);
+    for (let i = 0; i < 14; i++) {
+      g.fillStyle = 'rgba(10,16,14,0.18)';
+      g.fillRect((i * 71) % w, (i * 43) % h, 2, 18 + (i % 4) * 10);
     }
-    drawBloodHandprint(g, 184, 118, 0.85);
-    drawBloodSplatter(g, 64, 172, 12, 5);
   }, [rx, 1]);
 }
 
 function makePaddedWallTex(rx, ry) {
   return canvasTexture(256, 256, (g, w, h) => {
-    g.fillStyle = '#4B524E';
+    g.fillStyle = '#525A56';
     g.fillRect(0, 0, w, h);
-    g.strokeStyle = '#1E2422';
+    g.strokeStyle = '#222826';
     g.lineWidth = 5;
     for (let y = 0; y < h; y += 64) {
       for (let x = 0; x < w; x += 64) {
-        g.fillStyle = 'rgba(15,20,18,0.16)';
+        g.fillStyle = 'rgba(15,20,18,0.14)';
         g.fillRect(x + 6, y + 6, 52, 52);
         g.strokeRect(x + 2, y + 2, 60, 60);
         g.beginPath();
         g.moveTo(x + 2, y + 2); g.lineTo(x + 62, y + 62);
         g.moveTo(x + 62, y + 2); g.lineTo(x + 2, y + 62);
         g.stroke();
-        g.fillStyle = '#141A18';
-        g.beginPath(); g.arc(x + 32, y + 32, 5, 0, Math.PI * 2); g.fill();
+        g.fillStyle = '#181E1C';
+        g.beginPath(); g.arc(x + 32, y + 32, 4.5, 0, Math.PI * 2); g.fill();
       }
     }
-    // 독방 패딩에 짓이겨진 손톱 긁힘 혈흔과 피 손자국
-    g.strokeStyle = 'rgba(105, 8, 10, 0.72)';
-    g.lineWidth = 3;
-    for (let k = 0; k < 5; k++) {
-      g.beginPath();
-      g.moveTo(28 + k * 6, 74);
-      g.lineTo(24 + k * 6, 152);
-      g.stroke();
-    }
-    drawBloodHandprint(g, 168, 134, 0.95);
-    drawBloodSplatter(g, 110, 196, 15, 2);
   }, [rx, ry]);
 }
 
 function makeConcreteTex(rx, ry) {
   return canvasTexture(256, 256, (g, w, h) => {
-    g.fillStyle = '#1C2020';
+    g.fillStyle = '#242A2A';
     g.fillRect(0, 0, w, h);
-    for (let i = 0; i < 420; i++) {
-      g.fillStyle = i % 2 === 0 ? 'rgba(0,0,0,0.3)' : 'rgba(110,126,122,0.08)';
-      g.fillRect((i * 73) % w, (i * 139) % h, 8, 6);
+    for (let i = 0; i < 480; i++) {
+      g.fillStyle = i % 2 === 0 ? 'rgba(0,0,0,0.24)' : 'rgba(130,145,142,0.08)';
+      g.fillRect((i * 73) % w, (i * 139) % h, 6, 5);
     }
-    // 지하 콘크리트 벽에 스며든 오래된 핏자국
-    drawBloodSplatter(g, 92, 160, 22, 9);
-    g.fillStyle = 'rgba(62, 5, 6, 0.58)';
-    g.fillRect(88, 160, 8, 86);
-    g.fillRect(102, 168, 5, 68);
   }, [rx, ry]);
 }
 
 function makeWornWoodTex() {
   return canvasTexture(256, 256, (g, w, h) => {
-    g.fillStyle = '#36261B';
+    g.fillStyle = '#3B2B20';
     g.fillRect(0, 0, w, h);
     for (let y = 0; y < h; y += 3) {
-      g.fillStyle = y % 6 === 0 ? 'rgba(12,8,4,0.34)' : 'rgba(95,70,50,0.12)';
+      g.fillStyle = y % 6 === 0 ? 'rgba(12,8,4,0.3)' : 'rgba(95,70,50,0.12)';
       g.fillRect(0, y, w, 2);
     }
-    for (let i = 0; i < 42; i++) {
-      g.fillStyle = 'rgba(8,6,4,0.28)';
-      g.fillRect((i * 53) % w, (i * 71) % h, 28, 3);
+    for (let i = 0; i < 36; i++) {
+      g.fillStyle = 'rgba(8,6,4,0.22)';
+      g.fillRect((i * 53) % w, (i * 71) % h, 26, 2);
     }
-    drawBloodSplatter(g, 178, 82, 14, 4);
   }, [2, 2]);
 }
 
@@ -282,18 +234,17 @@ function makeGrimeMetalTex(baseCol, rustCol) {
   return canvasTexture(256, 256, (g, w, h) => {
     g.fillStyle = baseCol;
     g.fillRect(0, 0, w, h);
-    for (let i = 0; i < 280; i++) {
-      g.fillStyle = i % 3 === 0 ? rustCol : 'rgba(0,0,0,0.26)';
-      g.fillRect((i * 67) % w, (i * 97) % h, 10 + (i % 14), 6 + (i % 10));
+    for (let i = 0; i < 260; i++) {
+      g.fillStyle = i % 3 === 0 ? rustCol : 'rgba(0,0,0,0.22)';
+      g.fillRect((i * 67) % w, (i * 97) % h, 9 + (i % 12), 5 + (i % 8));
     }
-    drawBloodSplatter(g, 60, 70, 10, 6);
-    g.strokeStyle = 'rgba(0,0,0,0.52)';
+    g.strokeStyle = 'rgba(0,0,0,0.48)';
     g.lineWidth = 4;
     g.strokeRect(4, 4, w - 8, h - 8);
   }, [2, 2]);
 }
 
-function makeBloodyFabricTex(baseCol = '#BEB6A4') {
+function makeWornFabricTex(baseCol = '#C2BAA8') {
   return canvasTexture(256, 256, (g, w, h) => {
     g.fillStyle = baseCol;
     g.fillRect(0, 0, w, h);
@@ -301,36 +252,29 @@ function makeBloodyFabricTex(baseCol = '#BEB6A4') {
       g.fillStyle = 'rgba(20,18,14,0.08)';
       g.fillRect(0, y, w, 1);
     }
-    for (let i = 0; i < 28; i++) {
-      g.fillStyle = 'rgba(48,38,26,0.18)';
+    for (let x = 0; x < w; x += 4) {
+      g.fillStyle = 'rgba(20,18,14,0.06)';
+      g.fillRect(x, 0, 1, h);
+    }
+    for (let i = 0; i < 40; i++) {
+      g.fillStyle = i % 3 === 0 ? 'rgba(65,24,22,0.16)' : 'rgba(38,32,24,0.14)';
       g.beginPath();
-      g.arc((i * 61) % w, (i * 89) % h, 8 + (i % 16), 0, Math.PI * 2);
+      g.arc((i * 61) % w, (i * 89) % h, 6 + (i % 16), 0, Math.PI * 2);
       g.fill();
     }
-    // 짙게 배어든 검붉은 피 얼룩 (구속복·전기충격 매트리스용)
-    drawBloodSplatter(g, 128, 122, 46, 11);
-    drawBloodSplatter(g, 92, 168, 28, 3);
-    drawBloodSplatter(g, 174, 88, 22, 8);
-    g.fillStyle = 'rgba(48, 3, 5, 0.65)';
-    g.beginPath();
-    g.ellipse(128, 126, 26, 38, 0.2, 0, Math.PI * 2);
-    g.fill();
-  }, [1, 1]);
+  }, [2, 2]);
 }
 
 function makeShutterTex() {
   return canvasTexture(256, 256, (g, w, h) => {
-    g.fillStyle = '#1E2426';
+    g.fillStyle = '#22282A';
     g.fillRect(0, 0, w, h);
     for (let y = 0; y < h; y += 16) {
-      g.fillStyle = '#283032';
+      g.fillStyle = '#2E363A';
       g.fillRect(0, y, w, 10);
-      g.fillStyle = '#101416';
+      g.fillStyle = '#121618';
       g.fillRect(0, y + 10, w, 6);
     }
-    // 셔터에 매달려 긁은 피 손자국 2개
-    drawBloodHandprint(g, 82, 126, 1.15);
-    drawBloodHandprint(g, 176, 148, 1.05);
     g.fillStyle = '#B88A14';
     g.fillRect(0, h - 38, w, 30);
     g.fillStyle = '#141618';
@@ -346,82 +290,42 @@ function makeShutterTex() {
 
 function makePhrenologyTex() {
   return canvasTexture(256, 256, (g, w, h) => {
-    g.fillStyle = '#D6CBB4';
+    g.fillStyle = '#DCD2BC';
     g.fillRect(0, 0, w, h);
-    // 두개골 절개 봉합선 + 붉은 혈흔 침윤
-    g.strokeStyle = '#3A0A0C';
-    g.lineWidth = 4;
-    for (let y = 32; y < h; y += 46) {
+    g.strokeStyle = '#2A221C';
+    g.lineWidth = 3;
+    for (let y = 28; y < h; y += 44) {
       g.beginPath();
       g.moveTo(0, y);
       g.bezierCurveTo(w * 0.3, y - 14, w * 0.7, y + 14, w, y);
       g.stroke();
     }
-    // 봉합 실밥 자국
-    g.strokeStyle = '#1A0808';
-    g.lineWidth = 2;
-    for (let x = 10; x < w; x += 14) {
+    for (let x = 32; x < w; x += 52) {
       g.beginPath();
-      g.moveTo(x, 72); g.lineTo(x + 4, 86);
+      g.moveTo(x, 0);
+      g.lineTo(x + ((x % 2) ? 10 : -10), h);
       g.stroke();
     }
-    drawBloodSplatter(g, 128, 96, 18, 5);
-    g.fillStyle = 'rgba(92, 6, 8, 0.72)';
-    g.fillRect(122, 98, 5, 76);
-    g.fillRect(136, 102, 4, 58);
   }, [1, 1]);
 }
 
-// 바닥 핏웅덩이 / 끌려간 핏자국 투명 데칼 텍스처
-function makeBloodPoolTex(drag = false) {
-  return canvasTexture(256, 256, (g, w, h) => {
-    g.clearRect(0, 0, w, h);
-    if (drag) {
-      // 시체가 끌려간 두 줄의 긴 검붉은 핏자국
-      g.fillStyle = 'rgba(78, 5, 8, 0.78)';
-      g.fillRect(68, 12, 34, 232);
-      g.fillRect(142, 18, 28, 224);
-      g.fillStyle = 'rgba(110, 8, 10, 0.55)';
-      g.fillRect(104, 30, 18, 190);
-      for (let i = 0; i < 18; i++) {
-        drawBloodSplatter(g, 48 + (i * 37) % 160, 16 + (i * 29) % 220, 6 + (i % 7), i);
-      }
-    } else {
-      drawBloodSplatter(g, 128, 128, 68, 3);
-      drawBloodSplatter(g, 92, 104, 42, 7);
-      drawBloodSplatter(g, 168, 148, 38, 11);
-      g.fillStyle = 'rgba(42, 2, 4, 0.85)';
-      g.beginPath();
-      g.ellipse(128, 128, 46, 36, 0.4, 0, Math.PI * 2);
-      g.fill();
-    }
-  });
+// =====================================================================
+// 3. GLTFLoader 기반 3D 괴물(monster.glb) 로더 (경로 자동 폴백 + 키 1.85m 정규화)
+// =====================================================================
+let cachedGltfLoaderPromise = null;
+function getGLTFLoaderClass() {
+  if (!cachedGltfLoaderPromise) {
+    cachedGltfLoaderPromise = import('three/addons/loaders/GLTFLoader.js')
+      .then((m) => m.GLTFLoader)
+      .catch(() =>
+        import('https://unpkg.com/three@0.160.0/examples/jsm/loaders/GLTFLoader.js')
+          .then((m) => m.GLTFLoader)
+          .catch(() => null)
+      );
+  }
+  return cachedGltfLoaderPromise;
 }
 
-// 벽면 피로 쓴 경고 혈서 데칼
-function makeBloodWritingTex(lines) {
-  return canvasTexture(512, 256, (g, w, h) => {
-    g.clearRect(0, 0, w, h);
-    g.fillStyle = 'rgba(128, 10, 12, 0.88)';
-    g.font = "bold 54px 'Gowun Dodum', serif";
-    g.textAlign = 'center';
-    lines.forEach((ln, idx) => {
-      const y = 92 + idx * 72;
-      g.fillText(ln, w / 2, y);
-      // 글자 아래로 뚝뚝 흐르는 피
-      for (let d = 0; d < 7; d++) {
-        const dx = 90 + d * 54 + (idx * 17) % 20;
-        g.fillStyle = 'rgba(84, 5, 7, 0.72)';
-        g.fillRect(dx, y + 2, 3 + (d % 2), 18 + (d * 13) % 34);
-      }
-      g.fillStyle = 'rgba(128, 10, 12, 0.88)';
-    });
-  });
-}
-
-// =====================================================================
-// 3. 실제 4,072폴리곤 3D 정신병자 메쉬 로더 & 부위별 실시간 애니메이터
-// =====================================================================
 let cachedPatientPromise = null;
 function fetchPatientData() {
   if (!cachedPatientPromise) {
@@ -436,123 +340,85 @@ function createReal3DPatient(THREE, atlasTex, scale = 1.0) {
   const root = new THREE.Group();
   root.scale.setScalar(scale);
 
-  // 어둠 속에서 핏빛으로 번득이는 충혈 안광 + 불규칙 점멸하는 붉은 오라
-  const eyeMat = new THREE.MeshBasicMaterial({ color: '#ff3b3b' });
-  const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.015, 10, 10), eyeMat);
-  const eyeR = new THREE.Mesh(new THREE.SphereGeometry(0.015, 10, 10), eyeMat);
-  eyeL.position.set(-0.0624, 1.7361, 0.1916);
-  eyeR.position.set(0.0016, 1.7221, 0.1916);
-  eyeL.raycast = () => {};
-  eyeR.raycast = () => {};
-  root.add(eyeL, eyeR);
-
-  const auraLight = new THREE.PointLight(0xcc1818, 1.2, 4.8);
-  auraLight.position.set(0, 1.55, 0.42);
+  // 어둠 속에서도 괴물 실루엣과 질감이 또렷이 드러나는 점멸 붉은 조명
+  const auraLight = new THREE.PointLight(0xcc2222, 2.2, 6.2);
+  auraLight.position.set(0, 1.5, 0.55);
   root.add(auraLight);
 
-  const state = {
-    geo: null,
-    basePos: null,
-    parts: null,
-    eyeL,
-    eyeR,
-    eyeBaseL: [-0.0624, 1.7361, 0.1916],
-    eyeBaseR: [0.0016, 1.7221, 0.1916],
+  let mixer = null;
+  let modelRoot = null;
+  let prevT = 0;
+
+  // 폴백용 기존 메쉬 로더 (monster.glb 로드 실패 시 자동 실행)
+  const loadFallbackMesh = () => {
+    fetchPatientData().then((data) => {
+      if (!data) return;
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(data.p), 3));
+      geo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(data.u), 2));
+      geo.setIndex(data.i);
+      geo.computeVertexNormals();
+      const mesh = new THREE.Mesh(
+        geo,
+        new THREE.MeshStandardMaterial({ map: atlasTex, roughness: 0.78, metalness: 0.08 })
+      );
+      mesh.raycast = () => {};
+      root.add(mesh);
+      modelRoot = mesh;
+    });
   };
 
-  fetchPatientData().then((data) => {
-    if (!data) return;
-    const basePos = new Float32Array(data.p);
-    const livePos = new Float32Array(data.p);
-    const uvs = new Float32Array(data.u);
-    const parts = new Uint8Array(data.b);
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.BufferAttribute(livePos, 3));
-    geo.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
-    geo.setIndex(data.i);
-    geo.computeVertexNormals();
+  // monster.glb 우선 로드
+  getGLTFLoaderClass().then((GLTFLoader) => {
+    if (!GLTFLoader) { loadFallbackMesh(); return; }
+    const loader = new GLTFLoader();
+    loader.load(
+      'assets/mount-asylum/monster.glb',
+      (gltf) => {
+        const model = gltf.scene;
+        // 1) 크기를 사람 키(1.85m)로 자동 정규화 + 발바닥을 바닥(y=0)에 맞춤
+        const box3 = new THREE.Box3().setFromObject(model);
+        const size = box3.getSize(new THREE.Vector3());
+        const maxDim = Math.max(size.y, 0.001);
+        model.scale.setScalar(1.85 / maxDim);
 
-    const m = new THREE.MeshStandardMaterial({
-      map: atlasTex,
-      color: new THREE.Color('#d8b0b0'),
-      roughness: 0.72,
-      metalness: 0.08,
-    });
-    const mesh = new THREE.Mesh(geo, m);
-    mesh.raycast = () => {};
-    root.add(mesh);
+        const boxAfter = new THREE.Box3().setFromObject(model);
+        const center = boxAfter.getCenter(new THREE.Vector3());
+        model.position.set(-center.x, -boxAfter.min.y, -center.z);
 
-    if (data.eyes && data.eyes.length === 2) {
-      state.eyeBaseL = data.eyes[0];
-      state.eyeBaseR = data.eyes[1];
-    }
-    state.geo = geo;
-    state.basePos = basePos;
-    state.parts = parts;
+        // 2) 마우스 클릭(raycast) 방해 방지
+        model.traverse((obj) => {
+          if (obj.isMesh) obj.raycast = () => {};
+        });
+
+        root.add(model);
+        modelRoot = model;
+
+        // 3) GLB 내장 애니메이션 자동 재생
+        if (gltf.animations && gltf.animations.length > 0) {
+          mixer = new THREE.AnimationMixer(model);
+          mixer.clipAction(gltf.animations[0]).play();
+        }
+      },
+      undefined,
+      () => loadFallbackMesh()
+    );
   });
 
   function animate(t, speed = 1.0) {
-    // 목뼈가 꺾이는 듯한 격렬한 경련(Twitch) 효과
-    const snap = Math.sin(t * 29 * speed) > 0.74 ? (Math.random() - 0.5) * 0.88 : 0;
-    const headTwitch = Math.sin(t * 11 * speed) * 0.14 + snap;
-    const stride = Math.sin(t * 10.5 * speed) * 0.52;
-    const armReach = -0.52 + Math.sin(t * 15 * speed) * 0.45;
+    const dt = prevT ? Math.min(0.1, t - prevT) : 0.016;
+    prevT = t;
 
-    // 핏빛 오라가 불규칙하게 섬광 점멸
-    auraLight.intensity = Math.random() < 0.25 ? 0.12 : (1.2 + Math.random() * 1.8);
+    auraLight.intensity = Math.random() < 0.22 ? 0.3 : (1.8 + Math.random() * 1.5);
 
-    const rotHead = (bx, by, bz) => {
-      const dy = by - 1.56;
-      const dx = bx;
-      const c = Math.cos(headTwitch), sn = Math.sin(headTwitch);
-      return [dx * c - dy * sn, 1.56 + dx * sn + dy * c, bz + Math.sin(t * 13) * 0.015];
-    };
-    const [lx, ly, lz] = rotHead(...state.eyeBaseL);
-    const [rx, ry, rz] = rotHead(...state.eyeBaseR);
-    eyeL.position.set(lx, ly, lz);
-    eyeR.position.set(rx, ry, rz);
-
-    if (!state.geo) return;
-    const pos = state.geo.attributes.position.array;
-    const base = state.basePos;
-    const parts = state.parts;
-    const n = parts.length;
-
-    const cH = Math.cos(headTwitch), sH = Math.sin(headTwitch);
-    const cLA = Math.cos(armReach), sLA = Math.sin(armReach);
-    const cRA = Math.cos(-armReach * 0.85 - 0.3), sRA = Math.sin(-armReach * 0.85 - 0.3);
-    const cLL = Math.cos(stride), sLL = Math.sin(stride);
-    const cRL = Math.cos(-stride), sRL = Math.sin(-stride);
-
-    for (let i = 0; i < n; i++) {
-      const k = i * 3;
-      let x = base[k], y = base[k + 1], z = base[k + 2];
-      const p = parts[i];
-      if (p === 1) {
-        const dy = y - 1.56;
-        const nx = x * cH - dy * sH;
-        const ny = 1.56 + x * sH + dy * cH;
-        x = nx; y = ny; z += Math.sin(t * 13) * 0.015;
-      } else if (p === 2) {
-        const dy = y - 1.38, dz = z - 0.04;
-        y = 1.38 + dy * cLA - dz * sLA;
-        z = 0.04 + dy * sLA + dz * cLA;
-      } else if (p === 3) {
-        const dy = y - 1.38, dz = z - 0.04;
-        y = 1.38 + dy * cRA - dz * sRA;
-        z = 0.04 + dy * sRA + dz * cRA;
-      } else if (p === 4) {
-        const dy = y - 0.88, dz = z;
-        y = 0.88 + dy * cLL - dz * sLL;
-        z = dy * sLL + dz * cLL;
-      } else if (p === 5) {
-        const dy = y - 0.88, dz = z;
-        y = 0.88 + dy * cRL - dz * sRL;
-        z = dy * sRL + dz * cRL;
-      }
-      pos[k] = x; pos[k + 1] = y; pos[k + 2] = z;
+    if (mixer) {
+      mixer.update(dt * speed);
+    } else if (modelRoot) {
+      // 내장 애니메이션이 없는 GLB일 경우 기괴한 경련 흔들림 연출
+      const snap = Math.sin(t * 27 * speed) > 0.78 ? (Math.random() - 0.5) * 0.25 : 0;
+      modelRoot.rotation.z = Math.sin(t * 13 * speed) * 0.1 + snap;
+      modelRoot.position.y = Math.abs(Math.sin(t * 9.5 * speed)) * 0.07;
     }
-    state.geo.attributes.position.needsUpdate = true;
   }
 
   return { group: root, light: auraLight, animate };
@@ -574,7 +440,7 @@ function build(ctx) {
   };
   const patientAtlasTex = loadTex('patient_atlas.jpg');
 
-  // --------------------- 공포 가구 · 혈흔 데칼 빌더 도우미 ---------------------
+  // 실제 책상 빌더 (다리·상판·서랍·손잡이)
   function buildRealDesk(x, z, w, h, d, bodyMat, trimMat) {
     const g = new THREE.Group();
     g.position.set(x, 0, z);
@@ -593,46 +459,12 @@ function build(ctx) {
     return g;
   }
 
-  const bloodPoolMat = new THREE.MeshStandardMaterial({
-    map: makeBloodPoolTex(false),
-    transparent: true,
-    roughness: 0.22,
-    metalness: 0.15,
-    depthWrite: false,
-  });
-  const bloodDragMat = new THREE.MeshStandardMaterial({
-    map: makeBloodPoolTex(true),
-    transparent: true,
-    roughness: 0.3,
-    depthWrite: false,
-  });
-
-  function addFloorBlood(x, z, w, h, rot = 0, drag = false) {
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), drag ? bloodDragMat : bloodPoolMat);
-    m.rotation.x = -Math.PI / 2;
-    m.rotation.z = rot;
-    m.position.set(x, 0.008, z);
-    m.raycast = () => {};
-    scene.add(m);
-    return m;
-  }
-
-  function addWallBloodText(lines, x, y, z, rotY, w = 2.0, h = 1.0) {
-    const m = new THREE.Mesh(
-      new THREE.PlaneGeometry(w, h),
-      new THREE.MeshBasicMaterial({ map: makeBloodWritingTex(lines), transparent: true, depthWrite: false })
-    );
-    m.position.set(x, y, z);
-    m.rotation.y = rotY;
-    m.raycast = () => {};
-    scene.add(m);
-    return m;
-  }
-
-  // 20개 고유 물리장치 진행 상태
+  // 20개 고유 물리장치 진행 상태 + 배터리 충전 횟수 제한
   const s = {
     nvOn: false,
     battery: 100,
+    lobbyChargeLeft: 3,
+    baseChargeLeft: 3,
     uvLampOn: false,
     wristbandMade: false,
     recordsOpen: false,
@@ -647,7 +479,7 @@ function build(ctx) {
     xrayOpen: false,
     sheet1In: false,
     sheet2In: false,
-    xrayRot: 0,     // 2(180°)에서 합성 숫자 '839' 완성!
+    xrayRot: 0,     // 2(180°)에서 합성 연산 '412 + 427 = 839' 발현
     xrayAligned: false,
     pillsSolved: false,
     centSolved: false,
@@ -657,9 +489,9 @@ function build(ctx) {
     phrenSolved: false,
     tube1Mounted: false,
     tube2Mounted: false,
-    fuelBar: 0,     // 정확히 3 BAR에서 시동 가능!
+    fuelBar: 0,     // 정확히 3 BAR(4 BAR 과압 직전)에서 시동 가능
     genStarted: false,
-    defibIdx: 0,    // 0:100J, 1:150J, 2:200J(정답), 3:300J
+    defibIdx: 0,    // 0:100J, 1:150J, 2:200J(80kg × 2.5J), 3:300J
     defibShocked: false,
     cryoOpen: false,
     securityOpen: false,
@@ -686,25 +518,24 @@ function build(ctx) {
     if (!clues.some((c) => c.title === title)) clues.push({ title, body });
   };
 
-  // --------------------- 5. 아웃라스트 캠코더 HUD · 혈흔 비네팅 · CCTV · 점프스케어 ---------------------
+  // --------------------- 5. 캠코더 HUD · 위험 비네팅 · CCTV · 점프스케어 ---------------------
   const uiRoot = document.createElement('div');
   uiRoot.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:9000;font-family:"Gowun Dodum",monospace;';
   document.body.appendChild(uiRoot);
 
-  // 환자 근접 / 기습 시 화면 가장자리로 스며드는 핏빛 비네팅 오버레이
   const bloodVignette = document.createElement('div');
   bloodVignette.style.cssText =
     'position:fixed;inset:0;pointer-events:none;z-index:9040;opacity:0;transition:opacity 0.12s linear;' +
-    'background:radial-gradient(circle, rgba(120,0,0,0) 42%, rgba(115,0,8,0.55) 78%, rgba(70,0,4,0.92) 100%);' +
-    'box-shadow:inset 0 0 120px rgba(150,0,10,0.9);';
+    'background:radial-gradient(circle, rgba(120,0,0,0) 45%, rgba(110,0,8,0.5) 80%, rgba(60,0,4,0.88) 100%);' +
+    'box-shadow:inset 0 0 110px rgba(140,0,10,0.85);';
   uiRoot.appendChild(bloodVignette);
 
   const nvOverlay = document.createElement('div');
   nvOverlay.style.cssText =
     'position:fixed;inset:0;display:none;pointer-events:none;z-index:9050;' +
-    'background:repeating-linear-gradient(0deg, rgba(0,0,0,0.16) 0px, rgba(0,0,0,0.16) 1px, transparent 1px, transparent 3px),' +
-    'radial-gradient(circle, rgba(20,130,55,0.06) 28%, rgba(1,16,6,0.82) 100%);' +
-    'box-shadow:inset 0 0 110px rgba(0,18,5,0.95);';
+    'background:repeating-linear-gradient(0deg, rgba(0,0,0,0.12) 0px, rgba(0,0,0,0.12) 1px, transparent 1px, transparent 3px),' +
+    'radial-gradient(circle, rgba(20,130,55,0.04) 36%, rgba(1,16,6,0.72) 100%);' +
+    'box-shadow:inset 0 0 95px rgba(0,18,5,0.88);';
   const nvFrame = document.createElement('div');
   nvFrame.style.cssText =
     'position:absolute;inset:24px;border:2px solid rgba(120,255,155,0.45);border-radius:6px;' +
@@ -713,7 +544,7 @@ function build(ctx) {
   nvTop.style.cssText = 'display:flex;justify-content:space-between;align-items:center;text-shadow:0 0 8px #0f0;';
   const nvBot = document.createElement('div');
   nvBot.style.cssText = 'display:flex;justify-content:space-between;align-items:center;font-size:13px;opacity:0.85;';
-  nvBot.innerHTML = '<span>IR NIGHT VISION [F]</span><span>MOUNT-ASYLUM // WARD 7</span>';
+  nvBot.innerHTML = '<span>IR NIGHT VISION [F]</span><span>MOUNT-ASYLUM // WARD 7 (HARD)</span>';
   nvFrame.append(nvTop, nvBot);
   nvOverlay.appendChild(nvFrame);
   uiRoot.appendChild(nvOverlay);
@@ -721,7 +552,7 @@ function build(ctx) {
   const camBadge = document.createElement('div');
   camBadge.style.cssText =
     'position:fixed;top:16px;right:18px;padding:6px 12px;border-radius:6px;' +
-    'background:rgba(14,8,10,0.82);border:1px solid rgba(170,60,68,0.55);color:#f0d4d6;font-size:13px;z-index:9100;';
+    'background:rgba(12,14,14,0.82);border:1px solid rgba(140,170,150,0.48);color:#d8ece0;font-size:13px;z-index:9100;';
   uiRoot.appendChild(camBadge);
 
   const updateCamHud = () => {
@@ -741,20 +572,20 @@ function build(ctx) {
   function setNightVision(on) {
     if (on && s.battery <= 1) {
       sound.play('wrong');
-      ctx.ui.toast('캠코더 배터리가 방전됐어요! 충전 독에서 배터리를 충전하세요.');
+      ctx.ui.toast('캠코더 배터리가 방전됐어요! 충전 독을 찾아 제한된 전력으로 충전하세요.');
       return;
     }
     s.nvOn = !!on;
     asylumAudio.play('nv');
     nvOverlay.style.display = s.nvOn ? 'block' : 'none';
     refreshIrVisibility();
-    scene.fog.color.set(s.nvOn ? 0x051c0c : 0x060405);
-    scene.background.set(s.nvOn ? 0x051c0c : 0x060405);
-    scene.fog.density = s.nvOn ? 0.088 : 0.18;
+    scene.fog.color.set(s.nvOn ? 0x051c0c : 0x060809);
+    scene.background.set(s.nvOn ? 0x051c0c : 0x060809);
+    scene.fog.density = s.nvOn ? 0.045 : 0.065;
     updateCamHud();
   }
 
-  // 전체 화면 점프스케어 (풀스크린 + 핏빛 섬광·색상 반전·급줌인)
+  // 전체 화면 점프스케어 (풀스크린 + 섬광·색상 반전·급줌인)
   const scareDiv = document.createElement('div');
   scareDiv.style.cssText =
     'position:fixed;inset:0;display:none;align-items:center;justify-content:center;' +
@@ -767,11 +598,11 @@ function build(ctx) {
   uiRoot.appendChild(scareDiv);
 
   let scareTimer = null;
-  function triggerScare(ms = 720) {
+  function triggerScare(ms = 700) {
     if (!ctx.scare) return;
     asylumAudio.play('scare');
     scareDiv.style.display = 'flex';
-    bloodVignette.style.opacity = '0.95';
+    bloodVignette.style.opacity = '0.92';
     const startAt = performance.now();
     const endAt = startAt + ms;
     if (scareTimer) clearInterval(scareTimer);
@@ -791,10 +622,10 @@ function build(ctx) {
       const sc = 1.06 + prog * 0.52 + Math.random() * 0.2;
       const rot = (Math.random() - 0.5) * 20;
       const flash = Math.random();
-      scareDiv.style.background = flash < 0.22 ? '#ffffff' : (flash < 0.58 ? '#580006' : '#000000');
+      scareDiv.style.background = flash < 0.22 ? '#ffffff' : (flash < 0.55 ? '#540006' : '#000000');
       scareImg.style.filter = flash < 0.18
         ? 'invert(1) contrast(2.4)'
-        : 'contrast(2.1) brightness(1.05) sepia(0.75) hue-rotate(-52deg) saturate(3.2)';
+        : 'contrast(2.0) brightness(1.08) sepia(0.6) hue-rotate(-45deg) saturate(2.5)';
       scareImg.style.transform = `translate(${dx}px, ${dy}px) scale(${sc}) rotate(${rot}deg)`;
     }, 26);
   }
@@ -825,8 +656,8 @@ function build(ctx) {
 
   const camList = [
     { id: 0, label: 'CAM 01 · 로비', img: 'assets/mount-asylum/cctv_1.png', clue: 'CAM 01 정문 셔터 앞 2자리: 74' },
-    { id: 1, label: 'CAM 02 · 병동 복도', img: 'assets/mount-asylum/cctv_2.png', clue: 'CAM 02 경고: 피투성이 7번 환자가 복도를 질주 중!' },
-    { id: 2, label: 'CAM 03 · 정문 셔터', img: 'assets/mount-asylum/cctv_3.png', clue: 'CAM 03 정문 셔터 뒤 2자리: 19 (합쳐서 7419)' },
+    { id: 1, label: 'CAM 02 · 병동 복도', img: 'assets/mount-asylum/cctv_2.png', clue: 'CAM 02 경고: 7번 환자가 탈출해 복도를 질주 중!' },
+    { id: 2, label: 'CAM 03 · 정문 셔터', img: 'assets/mount-asylum/cctv_3.png', clue: 'CAM 03 정문 셔터 뒤 2자리: 19' },
   ];
   let cctvOpen = false;
   let cam2Scared = false;
@@ -842,7 +673,7 @@ function build(ctx) {
       later(650, () => {
         if (cctvOpen) closeCctv();
         triggerScare(680);
-        ctx.ui.toast('CAM 02 화면 속 피범벅 7번 환자가 찢어진 입으로 렌즈를 노려보며 달려오고 있어요!');
+        ctx.ui.toast('CAM 02 화면 속 7번 환자가 카메라를 노려보며 복도로 달려오고 있어요!');
       });
     }
   };
@@ -851,7 +682,7 @@ function build(ctx) {
     cctvOpen = true;
     s.cctvSeen = true;
     cctvModal.style.display = 'flex';
-    recordClue('보안 CCTV · 정문 셔터 코드', 'CAM 01(74) + CAM 03(19) → 최종 정문 셔터 코드 7419');
+    recordClue('보안 CCTV', '각 카메라 화면에 나뉜 정문 비상 셔터 코드를 확인하세요.');
     showCam(0);
   };
   camList.forEach((c) => {
@@ -876,39 +707,39 @@ function build(ctx) {
     } else if (e.code === 'KeyN' && !e.repeat) {
       const text = clues.length
         ? '[제7병동 취재 수첩 (N키)]\n\n' + clues.map((c, i) => `${i + 1}. [${c.title}]\n   ${c.body}`).join('\n\n')
-        : '[제7병동 취재 수첩 (N키)]\n\n아직 기록된 단서가 없어요. UV 살균등을 켜고 나이트비전(F키)으로 피 묻은 벽면을 비춰 보세요!';
+        : '[제7병동 취재 수첩 (N키)]\n\n아직 기록된 단서가 없어요. 로비 수첩과 주변 장치를 꼼꼼히 조사하세요.';
       ctx.ui.note(text);
     }
   };
   document.addEventListener('keydown', onKeyDown);
 
-  // --------------------- 6. 조명 · 안개 · 건축 구조 · 혈흔 배치 ---------------------
-  scene.background = new THREE.Color('#060405');
-  scene.fog = new THREE.FogExp2(0x060405, 0.18);
-  scene.add(new THREE.HemisphereLight(0x3a4846, 0x0a0405, 0.15));
+  // --------------------- 6. 밝기·안개 최적화 & 건축 구조 ---------------------
+  scene.background = new THREE.Color('#060809');
+  scene.fog = new THREE.FogExp2(0x060809, 0.065);
+  scene.add(new THREE.HemisphereLight(0x5c7270, 0x1a1416, 0.65));
 
-  const torch = new THREE.SpotLight(0xc8dad4, 22, 22, Math.PI / 4.8, 0.78, 1.35);
+  const torch = new THREE.SpotLight(0xd8e8e2, 42, 24, Math.PI / 4.2, 0.72, 1.3);
   torch.position.set(0, -0.04, 0);
   torch.target.position.set(0, -0.05, -1);
   camera.add(torch);
   camera.add(torch.target);
 
-  const floorTile = mat('#2A3434', { map: makeAsylumTileTex('#2F3A3A', '#232C2C', '#141A1A', 14, 12), roughness: 0.85 });
-  const wallWard = mat('#4E5A56', { map: makeAsylumWallTex('#525E5A', '#2E3D39', '#1D2826', 6), roughness: 0.88 });
-  const wallPadded = mat('#5A625E', { map: makePaddedWallTex(4, 2), roughness: 0.92 });
-  const wallBase = mat('#2A3030', { map: makeConcreteTex(5, 2), roughness: 0.95 });
-  const wallLab = mat('#445658', { map: makeAsylumWallTex('#4C6062', '#2B3F42', '#1B2A2C', 6), roughness: 0.82 });
-  const darkMetal = mat('#22282A', { map: makeGrimeMetalTex('#22282A', 'rgba(70,45,32,0.25)'), metalness: 0.65, roughness: 0.55 });
-  const rustMetal = mat('#423026', { map: makeGrimeMetalTex('#3C2B22', 'rgba(110,52,24,0.4)'), metalness: 0.55, roughness: 0.72 });
-  const woodDesk = mat('#463426', { map: makeWornWoodTex(), roughness: 0.85 });
+  const floorTile = mat('#2E3838', { map: makeAsylumTileTex('#344040', '#263030', '#161C1C', 14, 12), roughness: 0.84 });
+  const wallWard = mat('#525E5A', { map: makeAsylumWallTex('#586662', '#32423E', '#1F2B28', 6), roughness: 0.88 });
+  const wallPadded = mat('#5E6662', { map: makePaddedWallTex(4, 2), roughness: 0.92 });
+  const wallBase = mat('#2E3535', { map: makeConcreteTex(5, 2), roughness: 0.94 });
+  const wallLab = mat('#485A5C', { map: makeAsylumWallTex('#506466', '#2F4346', '#1D2D30', 6), roughness: 0.82 });
+  const darkMetal = mat('#242C2E', { map: makeGrimeMetalTex('#242C2E', 'rgba(75,48,32,0.28)'), metalness: 0.65, roughness: 0.52 });
+  const rustMetal = mat('#46342A', { map: makeGrimeMetalTex('#402E24', 'rgba(115,54,26,0.42)'), metalness: 0.55, roughness: 0.7 });
+  const woodDesk = mat('#4A3628', { map: makeWornWoodTex(), roughness: 0.84 });
   const brassMat = mat('#A88844', { metalness: 0.72, roughness: 0.36 });
-  const bloodyCloth = mat('#C4B8A8', { map: makeBloodyFabricTex('#C4B8A8'), roughness: 0.92 });
-  const leatherStrap = mat('#321C16', { roughness: 0.8 });
+  const wornCloth = mat('#C4BCAA', { map: makeWornFabricTex('#C4BCAA'), roughness: 0.92 });
+  const leatherStrap = mat('#362318', { roughness: 0.82 });
   const shutterMat = mat('#2A3236', { map: makeShutterTex(), metalness: 0.58, roughness: 0.48 });
 
   // 철제 등기구 케이지 + 형광관 + 천장 배관
   const lamps = [];
-  function addLamp(x, z, color, baseInt, dist = 12, emergency = false) {
+  function addLamp(x, z, color, baseInt, dist = 14, emergency = false) {
     const fixture = new THREE.Group();
     fixture.position.set(x, H - 0.05, z);
     scene.add(fixture);
@@ -921,23 +752,23 @@ function build(ctx) {
     fixture.add(bar);
     [-0.08, 0.08].forEach((cz) => box(fixture, 1.12, 0.012, 0.012, rustMetal, 0, -0.1, cz));
 
-    const l = new THREE.PointLight(color, baseInt, dist, 1.5);
+    const l = new THREE.PointLight(color, baseInt, dist, 1.4);
     l.position.set(x, H - 0.3, z);
     scene.add(l);
     lamps.push({ l, tubeMat, origCol: new THREE.Color(color), base: baseInt, flick: 0, emergency });
     return l;
   }
-  addLamp(-9.0, 8.0, 0x9ab4a6, 2.6, 12);
-  addLamp(0.0, 8.0, 0x86a498, 2.0, 12);
-  addLamp(0.0, 0.0, 0xb85c5c, 1.9, 12); // 중앙 복도 불길한 적색 비상등 톤
-  addLamp(9.0, 8.0, 0xa8b498, 2.4, 12);
-  addLamp(-9.0, 0.0, 0x9c6e6e, 2.0, 12);
-  addLamp(9.0, 0.0, 0x9cc0c4, 2.5, 12);
-  addLamp(-9.0, -8.0, 0xb86044, 1.8, 11);
-  addLamp(9.0, -8.0, 0x84b6b8, 2.1, 12, true);
-  addLamp(0.0, -8.5, 0x70c496, 2.3, 11, true);
+  addLamp(-9.0, 8.0, 0x9eb8aa, 3.2, 14);
+  addLamp(0.0, 8.0, 0x8aa89c, 2.6, 14);
+  addLamp(0.0, 0.0, 0xb86666, 2.5, 14);
+  addLamp(9.0, 8.0, 0xacb89c, 3.0, 14);
+  addLamp(-9.0, 0.0, 0xa07878, 2.6, 14);
+  addLamp(9.0, 0.0, 0xa2c6ca, 3.0, 14);
+  addLamp(-9.0, -8.0, 0xc0744e, 2.5, 13);
+  addLamp(9.0, -8.0, 0x8abcc0, 2.8, 14, true);
+  addLamp(0.0, -8.5, 0x76ca9c, 2.8, 13, true);
 
-  // 중앙 복도 천장 녹슨 배관 파이프
+  // 중앙 복도 천장 배관 파이프
   [-3.35, 3.35].forEach((px) => {
     const pipe = cylinder(scene, 0.055, 0.055, 16.5, rustMetal, px, H - 0.18, 3.5, 10);
     pipe.rotation.x = Math.PI / 2;
@@ -946,22 +777,8 @@ function build(ctx) {
     }
   });
 
-  // 바닥 핏웅덩이 & 시체 끌림 핏자국 배치 (9구역 전역)
-  addFloorBlood(0.0, 6.2, 1.4, 4.4, 0.08, true);      // 중앙 복도 긴 끌림 자국
-  addFloorBlood(-1.2, 0.2, 2.1, 2.0, 0.4, false);     // 격리 병동 문 앞 핏웅덩이
-  addFloorBlood(-6.8, 2.6, 1.8, 1.8, 1.1, false);     // 구속복 마네킹 아래 고인 피
-  addFloorBlood(-9.6, -5.3, 3.2, 2.2, 0.1, false);    // 수치료 욕조 주변 넘친 핏물
-  addFloorBlood(9.2, -8.5, 3.0, 2.2, -0.15, false);   // 전기충격 구속 침대 아래 핏웅덩이
-  addFloorBlood(0.2, -3.2, 1.3, 3.6, -0.12, true);    // 보안 통제실로 이어지는 끌림 핏자국
-  addFloorBlood(0.0, 10.6, 2.0, 1.6, 0.3, false);     // 정문 셔터 앞 핏웅덩이
-
-  // 벽면 피로 쓴 경고 혈서
-  addWallBloodText(['돌아보지 마', '뒤에 있어'], -3.86, 1.55, 4.2, Math.PI / 2, 1.8, 0.9);
-  addWallBloodText(['살려줘', '손톱이 다 빠졌어'], -13.84, 1.65, 2.1, Math.PI / 2, 1.9, 0.95);
-  addWallBloodText(['7번은 아직', '살아있다'], 3.86, 1.6, -2.6, -Math.PI / 2, 1.8, 0.9);
-
   B.floor(X0, Z0, X1, Z1, floorTile);
-  B.floor(X0, Z0, X1, Z1, mat('#141A1A', { roughness: 0.96 }), H, true);
+  B.floor(X0, Z0, X1, Z1, mat('#161C1C', { roughness: 0.96 }), H, true);
 
   B.wall('x', Z1, X0, X1, wallWard, [{ at: 0, w: 2.2, h: 2.5 }]);
   B.wall('x', Z0, X0, X1, wallBase);
@@ -985,14 +802,14 @@ function build(ctx) {
   B.wall('x', -5.0, -4, 4, wallWard, [{ at: 0.0, w: 1.4, h: 2.35 }]);
 
   B.sign('입원 수속 로비', -3.86, 2.65, 8.0, '+x', 1.35, 0.24, { bg: '#1A2422', color: '#D4E4DC' });
-  B.sign('격리 병동 · 독방', -3.86, 2.65, 0.0, '+x', 1.45, 0.24, { bg: '#2A1414', color: '#F0B4B4' });
-  B.sign('지하 수치료 · 발전실', -3.86, 2.65, -8.0, '+x', 1.55, 0.24, { bg: '#2A1A14', color: '#E8C496' });
+  B.sign('격리 병동 · 독방', -3.86, 2.65, 0.0, '+x', 1.45, 0.24, { bg: '#2A1818', color: '#F0B4B4' });
+  B.sign('지하 수치료 · 발전실', -3.86, 2.65, -8.0, '+x', 1.55, 0.24, { bg: '#2A1E16', color: '#E8C496' });
   B.sign('기록보관 · 상담실', 3.86, 2.65, 8.0, '-x', 1.45, 0.24, { bg: '#1E2422', color: '#D8E2D8' });
   B.sign('조제실 · X선 판독실', 3.86, 2.65, 0.0, '-x', 1.55, 0.24, { bg: '#16282A', color: '#B8E4E8' });
-  B.sign('전기충격 치료실', 3.86, 2.65, -8.0, '-x', 1.45, 0.24, { bg: '#26181A', color: '#E8B2B6' });
+  B.sign('전기충격 치료실', 3.86, 2.65, -8.0, '-x', 1.45, 0.24, { bg: '#24181A', color: '#E8B2B6' });
   B.sign('중앙 보안 통제실', 0.0, 2.65, -4.86, '+z', 1.55, 0.26, { bg: '#14261E', color: '#9CE8B4' });
 
-  // --------------------- 7. 실제 4,072폴리곤 3D 정신병자 스토커 인스턴스 2기 ---------------------
+  // --------------------- 7. GLB 3D 괴물 인스턴스 2기 + 오답 소음 어그로 시스템 ---------------------
   const stalkerAmbush = createReal3DPatient(THREE, patientAtlasTex, 1.02);
   stalkerAmbush.group.visible = false;
   scene.add(stalkerAmbush.group);
@@ -1006,6 +823,7 @@ function build(ctx) {
   let ambushArmed = null;
   let escapeChase = false;
   let chaseCool = 0;
+  let noiseCool = 0;
 
   function startPatientRush(spec) {
     if (!ctx.scare) return;
@@ -1023,6 +841,28 @@ function build(ctx) {
     ambushArmed = { ...config, initX: d.x, initZ: d.z, armedAt: performance.now() };
   }
 
+  // 하드모드 핵심: 장치 오답 시 경보 소음으로 정전 + 괴물 돌진 기습 유발
+  function triggerNoisePenalty(msg) {
+    sound.play('wrong');
+    if (msg) ctx.ui.toast(msg);
+    if (!ctx.scare || noiseCool > 0 || ghostMove || escapeChase) return;
+    noiseCool = 8.0;
+    blackout = 0.75;
+    const d = new THREE.Vector3();
+    camera.getWorldDirection(d);
+    const len = Math.hypot(d.x, d.z) || 1;
+    const fx = d.x / len, fz = d.z / len;
+    later(320, () => {
+      startPatientRush({
+        from: [camera.position.x + fx * 3.2, camera.position.z + fz * 3.2],
+        to: [camera.position.x + fx * 0.82, camera.position.z + fz * 0.82],
+        dur: 0.58,
+        msg: '경보 소음을 듣고 어둠 속에서 7번 환자가 달려들었어요!!',
+      });
+      triggerScare(520);
+    });
+  }
+
   // --------------------- 8. 방 연결 문 6개 + 정문 비상 셔터 ---------------------
   const doorRecords = B.door({
     axis: 'z', at: 8.0, fixed: 4.0, w: 1.4, h: 2.35,
@@ -1034,12 +874,12 @@ function build(ctx) {
 
   const doorWardA = B.door({
     axis: 'z', at: 0.0, fixed: -4.0, w: 1.4, h: 2.35,
-    material: mat('#4A2E2E', { map: makeGrimeMetalTex('#422626', 'rgba(110,16,18,0.45)'), metalness: 0.35, roughness: 0.65 }), opensTo: '-x',
+    material: mat('#4A3232', { map: makeGrimeMetalTex('#422A2A', 'rgba(90,32,26,0.38)'), metalness: 0.35, roughness: 0.65 }), opensTo: '-x',
     lock: { code: ['5184', '9999'], title: '격리 병동 보안 키패드 (4자리)' },
     onOpen: () => {
       s.wardAOpen = true;
       savePoint(-5.5, 0.0, '격리 병동 · 패딩 독방');
-      armTurnAmbush({ dist: 2.2, msg: '등 뒤에서 피투성이 7번 환자가 목을 기괴하게 꺾은 채 덮쳐와요!!' });
+      armTurnAmbush({ dist: 2.2, msg: '등 뒤에서 7번 환자가 목을 꺾은 채 달려들어요!!' });
     },
   });
   doorWardA.hinge.name = 'doorWardA';
@@ -1047,7 +887,7 @@ function build(ctx) {
   const doorXray = B.door({
     axis: 'z', at: 0.0, fixed: 4.0, w: 1.4, h: 2.35,
     material: mat('#34484C', { map: makeGrimeMetalTex('#304448', 'rgba(40,60,64,0.3)'), metalness: 0.45, roughness: 0.55 }), opensTo: '+x',
-    lock: { key: 'pharmacyKey', lockedText: '조제·X선실 문이 잠겨 있어요. 격리 병동 피 묻은 구속복 마네킹을 조사해 보세요.' },
+    lock: { key: 'pharmacyKey', lockedText: '조제·X선실 문이 잠겨 있어요. 격리 병동 구속복 마네킹을 조사해 보세요.' },
     onOpen: () => { s.xrayOpen = true; savePoint(5.5, 0.0, '조제실 · X선 판독실'); },
   });
   doorXray.hinge.name = 'doorXray';
@@ -1063,7 +903,7 @@ function build(ctx) {
         blackout = 0.65;
         later(450, () => startPatientRush({
           from: [0.0, -10.5], to: [0.0, -3.5], dur: 1.35,
-          msg: '복도 북쪽 핏빛 어둠에서 7번 환자가 부러진 다리를 끌며 지나갔어요…!',
+          msg: '복도 북쪽 어둠에서 7번 환자가 절뚝거리며 지나갔어요…!',
         }));
       }
     },
@@ -1072,7 +912,7 @@ function build(ctx) {
 
   const doorLab = B.door({
     axis: 'z', at: -8.0, fixed: 4.0, w: 1.4, h: 2.35,
-    material: mat('#2E4A4E', { map: makeGrimeMetalTex('#284246', 'rgba(90,18,22,0.35)'), metalness: 0.6, roughness: 0.4 }), opensTo: '+x',
+    material: mat('#2E4A4E', { map: makeGrimeMetalTex('#284246', 'rgba(40,70,72,0.3)'), metalness: 0.6, roughness: 0.4 }), opensTo: '+x',
     lock: { when: () => s.genStarted, lockedText: '전자기 잠금 상태예요. 지하 디젤 발전기를 시동해야 열려요.' },
     onOpen: () => savePoint(5.5, -8.0, '전기충격 치료실'),
   });
@@ -1083,7 +923,7 @@ function build(ctx) {
     material: mat('#263C32', { map: makeGrimeMetalTex('#22362D', 'rgba(30,60,45,0.3)'), metalness: 0.6, roughness: 0.4 }), opensTo: '-z',
     lock: {
       when: () => s.defibShocked && ctx.inv.has('directorBadge'),
-      lockedText: '전기충격실 제세동기 서지(200J) 해제와 원장 보안 배지가 모두 필요해요.',
+      lockedText: '전기충격실 제세동기 서지 방전과 원장 보안 배지가 모두 필요해요.',
     },
     onOpen: () => {
       if (ctx.inv.has('directorBadge')) ctx.inv.remove('directorBadge');
@@ -1093,7 +933,7 @@ function build(ctx) {
   });
   doorSecurity.hinge.name = 'doorSecurity';
 
-  // 장치 20: 정문 비상 탈출 셔터 (피 손자국이 찍힌 주름 철제 셔터 + 가이드 레일 + 비상 단말기)
+  // 장치 20: 정문 비상 탈출 셔터 ('7419' / '9999')
   const shutterMesh = box(scene, 2.2, 2.5, 0.14, shutterMat, 0.0, 1.25, 11.92);
   [-1.14, 1.14].forEach((rx) => box(scene, 0.12, 2.6, 0.22, rustMetal, rx, 1.3, 11.88));
   box(scene, 2.42, 0.26, 0.28, darkMetal, 0.0, 2.62, 11.86);
@@ -1130,7 +970,7 @@ function build(ctx) {
           exitLed.material.color.set('#38E080');
           asylumAudio.play('gen');
           sound.play('clear');
-          ctx.ui.toast('끼이이익—! 피 묻은 철제 셔터가 올라가며 도살장 같던 제7병동에서 탈출했어요!');
+          ctx.ui.toast('끼이이익—! 철제 셔터가 올라가며 마운트사이드 제7병동에서 탈출했어요!');
           later(1100, () => ctx.finish());
         },
       });
@@ -1143,17 +983,21 @@ function build(ctx) {
   buildRealDesk(-9.2, 6.4, 3.4, 1.0, 0.85, woodDesk, darkMetal);
   ctx.collider(-10.95, -7.45, 5.95, 6.85);
 
-  const introNote = paperMesh('피 묻은 기자 수첩', -9.2, 1.01, 6.4, 0.06, '#E2D0BE', 0.34, 0.24);
+  // 교차 단서가 담긴 로비 취재 수첩 (거울 역순 단서 + 지하 발전기 안전압 규정)
+  const introNote = paperMesh('탐사 기자 수첩', -9.2, 1.01, 6.4, 0.06, '#EAE2CC', 0.34, 0.24);
   introNote.name = 'introNote';
   scene.add(introNote);
   B.readable(
     introNote,
-    '피 묻은 탐사 기자 수첩 읽기',
-    '[마운트사이드 제7병동 잠입 취재 수칙]\n\n1. 북쪽 벽의 [UV 살균등 스위치]를 켠 뒤,\n   [F] 키로 캠코더 나이트비전을 켜면 피로 긁어 놓은 손톱 획수가 드러난다.\n2. 손목밴드 발급기에서 7번 환자 밴드를 뽑아 기록실 바코드 리더에 찍어라.\n3. 복도의 핏자국을 밟지 마라. [N] 키로 수첩을 다시 볼 수 있다.',
-    () => recordClue('잠입 수칙', 'UV 살균등 ON + 캠코더 나이트비전[F] → 피 묻은 손톱 긁힘 획수 확인')
+    '탐사 기자 수첩 읽기',
+    '[마운트사이드 제7병동 잠입 취재 수첩]\n\n1. 북쪽 칠판의 UV 손톱 자국은 7번 환자가 거울을 보며 긁어 놓은 것이다.\n   반드시 [오른쪽에서 왼쪽(역순)]으로 읽어야 실제 발급 코드가 된다.\n2. [시설 안전 규정] 지하 디젤 발전기는 4 BAR 도달 시 과압 안전밸브가 터진다.\n   시동 전 정확히 과압 한계치 바로 직전 단계까지만 펌핑할 것.\n3. 장치 조작을 틀리면 경보 소음에 환자가 반응하니 신중히 움직여라. (수첩: N키)',
+    () => {
+      recordClue('로비 칠판 판독 수칙', '7번 환자가 거울을 보고 긁음 → UV 손톱 획수를 오른쪽에서 왼쪽(역순)으로 읽을 것');
+      recordClue('지하 발전기 안전 규정', '4 BAR 도달 시 과압 초기화 → 정확히 그 직전 압력(4 BAR 미만 최대치)에서 시동');
+    }
   );
 
-  // 캠코더 배터리 충전 독
+  // 캠코더 배터리 충전 독 (하드모드: 최대 3회, 1회당 +60%)
   const lobbyCharger = box(scene, 0.42, 0.16, 0.34, darkMetal, -10.4, 1.08, 6.4);
   lobbyCharger.name = 'lobbyCharger';
   box(lobbyCharger, 0.26, 0.12, 0.18, mat('#101618'), 0, 0.1, -0.02);
@@ -1162,11 +1006,23 @@ function build(ctx) {
   lobbyCharger.add(lcLed);
   hitBox(lobbyCharger, 0.48, 0.34, 0.4);
   ctx.interact(lobbyCharger, {
-    prompt: () => '캠코더 배터리 충전하기 (100%)',
-    use: () => { s.battery = 100; asylumAudio.play('beep'); updateCamHud(); ctx.ui.toast('배터리를 100% 완충했어요!'); },
+    prompt: () => (s.lobbyChargeLeft > 0 ? `캠코더 배터리 충전 (+60%, 잔여 ${s.lobbyChargeLeft}회)` : '충전 독 전력 고갈됨'),
+    use: () => {
+      if (s.lobbyChargeLeft <= 0) {
+        sound.play('wrong');
+        ctx.ui.toast('로비 충전 독의 비상 전력이 모두 고갈됐어요!');
+        return;
+      }
+      s.lobbyChargeLeft -= 1;
+      s.battery = Math.min(100, s.battery + 60);
+      if (s.lobbyChargeLeft === 0) lcLed.material.color.set('#7F1D1D');
+      asylumAudio.play('beep');
+      updateCamHud();
+      ctx.ui.toast(`배터리 +60% 충전 완료! (로비 충전 잔여 ${s.lobbyChargeLeft}회)`);
+    },
   });
 
-  // 장치 1: 벽면 UV 살균등 스위치 + 찢어진 손톱 혈흔 획수 보드
+  // 장치 1: 벽면 UV 살균등 스위치 + 거울 역순 손톱 획수 보드 (화면에 2 · 6 · 3 표시 → 역순 362!)
   box(scene, 1.52, 0.14, 0.16, darkMetal, -9.0, 2.54, 4.1);
   const uvLightBar = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.38, 10), new THREE.MeshBasicMaterial({ color: '#281C38' }));
   uvLightBar.rotation.z = Math.PI / 2;
@@ -1183,37 +1039,39 @@ function build(ctx) {
       uvLightBar.material.color.set(s.uvLampOn ? '#A855F7' : '#281C38');
       asylumAudio.play('beep');
       refreshIrVisibility();
-      ctx.ui.toast(s.uvLampOn ? '보라빛 UV 살균등이 켜졌어요! 이제 [F] 키로 나이트비전을 켜고 피 묻은 칠판을 보세요!' : 'UV 살균등을 껐어요.');
+      ctx.ui.toast(s.uvLampOn ? '보라빛 UV 살균등이 켜졌어요! [F] 나이트비전으로 칠판을 확인하세요.' : 'UV 살균등을 껐어요.');
     },
   });
 
   const scratchBoard = B.plate(
     canvasTexture(440, 240, (g, w, h) => {
-      g.fillStyle = '#1E2222'; g.fillRect(0, 0, w, h);
-      drawBloodSplatter(g, 70, 180, 22, 4);
-      drawBloodSplatter(g, 360, 150, 18, 9);
-      g.strokeStyle = '#5C4A4A'; g.lineWidth = 8; g.strokeRect(8, 8, w - 16, h - 16);
-      g.fillStyle = '#D8B8B8'; g.font = "bold 22px 'Gowun Dodum', sans-serif"; g.textAlign = 'center';
-      g.fillText('[입원 수속 칠판 — 피 묻은 손톱 긁힘]', w / 2, 52);
-      g.fillStyle = '#927878'; g.font = "19px 'Gowun Dodum', sans-serif";
-      g.fillText('UV 살균등을 켜고 나이트비전[F]으로 비추면', w / 2, 134);
-      g.fillText('손톱이 부러지며 긁은 혈흔 획수가 드러납니다.', w / 2, 168);
+      g.fillStyle = '#1E2424'; g.fillRect(0, 0, w, h);
+      g.strokeStyle = '#5C6C68'; g.lineWidth = 8; g.strokeRect(8, 8, w - 16, h - 16);
+      g.fillStyle = '#B8C8C2'; g.font = "bold 22px 'Gowun Dodum', sans-serif"; g.textAlign = 'center';
+      g.fillText('[입원 수속 칠판 — 손톱 자국 흔적]', w / 2, 52);
+      g.fillStyle = '#788882'; g.font = "19px 'Gowun Dodum', sans-serif";
+      g.fillText('UV 살균등 + 나이트비전[F]으로 비추면', w / 2, 134);
+      g.fillText('거울을 보며 긁은 획수가 드러납니다.', w / 2, 168);
     }),
     1.5, 0.82, -9.0, 1.82, 4.12, '+z'
   );
   scratchBoard.name = 'scratchBoard';
 
+  // 하드모드: 왼쪽부터 2획 · 6획 · 3획으로 그려둠 (역순으로 읽어야 362!)
   const tallyIrMesh = new THREE.Mesh(
     new THREE.PlaneGeometry(1.38, 0.56),
     new THREE.MeshBasicMaterial({
       map: canvasTexture(420, 170, (g, w, h) => {
         g.clearRect(0, 0, w, h);
-        g.strokeStyle = '#ff4d5a'; g.lineWidth = 8; g.lineCap = 'round';
-        [55, 80, 105].forEach((x) => { g.beginPath(); g.moveTo(x, 38); g.lineTo(x - 4, 128); g.stroke(); });
-        [168, 190, 212, 234].forEach((x) => { g.beginPath(); g.moveTo(x, 38); g.lineTo(x - 3, 128); g.stroke(); });
-        g.beginPath(); g.moveTo(158, 112); g.lineTo(244, 52); g.stroke();
-        g.beginPath(); g.moveTo(262, 38); g.lineTo(259, 128); g.stroke();
-        [332, 358].forEach((x) => { g.beginPath(); g.moveTo(x, 38); g.lineTo(x - 4, 128); g.stroke(); });
+        g.strokeStyle = '#9EFFB8'; g.lineWidth = 7; g.lineCap = 'round';
+        // 왼쪽 묶음: 2획 (||)
+        [62, 88].forEach((x) => { g.beginPath(); g.moveTo(x, 38); g.lineTo(x - 4, 128); g.stroke(); });
+        // 가운데 묶음: 6획 (|||| + 대각선 1 + |)
+        [158, 180, 202, 224].forEach((x) => { g.beginPath(); g.moveTo(x, 38); g.lineTo(x - 3, 128); g.stroke(); });
+        g.beginPath(); g.moveTo(148, 112); g.lineTo(234, 52); g.stroke();
+        g.beginPath(); g.moveTo(252, 38); g.lineTo(249, 128); g.stroke();
+        // 오른쪽 묶음: 3획 (|||)
+        [314, 338, 362].forEach((x) => { g.beginPath(); g.moveTo(x, 38); g.lineTo(x - 4, 128); g.stroke(); });
       }),
       transparent: true,
     })
@@ -1225,20 +1083,20 @@ function build(ctx) {
   irMeshes.push({ mesh: tallyIrMesh, needUv: true });
 
   ctx.interact(scratchBoard, {
-    prompt: () => (s.uvLampOn && s.nvOn ? '피 묻은 손톱 획수 세어 보기' : '입원 수속 칠판 살펴보기'),
+    prompt: () => (s.uvLampOn && s.nvOn ? '손톱 긁힘 획수 자세히 보기' : '입원 수속 칠판 살펴보기'),
     use: () => {
       if (s.uvLampOn && s.nvOn) {
         asylumAudio.play('beep');
-        recordClue('로비 손톱 혈흔 획수', '피로 긁은 세 묶음 획수: 3획 · 6획 · 2획 → 손목밴드 발급 코드 362');
-        ctx.ui.toast('루민올처럼 떠오른 핏빛 손톱 획수는 왼쪽부터 [3 · 6 · 2]예요! (N키)');
+        recordClue('칠판 손톱 획수 관측', '왼쪽부터 2획 · 6획 · 3획 (기자 수첩의 거울 판독 수칙 참고)');
+        ctx.ui.toast('형광 손톱 자국이 왼쪽부터 [2획 · 6획 · 3획]으로 보여요. 기자 수첩의 판독법을 확인하세요!');
       } else {
         sound.play('click');
-        ctx.ui.toast('먼저 옆의 UV 살균등 스위치를 켜고, [F] 키로 나이트비전을 켜 보세요!');
+        ctx.ui.toast('먼저 옆의 UV 살균등 스위치를 켜고, [F] 키로 나이트비전을 켜 보세요.');
       }
     },
   });
 
-  // 장치 2: 환자 손목밴드 타자 발급기
+  // 장치 2: 환자 손목밴드 타자 발급기 ('362' / '999')
   const embStand = new THREE.Group();
   embStand.position.set(-6.2, 0, 6.4);
   scene.add(embStand);
@@ -1270,13 +1128,13 @@ function build(ctx) {
           ctx.inv.add({ id: 'wristband', icon: '🏷️', name: '7번 환자 바코드 손목밴드' });
           asylumAudio.play('gen');
           sound.play('unlock');
-          ctx.ui.toast('철컥— 지이잉! 핏자국이 묻은 [7번 환자 바코드 손목밴드]가 출력됐어요!');
+          ctx.ui.toast('철컥— 지이잉! [7번 환자 바코드 손목밴드]가 출력됐어요!');
         },
       });
     },
   });
 
-  // 장치 3-A: 로비 공압 차트 수송관
+  // 장치 3-A: 로비 공압 차트 수송관 (하드모드: 정답 요약 제거, 순수 논리 조건 4개 + 테이프 복원 규격 단서!)
   const pTube = new THREE.Group();
   pTube.position.set(-5.1, 0, 4.7);
   scene.add(pTube);
@@ -1291,15 +1149,30 @@ function build(ctx) {
   const pTubeHit = hitBox(pTube, 0.7, 1.5, 0.7, 0, 0.8, 0);
   pTubeHit.name = 'pneumaticTube';
   ctx.interact(pTubeHit, {
-    prompt: () => (s.tubePulled ? '처방 수칙 메모 다시 보기' : '공압 수송관 캡슐 회수하기'),
+    prompt: () => (s.tubePulled ? '공압 캡슐 문서 다시 보기' : '공압 수송관 캡슐 회수하기'),
     use: () => {
       s.tubePulled = true;
       asylumAudio.play('gen');
       recordClue(
-        '조제실 · 4칸 알약 처방 수칙',
-        '• 파랑(수면제)=취침 고정 / • 빨강(진통제)=점심 또는 저녁 / • 노랑(항생제)=빨강 바로 앞 / • 초록(안정제)≠아침 → 아침:노랑, 점심:빨강, 저녁:초록, 취침:파랑'
+        '조제실 · 4칸 알약 투약 논리 조건',
+        '① 파랑(수면제)은 가장 마지막(취침) 고정\n② 빨강(진통제)은 점심 또는 저녁에만 투약\n③ 노랑(항생제)은 반드시 빨강 바로 직전 시간대\n④ 초록(안정제)은 아침 투약 금지 (4색 모두 1회씩 배치)'
       );
-      ctx.ui.toast('슈욱— 쾅! 검붉은 얼룩이 묻은 캡슐에서 [4칸 알약 처방 수칙]을 회수했어요! (N키)');
+      recordClue(
+        '상담실 녹음기 복원 소견',
+        '7번 환자 녹음본은 정상(1.0x)보다 느리게 녹음돼 1.5배속 보정이 필요하며, 저주파 잡음 제거를 위해 최고 대역 필터를 적용할 것.'
+      );
+      ctx.ui.note(
+        '[공압 수송관 회수 문서]\n\n' +
+        '■ 조제실 4칸 알약 투약 수칙 (4색 각 1회)\n' +
+        '  1. 파랑(수면제)은 반드시 [취침] 칸에 배치한다.\n' +
+        '  2. 빨강(진통제)은 [점심] 또는 [저녁]에만 넣을 수 있다.\n' +
+        '  3. 노랑(항생제)은 반드시 빨강 바로 직전 시간대에 넣는다.\n' +
+        '  4. 초록(안정제)은 [아침]에 절대 투약하지 않는다.\n\n' +
+        '■ 상담실 테이프 복원 소견\n' +
+        '  7번 환자 테이프는 느리게 녹음되어 [1.5배속] 보정이 필요하며,\n' +
+        '  저주파 잡음 차단을 위해 [최고 대역(HIGH)] 필터를 적용할 것.'
+      );
+      ctx.ui.toast('슈욱— 쾅! 공압 캡슐에서 [투약 수칙]과 [테이프 복원 소견]을 회수했어요! (N키)');
     },
   });
 
@@ -1327,7 +1200,7 @@ function build(ctx) {
       asylumAudio.play('beep');
       sound.play('unlock');
       doorRecords.open();
-      ctx.ui.toast('삑— 승인 완료! 기록보관·상담실 문이 열리며 비린 냄새가 새어 나와요.');
+      ctx.ui.toast('삑— 승인 완료! 기록보관·상담실 문이 열렸어요!');
     },
   });
 
@@ -1369,6 +1242,7 @@ function build(ctx) {
   const speedLabels = ['0.5x', '1.0x', '1.5x', '2.0x'];
   const filterLabels = ['LOW', 'MID', 'HIGH'];
   const reelScrMat = new THREE.MeshBasicMaterial({ map: null });
+  // 하드모드: 목표 규격 직접 노출 삭제 (로비 공압 캡슐 문서 참고)
   const redrawReel = () => {
     reelScrMat.map = canvasTexture(380, 160, (g, w, h) => {
       g.fillStyle = s.reelSolved ? '#123824' : '#10181A'; g.fillRect(0, 0, w, h);
@@ -1378,7 +1252,7 @@ function build(ctx) {
       g.fillStyle = '#FDE047'; g.font = 'bold 26px monospace';
       g.fillText(`SPEED: ${speedLabels[s.reelSpeed]}  |  FILTER: ${filterLabels[s.reelFilter]}`, w / 2, 88);
       g.fillStyle = '#9AC0B6'; g.font = "18px 'Gowun Dodum', sans-serif";
-      g.fillText(s.reelSolved ? '비명 · 증언 복원 완료 — 우측 보관함 해제!' : '(목표 복원 규격: 1.5x 속도 + HIGH 고역 필터)', w / 2, 132);
+      g.fillText(s.reelSolved ? '음성 복원 완료 — 우측 보관함 잠금 해제!' : '상태: 잡음 심함 (로비 공압 소견서 규격으로 튜닝)', w / 2, 132);
     });
     reelScrMat.needsUpdate = true;
   };
@@ -1390,7 +1264,7 @@ function build(ctx) {
   const reelCab = B.cabinet({
     x: 11.6, z: 4.6, w: 0.74, h: 1.32, d: 0.56, face: '+z',
     shelves: [0.68], material: darkMetal,
-    lock: { when: () => false, lockedText: '상담 테이프 녹음기를 1.5x + HIGH로 맞춰 음성을 복원해야 열려요.' },
+    lock: { when: () => false, lockedText: '상담 테이프 녹음기의 음성을 정상 복원해야 열려요.' },
     prompt: '상담 증거 보관함 열기',
   });
   const xraySheet1 = new THREE.Group();
@@ -1408,8 +1282,8 @@ function build(ctx) {
       redrawReel();
       sound.play('unlock');
       reelCab.open();
-      recordClue('상담 녹음기 · 7번 환자 절규', '"두개골을 열지 마!! 내 뇌 속 [공포]와 [시각] 중추만 도려내지 마!!" (지하 골상학 두상 단서)');
-      ctx.ui.toast('지지직— 찢어지는 비명: "내 뇌 속 [공포]와 [시각]만 도려내지 마!!" 보관함이 열렸어요! (N키)');
+      recordClue('상담 녹음기 · 7번 환자 증언', '"선생님… 제 머리 속 [공포]와 어둠 속 [시각] 환시만 멈추게 해 주세요…"');
+      ctx.ui.toast('지지직— "내 머리 속 [공포]와 [시각] 환시만 멈춰 줘…" 보관함이 열렸어요! (N키)');
     }
   };
 
@@ -1447,20 +1321,20 @@ function build(ctx) {
     },
   });
 
-  // 장치 5: 로르샤흐(Rorschach) 검붉은 혈흔 잉크반점 심리검사 카드
+  // 장치 5: 로르샤흐(Rorschach) 미세 비대칭 심리검사 카드 (오답 시 소음 기습!)
   const rorBannerMat = new THREE.MeshBasicMaterial({ map: null });
   const redrawRorBanner = () => {
     rorBannerMat.map = canvasTexture(520, 130, (g, w, h) => {
-      g.fillStyle = s.rorschachSolved ? '#14442A' : '#1E1416'; g.fillRect(0, 0, w, h);
-      g.strokeStyle = '#845458'; g.lineWidth = 6; g.strokeRect(4, 4, w - 8, h - 8);
-      g.fillStyle = '#F2E0E2'; g.font = "bold 22px 'Gowun Dodum', sans-serif"; g.textAlign = 'center';
+      g.fillStyle = s.rorschachSolved ? '#14442A' : '#18201E'; g.fillRect(0, 0, w, h);
+      g.strokeStyle = '#6C847C'; g.lineWidth = 6; g.strokeRect(4, 4, w - 8, h - 8);
+      g.fillStyle = '#E8F2EE'; g.font = "bold 22px 'Gowun Dodum', sans-serif"; g.textAlign = 'center';
       if (s.rorschachSolved) {
         g.fillStyle = '#FDE047'; g.font = 'bold 34px monospace';
-        g.fillText('비대칭 이상 반응 확인 — 격리 병동 코드: 5184', w / 2, 76);
+        g.fillText('미세 비대칭 판독 완료 — 격리 병동 코드: 5184', w / 2, 76);
       } else {
-        g.fillText('[로르샤흐 혈흔 대칭성 심리검사]', w / 2, 48);
-        g.fillStyle = '#C8A4A8'; g.font = "20px 'Gowun Dodum', sans-serif";
-        g.fillText('4장의 반점 중 좌우 대칭이 깨진 변조 카드 1장을 찾으세요', w / 2, 92);
+        g.fillText('[로르샤흐 정밀 대칭성 검사]', w / 2, 48);
+        g.fillStyle = '#A8C2BA'; g.font = "20px 'Gowun Dodum', sans-serif";
+        g.fillText('4장의 잉크반점 중 미세하게 대칭이 어긋난 카드 1장을 찾으세요', w / 2, 92);
       }
     });
     rorBannerMat.needsUpdate = true;
@@ -1480,19 +1354,20 @@ function build(ctx) {
   for (let idx = 0; idx < 4; idx++) {
     const rx = 6.8 + idx * 1.4;
     const cardTex = canvasTexture(220, 240, (g, w, h) => {
-      g.fillStyle = '#D8CFC0'; g.fillRect(0, 0, w, h);
-      g.strokeStyle = '#3A2220'; g.lineWidth = 8; g.strokeRect(4, 4, w - 8, h - 8);
-      g.fillStyle = '#4A080A'; // 마른 핏빛 잉크
+      g.fillStyle = '#DDD5C2'; g.fillRect(0, 0, w, h);
+      g.strokeStyle = '#3A3228'; g.lineWidth = 8; g.strokeRect(4, 4, w - 8, h - 8);
+      g.fillStyle = '#141618';
       blotBlobs[idx].forEach(([dx, y, r]) => {
         g.beginPath(); g.arc(w / 2 - dx, y, r, 0, Math.PI * 2); g.fill();
         g.beginPath(); g.arc(w / 2 + dx, y, r, 0, Math.PI * 2); g.fill();
       });
       if (idx === 2) {
-        g.beginPath(); g.arc(w / 2 + 78, 52, 22, 0, Math.PI * 2); g.fill();
-        g.fillStyle = '#D8CFC0';
-        g.beginPath(); g.arc(w / 2 - 56, 165, 18, 0, Math.PI * 2); g.fill();
+        // 하드모드: 가까이서 봐야 보이는 미세한 비대칭 돌기 + 결손
+        g.beginPath(); g.arc(w / 2 + 80, 56, 10, 0, Math.PI * 2); g.fill();
+        g.fillStyle = '#DDD5C2';
+        g.beginPath(); g.arc(w / 2 - 58, 168, 9, 0, Math.PI * 2); g.fill();
       }
-      g.fillStyle = '#2A1614'; g.font = 'bold 22px Georgia, serif'; g.textAlign = 'center';
+      g.fillStyle = '#2A241E'; g.font = 'bold 22px Georgia, serif'; g.textAlign = 'center';
       g.fillText(`CARD ${idx + 1}`, w / 2, 222);
     });
     const cm = B.plate(cardTex, 0.82, 0.9, rx, 1.52, 11.86, '-z');
@@ -1508,10 +1383,9 @@ function build(ctx) {
           asylumAudio.play('beep');
           sound.play('unlock');
           recordClue('로르샤흐 검사 · 격리 병동 코드', '비대칭 3번 카드 판독 완료 → 격리 병동 출입 코드 5184');
-          ctx.ui.toast('정확해요! 3번 카드만 좌우 대칭이 깨져 있어요. 격리 병동 코드 [5184]가 공개됐어요! (N키)');
+          ctx.ui.toast('정확해요! 3번 카드의 미세한 비대칭을 찾아냈어요. 격리 병동 코드 [5184] 공개! (N키)');
         } else {
-          sound.play('wrong');
-          ctx.ui.toast(`${idx + 1}번 카드는 완벽한 좌우 대칭이에요. 대칭이 어긋난 카드를 잘 찾아보세요!`);
+          triggerNoisePenalty(`오판 경보! ${idx + 1}번 카드는 완전한 좌우 대칭이에요!`);
         }
       },
     });
@@ -1520,16 +1394,18 @@ function build(ctx) {
   // =========================================================================
   // 구역 3: 격리 병동 · 패딩 독방 (x -14~-4, z -4~4) — 장치 7 · 8
   // =========================================================================
+  // 하드모드: 바닥 좌표 라벨 제거 + 벽면 차트 화살표 방향 추리
   B.plate(
     canvasTexture(440, 240, (g, w, h) => {
-      g.fillStyle = '#1E1A1A'; g.fillRect(0, 0, w, h);
-      g.strokeStyle = '#8C5C5C'; g.lineWidth = 8; g.strokeRect(8, 8, w - 16, h - 16);
-      g.fillStyle = '#F2DCD8'; g.font = "bold 24px 'Gowun Dodum', sans-serif"; g.textAlign = 'center';
-      g.fillText('[독방 피 묻은 발자국 보행 기록]', w / 2, 48);
-      g.fillStyle = '#FDE047'; g.font = "bold 22px 'Gowun Dodum', sans-serif";
-      g.fillText('1단계: (1행 2열) 출발', w / 2, 98);
-      g.fillText('2단계: 남쪽(+행) 1칸 → 서쪽(-열) 1칸', w / 2, 140);
-      g.fillText('3단계: 남쪽(+행) 1칸 → 동쪽(+열) 1칸', w / 2, 182);
+      g.fillStyle = '#1E2422'; g.fillRect(0, 0, w, h);
+      g.strokeStyle = '#788C84'; g.lineWidth = 8; g.strokeRect(8, 8, w - 16, h - 16);
+      g.fillStyle = '#E2ECE8'; g.font = "bold 24px 'Gowun Dodum', sans-serif"; g.textAlign = 'center';
+      g.fillText('[독방 보행 경로 — 북쪽 기준]', w / 2, 48);
+      g.fillStyle = '#FDE047'; g.font = "bold 23px 'Gowun Dodum', sans-serif";
+      g.fillText('시작: 북쪽 줄(보관함 쪽) 정중앙 칸', w / 2, 100);
+      g.fillText('경로: ↓(남)  →  ←(서)  →  ↓(남)  →  →(동)', w / 2, 150);
+      g.fillStyle = '#94A3B8'; g.font = "17px 'Gowun Dodum', sans-serif";
+      g.fillText('※ 잘못된 매트를 밟으면 경보가 울립니다.', w / 2, 198);
     }),
     1.45, 0.8, -13.86, 1.82, -1.3, '+x'
   );
@@ -1537,7 +1413,7 @@ function build(ctx) {
   const cellHatch = B.cabinet({
     x: -11.3, z: -3.45, w: 0.82, h: 1.35, d: 0.56, face: '+z',
     shelves: [0.68], material: darkMetal,
-    lock: { when: () => false, lockedText: '바닥 3×3 압력 매트를 보행 기록 순서대로 밟아야 열려요.' },
+    lock: { when: () => false, lockedText: '바닥 3×3 압력 매트를 보행 경로대로 밟아야 열려요.' },
     prompt: '독방 보호 보관함 열기',
   });
   const xraySheet2 = new THREE.Group();
@@ -1574,15 +1450,11 @@ function build(ctx) {
     pad.position.set(px, 0.035, pz);
     pad.name = 'pad_' + i;
     scene.add(pad);
-    const lab = labelPlane(`(${r + 1},${c + 1})`, 0.42, 0.18, { bg: '#1E2624', color: '#CFE0DA', size: 52, weight: 'bold' });
-    lab.rotation.x = -Math.PI / 2;
-    lab.position.set(px, 0.07, pz);
-    lab.raycast = () => {};
-    scene.add(lab);
+    // 하드모드: 바닥 좌표 라벨 제거 (직접 공간 감각으로 추리)
     hitBox(pad, 0.82, 0.22, 0.82);
 
     ctx.interact(pad, {
-      prompt: () => (s.padSolved ? null : `압력 매트 (${r + 1}행 ${c + 1}열) 누르기`),
+      prompt: () => (s.padSolved ? null : '바닥 압력 매트 밟기'),
       use: () => {
         if (s.padSolved) return;
         if (padAnswer[padStep] === i) {
@@ -1596,65 +1468,60 @@ function build(ctx) {
             cellHatch.open();
             ctx.ui.toast('보행 경로 일치! 북쪽 독방 보호 보관함이 열렸어요.');
           } else {
-            ctx.ui.toast(`압력 매트 (${r + 1},${c + 1}) 활성화 (${padStep}/5)`);
+            ctx.ui.toast(`압력 매트 활성화 (${padStep}/5)`);
           }
         } else {
           resetPads();
-          sound.play('wrong');
-          ctx.ui.toast('경보— 잘못된 보행 순서예요! 압력 매트가 초기화됐어요.');
+          triggerNoisePenalty('경보— 잘못된 매트를 밟아 초기화됐어요!');
         }
       },
     });
   }
 
-  // 장치 8: 피범벅 구속복(Straitjacket) 마네킹 (눈물처럼 흐르는 피 + 찢어진 입 + 피 배어든 구속복)
+  // 장치 8: 구속복(Straitjacket) 마네킹 — 은유 지문 해독
   const sjGroup = new THREE.Group();
   sjGroup.position.set(-6.8, 0, 2.8);
   sjGroup.rotation.y = Math.PI;
   scene.add(sjGroup);
   cylinder(sjGroup, 0.32, 0.36, 0.08, rustMetal, 0, 0.04, 0, 14);
   cylinder(sjGroup, 0.045, 0.045, 0.56, darkMetal, 0, 0.34, 0, 10);
-  cylinder(sjGroup, 0.23, 0.19, 0.78, bloodyCloth, 0, 0.94, 0, 14);
-  const armL = cylinder(sjGroup, 0.075, 0.065, 0.56, bloodyCloth, -0.14, 0.96, 0.16, 10);
+  cylinder(sjGroup, 0.23, 0.19, 0.78, wornCloth, 0, 0.94, 0, 14);
+  const armL = cylinder(sjGroup, 0.075, 0.065, 0.56, wornCloth, -0.14, 0.96, 0.16, 10);
   armL.rotation.z = -1.15; armL.rotation.x = 0.2;
-  const armR = cylinder(sjGroup, 0.075, 0.065, 0.56, bloodyCloth, 0.14, 0.92, 0.19, 10);
+  const armR = cylinder(sjGroup, 0.075, 0.065, 0.56, wornCloth, 0.14, 0.92, 0.19, 10);
   armR.rotation.z = 1.15; armR.rotation.x = 0.2;
   [0.72, 0.98, 1.24].forEach((sy) => {
     cylinder(sjGroup, 0.245, 0.245, 0.055, leatherStrap, 0, sy, 0, 14);
   });
   const sjHeadGroup = new THREE.Group();
   sjHeadGroup.position.set(0, 1.48, 0);
-  sjHeadGroup.rotation.z = 0.26;
-  sjHeadGroup.rotation.x = 0.14;
+  sjHeadGroup.rotation.z = 0.24;
+  sjHeadGroup.rotation.x = 0.12;
   sjGroup.add(sjHeadGroup);
-  cylinder(sjHeadGroup, 0.065, 0.08, 0.16, bloodyCloth, 0, -0.1, 0, 10);
-  const sjHead = new THREE.Mesh(new THREE.SphereGeometry(0.15, 16, 14), mat('#C6B6AE', { roughness: 0.9 }));
+  cylinder(sjHeadGroup, 0.065, 0.08, 0.16, wornCloth, 0, -0.1, 0, 10);
+  const sjHead = new THREE.Mesh(new THREE.SphereGeometry(0.15, 16, 14), mat('#C6BFB0', { roughness: 0.9 }));
   sjHead.scale.set(0.86, 1.12, 0.94);
   sjHeadGroup.add(sjHead);
-  const bloodStreakMat = mat('#4A0406', { roughness: 0.3 });
   [-0.048, 0.048].forEach((ex) => {
-    const socket = new THREE.Mesh(new THREE.SphereGeometry(0.028, 10, 8), mat('#080404', { roughness: 1.0 }));
+    const socket = new THREE.Mesh(new THREE.SphereGeometry(0.028, 10, 8), mat('#0C0E0E', { roughness: 1.0 }));
     socket.position.set(ex, 0.02, 0.125);
     sjHeadGroup.add(socket);
-    // 눈구멍 아래로 흘러내린 피눈물
-    box(sjHeadGroup, 0.014, 0.09, 0.01, bloodStreakMat, ex, -0.035, 0.132);
   });
-  // 찢어진 검붉은 입 자국
-  box(sjHeadGroup, 0.09, 0.02, 0.015, bloodStreakMat, 0, -0.065, 0.13);
   ctx.collider(-7.25, -6.35, 2.35, 3.25);
 
+  // 하드모드: 직설 설명 대신 은유 지문
   B.plate(
-    canvasTexture(420, 210, (g, w, h) => {
-      g.fillStyle = '#241818'; g.fillRect(0, 0, w, h);
-      g.strokeStyle = '#9C5C54'; g.lineWidth = 8; g.strokeRect(8, 8, w - 16, h - 16);
-      g.fillStyle = '#F2DED8'; g.font = "bold 23px 'Gowun Dodum', sans-serif"; g.textAlign = 'center';
-      g.fillText('[구속복(Straitjacket) 안전 해제 수칙]', w / 2, 46);
-      g.font = "20px 'Gowun Dodum', sans-serif";
-      g.fillText('1. 반드시 [허리] 벨트를 가장 먼저 풀 것', w / 2, 96);
-      g.fillText('2. [오른팔]을 [왼팔]보다 먼저 풀 것', w / 2, 134);
-      g.fillText('3. [목] 스트랩은 가장 마지막에 풀 것', w / 2, 172);
+    canvasTexture(440, 220, (g, w, h) => {
+      g.fillStyle = '#241E1A'; g.fillRect(0, 0, w, h);
+      g.strokeStyle = '#9C7C54'; g.lineWidth = 8; g.strokeRect(8, 8, w - 16, h - 16);
+      g.fillStyle = '#F2E6D0'; g.font = "bold 22px 'Gowun Dodum', sans-serif"; g.textAlign = 'center';
+      g.fillText('[구속복 해제 교본 — 은유 수칙]', w / 2, 44);
+      g.font = "19px 'Gowun Dodum', sans-serif";
+      g.fillText('1. 가장 낮은 곳의 결박부터 풀어 중심을 낮춰라.', w / 2, 92);
+      g.fillText('2. 양팔 중 심장 반대쪽 팔을 먼저 해방하라.', w / 2, 130);
+      g.fillText('3. 남은 팔을 푼 뒤, 숨통을 마지막에 열어라.', w / 2, 168);
     }),
-    1.35, 0.68, -6.8, 2.15, 3.86, '-z'
+    1.38, 0.7, -6.8, 2.15, 3.86, '-z'
   );
 
   const buckleDefs = [
@@ -1669,7 +1536,7 @@ function build(ctx) {
     scene.add(b);
     box(b, 0.26, 0.13, 0.08, leatherStrap, 0, 0, 0);
     box(b, 0.06, 0.14, 0.095, brassMat, -0.09, 0, 0);
-    const lab = labelPlane(bd.id, 0.22, 0.1, { bg: '#2A1412', color: '#F6E0D0', size: 54, weight: 'bold' });
+    const lab = labelPlane(bd.id, 0.22, 0.1, { bg: '#2A1C12', color: '#F6E8D0', size: 54, weight: 'bold' });
     lab.position.set(0.02, 0, -0.055);
     lab.rotation.y = Math.PI;
     b.add(lab);
@@ -1677,7 +1544,7 @@ function build(ctx) {
     hit.name = 'buckle_' + bd.id;
     return {
       obj: hit, id: bd.id, label: `구속복 ${bd.id} 버클 풀기`,
-      onPress: () => { sound.play('click'); ctx.ui.toast(`피에 절은 구속복 [${bd.id}] 스트랩을 풀었어요.`); },
+      onPress: () => { sound.play('click'); ctx.ui.toast(`구속복 [${bd.id}] 스트랩을 당겼어요.`); },
     };
   });
   B.sequence({
@@ -1688,13 +1555,25 @@ function build(ctx) {
       ctx.inv.add({ id: 'pharmacyKey', icon: '🔑', name: '조제·X선실 열쇠' });
       asylumAudio.play('beep');
       sound.play('unlock');
-      ctx.ui.toast('철컥! 구속복이 풀리며 피 묻은 품 안에서 [조제·X선실 열쇠]가 떨어졌어요!');
+      ctx.ui.toast('철컥! 구속복이 풀리며 품 안에서 [조제·X선실 열쇠]가 나왔어요!');
     },
   });
 
   // =========================================================================
   // 구역 4: 조제실 · X선 판독실 (x 4~14, z -4~4) — 장치 10 · 11 · 12
   // =========================================================================
+  // 교차 단서: 전기충격실 제세동기 계산용 환자 체중/출력 공식 차트
+  const ectFormulaNote = paperMesh('7번 환자 신체 차트', 10.2, 0.9, -3.35, -0.1, '#E6E2D6', 0.34, 0.24);
+  ectFormulaNote.name = 'ectFormulaNote';
+  scene.add(ectFormulaNote);
+  B.readable(
+    ectFormulaNote,
+    '7번 환자 신체·제세동 차트 읽기',
+    '[7번 환자 제세동(Defibrillation) 출력 계산표]\n\n• 환자 체중: 80 kg\n• 권장 초기 서지 출력 공식: 체중(kg) × 2.5 J\n\n※ 전기충격 치료실 제세동기 다이얼은 반드시 위 공식으로 계산한 출력에 맞춘 뒤 방전할 것.',
+    () => recordClue('제세동기 출력 공식', '7번 환자 체중 80kg × 2.5J = 권장 방전 출력 직접 계산')
+  );
+
+  // 장치 10: 2중 X선 라이트박스 (하드모드: 839 직출 대신 합산 수치 412 + 427 표기)
   const xrayMat = new THREE.MeshStandardMaterial({ map: null, roughness: 0.35 });
   const redrawXrayOverlay = () => {
     xrayMat.map = canvasTexture(420, 480, (g, w, h) => {
@@ -1711,15 +1590,16 @@ function build(ctx) {
       } else if (s.sheet1In && s.sheet2In && s.xrayRot === 2) {
         g.strokeStyle = 'rgba(150,210,225,0.35)'; g.lineWidth = 12;
         for (let i = 0; i < 6; i++) { g.beginPath(); g.arc(w / 2, 160 + i * 38, 120, 0.2, Math.PI - 0.2); g.stroke(); }
-        g.fillStyle = '#FDE047'; g.font = 'bold 104px monospace';
-        g.fillText('839', w / 2, 275);
-        g.fillStyle = '#9EFFB8'; g.font = "bold 21px 'Gowun Dodum', sans-serif";
-        g.fillText('2중 필름 정합 성공! (시약 냉장고 코드: 839)', w / 2, 420);
+        g.fillStyle = '#FDE047'; g.font = 'bold 46px monospace';
+        g.fillText('FILM-A : 412', w / 2, 215);
+        g.fillText('FILM-B : +427', w / 2, 285);
+        g.fillStyle = '#9EFFB8'; g.font = "bold 20px 'Gowun Dodum', sans-serif";
+        g.fillText('정합 완료 — 두 수치를 합산하여 냉장고에 입력', w / 2, 420);
       } else {
-        g.fillStyle = '#8CD4E8'; g.font = 'bold 54px monospace';
-        g.fillText(s.sheet1In && s.sheet2In ? `정렬 각도: ${s.xrayRot * 90}° (어긋남)` : '필름 1장 부족 (반쪽 획만 보임)', w / 2, 250);
+        g.fillStyle = '#8CD4E8'; g.font = 'bold 44px monospace';
+        g.fillText(s.sheet1In && s.sheet2In ? `정렬 각도: ${s.xrayRot * 90}° (불일치)` : '필름 1장 부족', w / 2, 250);
         g.fillStyle = '#9AC4CE'; g.font = "20px 'Gowun Dodum', sans-serif";
-        g.fillText('두 필름을 모두 끼우고 정렬 버튼(180°)을 맞추세요', w / 2, 415);
+        g.fillText('두 필름을 끼우고 선이 겹칠 때까지 회전하세요', w / 2, 415);
       }
     });
     xrayMat.emissive = new THREE.Color((s.sheet1In || s.sheet2In) ? '#1E5464' : '#0A1214');
@@ -1746,12 +1626,12 @@ function build(ctx) {
       if (added) {
         asylumAudio.play('beep');
         redrawXrayOverlay();
-        ctx.ui.toast(s.sheet1In && s.sheet2In ? '필름 A·B 2장을 모두 겹쳤어요! 이제 옆 회전 정렬 버튼을 눌러 각도를 맞추세요!' : '투명 X선 필름 1장을 끼웠어요. 나머지 1장도 찾아 겹치세요!');
+        ctx.ui.toast(s.sheet1In && s.sheet2In ? '필름 A·B 2장을 모두 겹쳤어요! 옆 회전 정렬 버튼을 눌러 각도를 맞추세요.' : '투명 X선 필름 1장을 끼웠어요. 나머지 1장도 찾아 겹치세요.');
       } else if (!s.sheet1In || !s.sheet2In) {
         sound.play('click');
         ctx.ui.toast('상담실(필름 A)과 패딩 독방(필름 B)에서 투명 X선 필름 2장을 모아 오세요.');
       } else {
-        ctx.ui.toast(s.xrayAligned ? '합성된 코드는 [839]예요!' : '옆의 필름 회전 정렬 버튼을 눌러 180° 정합을 맞추세요!');
+        ctx.ui.toast(s.xrayAligned ? '필름 A(412) + 필름 B(427) 합산 값을 냉장고에 입력하세요!' : '옆 회전 정렬 버튼으로 정합 각도를 맞추세요.');
       }
     },
   });
@@ -1775,8 +1655,8 @@ function build(ctx) {
       if (s.xrayRot === 2) {
         s.xrayAligned = true;
         sound.play('unlock');
-        recordClue('2중 X선 정합 코드', '필름 A+B 180° 정합 결과: 839 (전기충격실 시약 냉장고 코드)');
-        ctx.ui.toast('찰칵! 부서진 갈비뼈 X선 위로 숫자 [839]가 선명하게 떠올랐어요! (N키)');
+        recordClue('2중 X선 정합 수치', '필름 A(412) + 필름 B(427) 합산 → 전기충격실 시약 냉장고 코드');
+        ctx.ui.toast('찰칵! 필름 A(412)와 필름 B(+427)가 겹쳐졌어요! 두 수를 합산해 보세요. (N키)');
       }
       redrawXrayOverlay();
     },
@@ -1795,11 +1675,11 @@ function build(ctx) {
   const centrifugeVials = new THREE.Group();
   centrifugeVials.position.set(0, 0.72, 0.08);
   centrifugeVials.name = 'centrifugeVials';
-  cylinder(centrifugeVials, 0.04, 0.04, 0.2, mat('#991B1B'), -0.06, 0, 0, 12); // 혈액 시료병
-  cylinder(centrifugeVials, 0.04, 0.04, 0.2, mat('#991B1B'), 0.06, 0, 0, 12);
+  cylinder(centrifugeVials, 0.04, 0.04, 0.2, mat('#38BDF8'), -0.06, 0, 0, 12);
+  cylinder(centrifugeVials, 0.04, 0.04, 0.2, mat('#38BDF8'), 0.06, 0, 0, 12);
   hitBox(centrifugeVials, 0.3, 0.32, 0.24);
   pillSafe.inside.add(centrifugeVials);
-  B.item(centrifugeVials, { id: 'centrifugeVials', name: '혈액 원심분리 시료병 (2개 세트)', icon: '🧪', when: () => pillSafe.isOpen });
+  B.item(centrifugeVials, { id: 'centrifugeVials', name: '원심분리 시료병 (2개 세트)', icon: '🧪', when: () => pillSafe.isOpen });
 
   const pillColors = [
     { name: '비어 있음', hex: '#263032' },
@@ -1839,13 +1719,13 @@ function build(ctx) {
           s.pillsSolved = true;
           sound.play('unlock');
           pillSafe.open();
-          ctx.ui.toast('처방전 일치! 약제 보관함이 열리며 검붉은 혈액 시료병 2개가 나왔어요!');
+          ctx.ui.toast('처방전 논리 일치! 약제 보관함이 열려 원심분리 시료병이 나왔어요!');
         }
       },
     });
   });
 
-  // 장치 12: 6슬롯 혈액 원심분리기
+  // 장치 12: 6슬롯 화학 원심분리기 (오답 가동 시 소음 어그로!)
   buildRealDesk(8.8, 3.35, 2.8, 0.88, 0.78, darkMetal, rustMetal);
   ctx.collider(7.35, 10.25, 2.9, 3.8);
 
@@ -1865,13 +1745,13 @@ function build(ctx) {
 
   B.plate(
     canvasTexture(440, 170, (g, w, h) => {
-      g.fillStyle = '#181014'; g.fillRect(0, 0, w, h);
-      g.strokeStyle = '#B91C1C'; g.lineWidth = 6; g.strokeRect(6, 6, w - 12, h - 12);
-      g.fillStyle = '#FECACA'; g.font = "bold 22px 'Gowun Dodum', sans-serif"; g.textAlign = 'center';
-      g.fillText('[6슬롯 혈액 원심분리기 — 정삼각형 균형]', w / 2, 46);
+      g.fillStyle = '#102024'; g.fillRect(0, 0, w, h);
+      g.strokeStyle = '#38BDF8'; g.lineWidth = 6; g.strokeRect(6, 6, w - 12, h - 12);
+      g.fillStyle = '#BAE6FD'; g.font = "bold 22px 'Gowun Dodum', sans-serif"; g.textAlign = 'center';
+      g.fillText('[6슬롯 원심분리기 — 회전 균형 필수]', w / 2, 46);
       g.fillStyle = '#E2E8F0'; g.font = "19px 'Gowun Dodum', sans-serif";
-      g.fillText('1번 홀에 기본 혈액 시료가 꽂혀 있습니다.', w / 2, 92);
-      g.fillText('시료병 2개를 대칭 홀에 꽂아 무게중심을 맞춘 뒤 가동하세요!', w / 2, 128);
+      g.fillText('1번 홀에 기본 시료가 고정되어 있습니다.', w / 2, 92);
+      g.fillText('시료병 2개를 균형 맞게 배치한 뒤 가동하세요!', w / 2, 128);
     }),
     1.55, 0.6, 8.8, 1.92, 3.86, '-z'
   );
@@ -1893,7 +1773,7 @@ function build(ctx) {
         if (s.centSolved) return;
         if (!ctx.inv.has('centrifugeVials') && vialsInserted === 0 && !centOccupied[i]) {
           sound.play('wrong');
-          ctx.ui.toast('먼저 약제 보관함에서 [혈액 원심분리 시료병 2개 세트]를 챙겨 오세요!');
+          ctx.ui.toast('먼저 약제 보관함에서 [원심분리 시료병 2개 세트]를 챙겨 오세요!');
           return;
         }
         if (centOccupied[i]) {
@@ -1909,7 +1789,7 @@ function build(ctx) {
           if (ctx.inv.has('centrifugeVials')) ctx.inv.remove('centrifugeVials');
           centOccupied[i] = true;
           vialsInserted += 1;
-          slotBtn.material.color.set('#DC2626');
+          slotBtn.material.color.set('#38BDF8');
         }
         asylumAudio.play('beep');
       },
@@ -1929,10 +1809,9 @@ function build(ctx) {
         ctx.inv.add({ id: 'basementKey', icon: '🔑', name: '지하 수치료실 열쇠' });
         asylumAudio.play('gen');
         sound.play('unlock');
-        ctx.ui.toast('우우웅— 띠링! 1·3·5번 정삼각형 혈액 분리 완료! [지하 수치료실 열쇠]가 배출됐어요!');
+        ctx.ui.toast('우우웅— 띠링! 정삼각형 균형 회전 성공! [지하 수치료실 열쇠]가 배출됐어요!');
       } else {
-        sound.play('wrong');
-        ctx.ui.toast('덜컹덜컹—! 무게중심이 비대칭이라 원심분리기가 급정지했어요! (1번과 대칭이 되는 두 홀을 고르세요)');
+        triggerNoisePenalty('덜컹덜컹—! 무게중심이 어긋나 굉음을 내며 급정지했어요!');
       }
     },
   });
@@ -1946,11 +1825,23 @@ function build(ctx) {
   bcChargeLed.position.set(0, 0.32, 0.185);
   baseCharger.add(bcChargeLed);
   ctx.interact(baseCharger, {
-    prompt: () => '지하 충전 독에서 캠코더 충전 (100%)',
-    use: () => { s.battery = 100; asylumAudio.play('beep'); updateCamHud(); ctx.ui.toast('배터리를 100% 완충했어요!'); },
+    prompt: () => (s.baseChargeLeft > 0 ? `지하 충전 독 충전 (+60%, 잔여 ${s.baseChargeLeft}회)` : '지하 충전 독 고갈됨'),
+    use: () => {
+      if (s.baseChargeLeft <= 0) {
+        sound.play('wrong');
+        ctx.ui.toast('지하 충전 독의 전력이 모두 고갈됐어요!');
+        return;
+      }
+      s.baseChargeLeft -= 1;
+      s.battery = Math.min(100, s.battery + 60);
+      if (s.baseChargeLeft === 0) bcChargeLed.material.color.set('#7F1D1D');
+      asylumAudio.play('beep');
+      updateCamHud();
+      ctx.ui.toast(`배터리 +60% 충전 완료! (지하 충전 잔여 ${s.baseChargeLeft}회)`);
+    },
   });
 
-  // 장치 14: 검붉은 핏물로 가득 찬 수치료 철제 욕조 + 배수 밸브
+  // 장치 14: 속이 파인 녹슨 수치료 철제 욕조 + 배수 밸브
   const tubGroup = new THREE.Group();
   tubGroup.position.set(-9.6, 0, -5.3);
   scene.add(tubGroup);
@@ -1968,10 +1859,9 @@ function build(ctx) {
     ring.position.set(rx, 0.56, rz);
     tubGroup.add(ring);
   });
-  // 응고된 검붉은 핏물
   const murkyWater = new THREE.Mesh(
     new THREE.PlaneGeometry(1.98, 0.84),
-    mat('#380508', { roughness: 0.14, metalness: 0.15, transparent: true, opacity: 0.94 })
+    mat('#1E362C', { roughness: 0.18, transparent: true, opacity: 0.9 })
   );
   murkyWater.rotation.x = -Math.PI / 2;
   murkyWater.position.y = 0.64;
@@ -1995,9 +1885,9 @@ function build(ctx) {
       s.tubDrained = true;
       tubValve.rotation.z -= Math.PI;
       murkyWater.position.y = 0.14;
-      murkyWater.material.opacity = 0.38;
+      murkyWater.material.opacity = 0.28;
       asylumAudio.play('gen');
-      ctx.ui.toast('꾸르르륵— 검붉은 핏물이 모두 빠지며 배수구 틈에 끼인 진공관이 드러났어요!');
+      ctx.ui.toast('꾸르르륵— 욕조의 탁한 물이 모두 빠지며 바닥 배수구 속 진공관이 드러났어요!');
     },
   });
 
@@ -2005,17 +1895,17 @@ function build(ctx) {
   tubDrainHit.material.visible = false;
   tubDrainHit.name = 'tubDrain';
   ctx.interact(tubDrainHit, {
-    prompt: () => (s.tube1Fished ? null : '핏물 빠진 욕조 배수구 살펴보기'),
+    prompt: () => (s.tube1Fished ? null : '수치료 욕조 내부 살펴보기'),
     use: () => {
       if (s.tube1Fished) return;
       if (!s.tubDrained) {
         sound.play('click');
-        ctx.ui.toast('비릿한 검붉은 핏물이 가득 차 있어 맨손을 넣을 수 없어요. 먼저 배수 밸브를 돌리세요!');
+        ctx.ui.toast('차갑고 탁한 물이 가득 차 있어요. 먼저 옆의 배수 밸브를 돌려 물을 빼세요!');
         return;
       }
       if (!ctx.inv.has('tweezers')) {
         sound.play('wrong');
-        ctx.ui.toast('피떡과 머리카락이 엉킨 배수구 틈에 진공관이 끼어 있어요! [장거리 의료용 겸자]가 필요해요.');
+        ctx.ui.toast('좁은 배수구 틈에 진공관이 끼어 있어요! 패딩 독방의 [장거리 의료용 겸자]가 필요해요.');
         return;
       }
       ctx.inv.remove('tweezers');
@@ -2023,22 +1913,22 @@ function build(ctx) {
       ctx.inv.add({ id: 'vacuumTube1', icon: '💡', name: '발전기 진공관 릴레이 1' });
       asylumAudio.play('beep');
       sound.play('unlock');
-      ctx.ui.toast('딸깍! 의료용 겸자로 배수구에서 피 묻은 [발전기 진공관 릴레이 1]을 건져냈어요!');
+      ctx.ui.toast('딸깍! 의료용 겸자로 욕조 배수구에서 [발전기 진공관 릴레이 1]을 건져냈어요!');
     },
   });
 
-  // 장치 15: 두개골 절개선과 피가 흐르는 골상학 두상 모형(Phrenology Bust)
+  // 장치 15: 골상학 두상 모형 (하드모드: 정답 부위 직접 표기 삭제 → 상담 녹음 테이프 증언 참고)
   B.plate(
     canvasTexture(440, 200, (g, w, h) => {
-      g.fillStyle = '#1E1414'; g.fillRect(0, 0, w, h);
-      g.strokeStyle = '#993838'; g.lineWidth = 8; g.strokeRect(6, 6, w - 12, h - 12);
-      g.fillStyle = '#F2DCD8'; g.font = "bold 22px 'Gowun Dodum', sans-serif"; g.textAlign = 'center';
-      g.fillText('[골상학 뇌엽 절개 모형 — 7번 환자]', w / 2, 46);
+      g.fillStyle = '#1E1A16'; g.fillRect(0, 0, w, h);
+      g.strokeStyle = '#A88844'; g.lineWidth = 8; g.strokeRect(6, 6, w - 12, h - 12);
+      g.fillStyle = '#F2E6CE'; g.font = "bold 22px 'Gowun Dodum', sans-serif"; g.textAlign = 'center';
+      g.fillText('[골상학 신경 진정 모형 — 7번 환자]', w / 2, 46);
       g.font = "19px 'Gowun Dodum', sans-serif";
-      g.fillText('상담 녹음 테이프에서 환자가 절규한', w / 2, 98);
-      g.fillText('과활성 뇌 부위 [두 곳]에만 수술 핀을 꽂으세요!', w / 2, 136);
-      g.fillStyle = '#FDE047';
-      g.fillText('(과활성 부위: 공포 · 시각)', w / 2, 174);
+      g.fillText('상담실 테이프에서 환자가 호소한', w / 2, 102);
+      g.fillText('과활성 뇌 부위 [두 곳]에만 핀을 꽂으세요.', w / 2, 142);
+      g.fillStyle = '#94A3B8'; g.font = "17px 'Gowun Dodum', sans-serif";
+      g.fillText('(기록된 증언은 N키 수첩에서 확인)', w / 2, 178);
     }),
     1.5, 0.68, -9.2, 2.08, -11.86, '+z'
   );
@@ -2046,8 +1936,8 @@ function build(ctx) {
   const phrenDrawer = B.cabinet({
     x: -6.5, z: -11.35, w: 0.72, h: 1.18, d: 0.54, face: '+z',
     shelves: [0.58], material: darkMetal,
-    lock: { when: () => false, lockedText: '골상학 두상에서 과활성 뇌 구역 두 곳(공포·시각)만 핀을 꽂아야 열려요.' },
-    prompt: '신경 해부 보관함 열기',
+    lock: { when: () => false, lockedText: '골상학 두상에서 환자가 호소한 과활성 부위 두 곳에만 핀을 꽂아야 열려요.' },
+    prompt: '신경 연구 보관함 열기',
   });
   const vacuumTube2 = new THREE.Group();
   vacuumTube2.position.set(0, 0.66, 0.08);
@@ -2064,16 +1954,16 @@ function build(ctx) {
   bustGroup.position.set(-9.2, 0.85, -11.42);
   scene.add(bustGroup);
   cylinder(bustGroup, 0.16, 0.19, 0.08, woodDesk, 0, 0.04, 0, 16);
-  cylinder(bustGroup, 0.075, 0.11, 0.18, mat('#D6C4B6', { roughness: 0.5 }), 0, 0.16, 0, 14);
+  cylinder(bustGroup, 0.075, 0.11, 0.18, mat('#DCD2BC', { roughness: 0.5 }), 0, 0.16, 0, 14);
   const bustHead = new THREE.Mesh(
     new THREE.SphereGeometry(0.2, 18, 16),
-    mat('#E0CFC4', { map: makePhrenologyTex(), roughness: 0.45 })
+    mat('#E2D9C5', { map: makePhrenologyTex(), roughness: 0.45 })
   );
   bustHead.scale.set(0.86, 1.12, 0.94);
   bustHead.position.set(0, 0.38, 0);
   bustGroup.add(bustHead);
   [-0.06, 0.06].forEach((ex) => {
-    const eyeHollow = new THREE.Mesh(new THREE.SphereGeometry(0.032, 10, 8), mat('#180606'));
+    const eyeHollow = new THREE.Mesh(new THREE.SphereGeometry(0.032, 10, 8), mat('#181412'));
     eyeHollow.position.set(ex, 0.4, 0.16);
     bustGroup.add(eyeHollow);
   });
@@ -2090,30 +1980,30 @@ function build(ctx) {
     const pinHead = new THREE.Mesh(new THREE.SphereGeometry(0.042, 12, 10), pinMat);
     pinHead.position.y = 0.08;
     pinGroup.add(pinShaft, pinHead);
-    const lab = labelPlane(zn, 0.26, 0.11, { bg: '#1C1414', color: '#F5E8E8', size: 54, weight: 'bold' });
+    const lab = labelPlane(zn, 0.26, 0.11, { bg: '#1C1917', color: '#F5F5F4', size: 54, weight: 'bold' });
     lab.position.set(0, 0.17, 0.1);
     pinGroup.add(lab);
     const hit = hitBox(pinGroup, 0.32, 0.34, 0.32);
     hit.name = 'phren_' + idx;
     ctx.interact(hit, {
-      prompt: () => (s.phrenSolved ? null : `골상학 [${zn}] 구역 수술 핀 ${phrenState[idx] ? '뽑기' : '꽂기'}`),
+      prompt: () => (s.phrenSolved ? null : `골상학 [${zn}] 구역 핀 ${phrenState[idx] ? '뽑기' : '꽂기'}`),
       use: () => {
         if (s.phrenSolved) return;
         phrenState[idx] = !phrenState[idx];
-        pinMat.color.set(phrenState[idx] ? '#DC2626' : '#475569');
+        pinMat.color.set(phrenState[idx] ? '#EAB308' : '#475569');
         pinGroup.position.y = phrenState[idx] ? 0.89 : 0.94;
         asylumAudio.play('beep');
         if (!phrenState[0] && phrenState[1] && !phrenState[2] && phrenState[3] && !phrenState[4]) {
           s.phrenSolved = true;
           sound.play('unlock');
           phrenDrawer.open();
-          ctx.ui.toast('푸욱— 딸깍! [공포]와 [시각] 중추 핀이 맞물리며 해부 보관함이 열렸어요!');
+          ctx.ui.toast('딸깍! [공포]와 [시각] 진정 회로가 맞물리며 옆 연구 보관함이 열렸어요!');
         }
       },
     });
   });
 
-  // 장치 16: 디젤 발전기
+  // 장치 16: 디젤 발전기 (하드모드: 목표 3 BAR 표기 삭제 + 과압 4 BAR 시 소음 어그로!)
   const genGroup = new THREE.Group();
   genGroup.position.set(-13.25, 0, -8.8);
   scene.add(genGroup);
@@ -2146,7 +2036,7 @@ function build(ctx) {
       if (ctx.inv.has('vacuumTube2') && !s.tube2Mounted) { ctx.inv.remove('vacuumTube2'); s.tube2Mounted = true; ok = true; }
       if (ok) {
         asylumAudio.play('beep');
-        ctx.ui.toast(s.tube1Mounted && s.tube2Mounted ? '진공관 릴레이 1·2 모두 장착 완료! 이제 연료 프라이머를 3 BAR까지 펌핑하세요!' : '진공관 1개 장착 완료! 나머지 진공관도 찾아 끼우세요.');
+        ctx.ui.toast(s.tube1Mounted && s.tube2Mounted ? '진공관 릴레이 1·2 장착 완료! 이제 규정 연료압에 맞춰 펌핑하세요.' : '진공관 1개 장착 완료! 나머지 진공관도 찾아 끼우세요.');
       } else {
         sound.play('wrong');
         ctx.ui.toast('수치료 욕조(진공관 1)와 골상학 보관함(진공관 2)에서 진공관을 모아 오세요!');
@@ -2157,11 +2047,11 @@ function build(ctx) {
   const fuelGaugeMat = new THREE.MeshBasicMaterial({ map: null });
   const redrawFuel = () => {
     fuelGaugeMat.map = canvasTexture(260, 100, (g, w, h) => {
-      g.fillStyle = s.fuelBar === 3 ? '#14532D' : '#1E1B18'; g.fillRect(0, 0, w, h);
+      g.fillStyle = '#1E1B18'; g.fillRect(0, 0, w, h);
       g.strokeStyle = '#D97706'; g.lineWidth = 6; g.strokeRect(4, 4, w - 8, h - 8);
       g.fillStyle = '#FEF3C7'; g.font = "bold 30px 'Gowun Dodum', sans-serif";
       g.textAlign = 'center'; g.textBaseline = 'middle';
-      g.fillText(`연료압: ${s.fuelBar} / 3 BAR`, w / 2, h / 2);
+      g.fillText(`연료압: ${s.fuelBar} BAR`, w / 2, h / 2);
     });
     fuelGaugeMat.needsUpdate = true;
   };
@@ -2180,17 +2070,16 @@ function build(ctx) {
   cylinder(fuelPump, 0.035, 0.035, 0.24, mat('#DC2626'), 0.14, 0, 0, 12);
   hitBox(fuelPump, 0.42, 0.42, 0.42);
   ctx.interact(fuelPump, {
-    prompt: () => (s.genStarted ? null : '연료 프라이머 펌프 누르기 (목표 3 BAR)'),
+    prompt: () => (s.genStarted ? null : '연료 프라이머 펌프 펌핑'),
     use: () => {
       if (s.genStarted) return;
       s.fuelBar = (s.fuelBar + 1) % 5;
       if (s.fuelBar === 4) {
         s.fuelBar = 0;
-        sound.play('wrong');
-        ctx.ui.toast('푸슈우—! 과압(4 BAR)으로 안전밸브가 열려 0 BAR로 초기화됐어요!');
+        triggerNoisePenalty('푸슈우—! 과압(4 BAR)으로 안전밸브가 터지며 굉음이 울렸어요! (0 BAR 초기화)');
       } else {
         asylumAudio.play('beep');
-        ctx.ui.toast(`연료 압력: ${s.fuelBar} BAR`);
+        ctx.ui.toast(`현재 연료 압력: ${s.fuelBar} BAR`);
       }
       redrawFuel();
     },
@@ -2210,8 +2099,8 @@ function build(ctx) {
         return ctx.ui.toast('먼저 진공관 소켓에 릴레이 1·2 두 개를 모두 장착하세요!');
       }
       if (s.fuelBar !== 3) {
-        sound.play('wrong');
-        return ctx.ui.toast(`연료 압력이 ${s.fuelBar} BAR예요! 프라이머 펌프로 정확히 3 BAR를 맞추세요.`);
+        triggerNoisePenalty(`시동 실패! 현재 연료압(${s.fuelBar} BAR)이 로비 안전 규정에 맞지 않아요.`);
+        return;
       }
       s.genStarted = true;
       genLever.rotation.z = -0.55;
@@ -2225,7 +2114,6 @@ function build(ctx) {
   // =========================================================================
   // 구역 6: 전기충격 치료실 (x 4~14, z -12~-4) — 장치 17 · 18
   // =========================================================================
-  // 피범벅 전기충격 구속 침대 + 옆 수술 도구 트레이(녹슨 톱·메스 장식)
   const ectBed = new THREE.Group();
   ectBed.position.set(9.2, 0, -8.5);
   scene.add(ectBed);
@@ -2233,8 +2121,8 @@ function build(ctx) {
     cylinder(ectBed, 0.035, 0.035, 0.72, rustMetal, lx, 0.36, lz, 10);
   });
   box(ectBed, 2.04, 0.08, 0.92, darkMetal, 0, 0.72, 0);
-  box(ectBed, 1.92, 0.14, 0.84, bloodyCloth, 0, 0.82, 0); // 핏자국이 흥건한 매트리스
-  box(ectBed, 0.34, 0.12, 0.64, mat('#341A18', { roughness: 0.9 }), -0.72, 0.92, 0);
+  box(ectBed, 1.92, 0.14, 0.84, wornCloth, 0, 0.82, 0);
+  box(ectBed, 0.34, 0.12, 0.64, mat('#302A24', { roughness: 0.9 }), -0.72, 0.92, 0);
   [-0.25, 0.2, 0.65].forEach((sx) => {
     box(ectBed, 0.09, 0.17, 0.88, leatherStrap, sx, 0.83, 0);
     box(ectBed, 0.11, 0.04, 0.12, brassMat, sx, 0.91, 0.32);
@@ -2243,15 +2131,9 @@ function build(ctx) {
   headArch.position.set(-0.75, 0.92, 0);
   headArch.rotation.y = Math.PI / 2;
   ectBed.add(headArch);
-  // 옆에 놓인 피 묻은 수술 도구 스탠드 (장식용)
-  cylinder(ectBed, 0.02, 0.02, 0.88, darkMetal, -1.25, 0.44, 0.35, 8);
-  box(ectBed, 0.44, 0.03, 0.32, rustMetal, -1.25, 0.88, 0.35);
-  box(ectBed, 0.28, 0.015, 0.05, mat('#94A3B8', { metalness: 0.8 }), -1.25, 0.905, 0.3); // 톱날
-  box(ectBed, 0.09, 0.012, 0.04, mat('#7F1D1D'), -1.16, 0.908, 0.3); // 피 묻은 날 끝
-  box(ectBed, 0.16, 0.012, 0.02, mat('#CBD5E1', { metalness: 0.85 }), -1.28, 0.905, 0.41); // 메스
   ctx.collider(8.15, 10.25, -9.0, -8.0);
 
-  // 장치 17: 구형 제세동기(Defibrillator)
+  // 장치 17: 구형 제세동기 (하드모드: 200J 표기 삭제 → 조제실 체중 공식 80kg × 2.5J 직접 계산 + 오답 어그로)
   buildRealDesk(8.4, -5.0, 1.5, 0.9, 0.72, darkMetal, rustMetal);
   ctx.collider(7.6, 9.2, -5.42, -4.58);
 
@@ -2262,11 +2144,11 @@ function build(ctx) {
       g.fillStyle = s.defibShocked ? '#14532D' : '#101C20'; g.fillRect(0, 0, w, h);
       g.strokeStyle = '#38BDF8'; g.lineWidth = 6; g.strokeRect(4, 4, w - 8, h - 8);
       g.fillStyle = '#E0F2FE'; g.font = "bold 22px 'Gowun Dodum', sans-serif"; g.textAlign = 'center';
-      g.fillText('[제세동기 서지 발생기 — 목표 200J]', w / 2, 38);
+      g.fillText('[제세동기 서지 발생기]', w / 2, 38);
       g.fillStyle = '#FDE047'; g.font = 'bold 34px monospace';
       g.fillText(s.defibShocked ? 'EM LOCK OVERRIDDEN' : `CHARGE : ${defibLevels[s.defibIdx]}`, w / 2, 92);
-      g.fillStyle = '#94A3B8'; g.font = "18px 'Gowun Dodum', sans-serif";
-      g.fillText('200J에 맞춘 뒤 우측 방전 패들을 누르세요', w / 2, 130);
+      g.fillStyle = '#94A3B8'; g.font = "17px 'Gowun Dodum', sans-serif";
+      g.fillText('조제실 환자 체중 공식에 맞춰 출력 설정 후 방전', w / 2, 130);
     });
     defibMat.needsUpdate = true;
   };
@@ -2303,28 +2185,27 @@ function build(ctx) {
     use: () => {
       if (s.defibShocked) return;
       if (s.defibIdx !== 2) {
-        sound.play('wrong');
-        ctx.ui.toast(`현재 전압이 ${defibLevels[s.defibIdx]}예요! 다이얼을 200J에 맞추고 방전하세요.`);
+        triggerNoisePenalty(`출력 오류(${defibLevels[s.defibIdx]})! 스파크와 경보음이 울렸어요. 조제실 체중 공식을 확인하세요!`);
         return;
       }
       s.defibShocked = true;
       redrawDefib();
       asylumAudio.play('nv');
       sound.play('unlock');
-      ctx.ui.toast('퍽— 삐이이—! 200J 고압 서지 방전으로 중앙 보안 통제실 전자기 락이 타버리며 열렸어요!');
+      ctx.ui.toast('퍽— 삐이이—! 정확한 서지 방전으로 중앙 보안 통제실 전자기 락이 해제됐어요!');
     },
   });
 
   // 장치 18: 시약 냉장고 ('839' / '999')
   const cryoSafe = B.cabinet({
     x: 13.2, z: -8.0, w: 0.78, h: 1.45, d: 0.58, face: '-x',
-    shelves: [0.75], material: mat('#3B5864', { map: makeGrimeMetalTex('#324C56', 'rgba(90,15,20,0.35)'), metalness: 0.55, roughness: 0.35 }),
+    shelves: [0.75], material: mat('#3B5864', { map: makeGrimeMetalTex('#324C56', 'rgba(20,50,60,0.3)'), metalness: 0.55, roughness: 0.35 }),
     lock: { code: ['839', '999'], title: '시약 냉장고 잠금 코드 (3자리)' },
     prompt: '시약 냉장고 열기',
     onOpen: () => {
       s.cryoOpen = true;
       asylumAudio.play('beep');
-      ctx.ui.toast('시약 냉장고가 열리며 냉기와 함께 피 묻은 원장 보안 배지가 드러났어요.');
+      ctx.ui.toast('시약 냉장고가 열렸어요! 안에 원장 보안 배지가 있어요.');
     },
   });
   cryoSafe.door.name = 'cryoSafeDoor';
@@ -2387,7 +2268,7 @@ function build(ctx) {
       exitLed.material.color.set('#EAB308');
       asylumAudio.play('gen');
       sound.play('unlock');
-      ctx.ui.toast('정문 봉쇄 해제! 남쪽 정문 단말기에 CCTV 코드(7419)를 입력해 탈출하세요!');
+      ctx.ui.toast('정문 봉쇄 해제! 남쪽 정문 단말기에 CCTV 코드를 입력해 탈출하세요!');
       if (ctx.scare) {
         blackout = 0.65;
         later(550, () => {
@@ -2397,13 +2278,13 @@ function build(ctx) {
           stalkerChaser.group.position.set(0.0, 0, -2.2);
           stalkerChaser.group.visible = true;
           chaseHud.style.display = 'block';
-          ctx.ui.toast('경보— 피투성이 7번 환자가 비명을 지르며 달려와요! 남쪽 정문까지 죽어라 뛰세요!!');
+          ctx.ui.toast('경보— 7번 환자가 중앙 복도에서 달려와요! 남쪽 정문까지 뛰세요!!');
         });
       }
     },
   });
 
-  ctx.setGoal('캠코더 나이트비전(F키)과 20개 고유 정신병동 장치를 풀어 제7병동을 탈출하세요! (N키: 수첩)');
+  ctx.setGoal('흩어진 단서를 교차 추리해 20개 장치를 풀고 제7병동을 탈출하세요! (F: 나이트비전 · N: 수첩)');
 
   // 손전등 근거리 자동 밝기 보정
   const torchRay = new THREE.Raycaster();
@@ -2420,7 +2301,7 @@ function build(ctx) {
         .intersectObjects(scene.children, true)
         .find((h) => h.object.visible && h.object.material && h.object.material.visible !== false);
       const d = hit ? hit.distance : 6;
-      near = Math.min(1, Math.max(0.16, (d / 2.3) * (d / 2.3)));
+      near = Math.min(1, Math.max(0.24, (d / 2.2) * (d / 2.2)));
     }
     return near;
   }
@@ -2432,28 +2313,29 @@ function build(ctx) {
 
   return {
     hint() {
-      if (!s.wristbandMade) return '로비 북쪽 벽의 UV 살균등 스위치를 켜고 [F] 키 나이트비전으로 칠판을 보면 획수 3·6·2가 보여요. 손목밴드 발급기에 362를 입력하세요.';
-      if (!s.recordsOpen) return '출력된 손목밴드를 중앙 복도 동쪽 기록실 문 옆 바코드 스캐너에 찍고, 로비 공압 캡슐도 회수하세요.';
-      if (!s.reelSolved) return '상담실 릴투릴 녹음기의 속도를 1.5x, 필터를 HIGH로 맞추면 음성이 복원되며 투명 X선 필름 A가 나와요.';
-      if (!s.rorschachSolved) return '상담실 남쪽 벽 로르샤흐 카드 4장 중 좌우 대칭이 깨진 3번 카드를 누르면 격리 병동 코드 5184가 나와요.';
-      if (!s.padSolved) return '격리 병동(5184) 패딩 독방 3×3 매트를 (1,2)→(2,2)→(2,1)→(3,1)→(3,2) 순서로 누르면 필름 B와 의료용 겸자가 나와요.';
-      if (!s.jacketSolved) return '격리 병동 구속복 마네킹 버클을 허리 → 오른팔 → 왼팔 → 목 순서로 풀면 조제·X선실 열쇠가 나와요.';
-      if (!s.xrayAligned) return 'X선 라이트박스에 투명 필름 A·B 두 장을 모두 끼운 뒤, 회전 정렬 버튼을 2번(180°) 누르면 코드 839가 합성돼요.';
-      if (!s.pillsSolved) return '조제실 4칸 알약 투약기를 아침:노랑(1회)·점심:빨강(2회)·저녁:초록(3회)·취침:파랑(4회)으로 맞추세요.';
+      if (!s.wristbandMade) return '로비 칠판의 UV 손톱 획수(2·6·3)를 기자 수첩의 거울 규칙에 따라 역순으로 읽어 손목밴드 발급기에 입력하세요.';
+      if (!s.recordsOpen) return '출력된 손목밴드를 중앙 복도 동쪽 기록실 바코드 스캐너에 찍고, 로비 공압 캡슐 문서도 꼭 회수하세요.';
+      if (!s.reelSolved) return '로비 공압 캡슐 문서의 소견대로 상담실 녹음기를 1.5x + HIGH로 맞추세요.';
+      if (!s.rorschachSolved) return '상담실 남쪽 벽 로르샤흐 4장 중 미세하게 비대칭인 3번 카드를 찾으세요.';
+      if (!s.padSolved) return '격리 병동 패딩 독방 3×3 매트를 북쪽(보관함 쪽) 정중앙에서 시작해 ↓ → ← → ↓ → → 순서로 밟으세요.';
+      if (!s.jacketSolved) return '구속복 은유 수칙: 가장 아래(허리) → 심장 반대쪽(오른팔) → 남은 팔(왼팔) → 숨통(목) 순서로 푸세요.';
+      if (!s.xrayAligned) return 'X선 라이트박스에 필름 A·B를 끼우고 회전 정렬 후 나오는 두 수치(412 + 427)를 합산하세요.';
+      if (!s.pillsSolved) return '공압 문서의 4개 논리 조건을 만족하는 배치는 아침:노랑 · 점심:빨강 · 저녁:초록 · 취침:파랑입니다.';
       if (!s.centSolved) return '6슬롯 원심분리기의 1번 고정 시료와 정삼각형 대칭이 되도록 3번·5번 홀에 시료를 꽂고 가동하세요.';
-      if (!s.tube1Fished) return '지하 수치료실 욕조 배수 밸브를 돌려 핏물을 빼고, 의료용 겸자로 바닥의 진공관 1을 건지세요.';
-      if (!s.phrenSolved) return '지하 골상학 두상에서 환자가 절규한 과활성 부위 [공포]와 [시각] 두 핀만 꽂으면 진공관 2가 나와요.';
-      if (!s.genStarted) return '지하 발전기에 진공관 1·2를 끼우고, 연료 프라이머를 3 BAR(3회)로 맞춘 뒤 시동 핸들을 당기세요!';
-      if (!s.defibShocked) return '전기충격실 제세동기 다이얼을 200J(2회 클릭)로 맞추고 패들 방전 버튼을 누르세요.';
-      if (!s.cryoOpen) return '전기충격실 시약 냉장고에 X선 합성 코드 839를 입력해 원장 보안 배지를 챙기세요.';
-      if (!s.shutterOverride) return '중앙 보안 통제실 CCTV(CAM 1: 74, CAM 3: 19 → 7419)를 확인하고 정문 봉쇄 레버를 당기세요!';
-      return '남쪽 정문 비상 셔터 단말기에 7419를 입력해 탈출하세요!';
+      if (!s.tube1Fished) return '지하 수치료실 욕조 배수 밸브를 돌려 물을 빼고, 의료용 겸자로 진공관 1을 건지세요.';
+      if (!s.phrenSolved) return '상담 녹음기 증언(N키)에서 환자가 호소한 과활성 부위 [공포]와 [시각] 두 핀만 꽂으세요.';
+      if (!s.genStarted) return '로비 수첩 규정(4 BAR 과압 직전 = 3 BAR)에 맞춰 펌핑하고 진공관 1·2 장착 후 시동을 거세요.';
+      if (!s.defibShocked) return '조제실 환자 차트 공식(80kg × 2.5J = 200J)에 맞춰 제세동기 다이얼을 돌린 뒤 방전하세요.';
+      if (!s.cryoOpen) return '전기충격실 시약 냉장고에 X선 합산 코드(412 + 427 = 839)를 입력하세요.';
+      if (!s.shutterOverride) return '중앙 보안 통제실 CCTV(CAM 1 + CAM 3) 코드를 확인하고 정문 봉쇄 레버를 당기세요.';
+      return '남쪽 정문 비상 셔터 단말기에 CCTV 4자리 코드를 입력해 탈출하세요!';
     },
     update(dt) {
       animClock += dt;
       nearSmooth += (nearFactor(dt) - nearSmooth) * Math.min(1, dt * 8);
       if (blackout > 0) blackout = Math.max(0, blackout - dt);
       if (chaseCool > 0) chaseCool = Math.max(0, chaseCool - dt);
+      if (noiseCool > 0) noiseCool = Math.max(0, noiseCool - dt);
 
       const rSpd = [1.2, 2.4, 4.2, 6.5][s.reelSpeed] || 2.4;
       reelL.rotation.y += dt * rSpd;
@@ -2461,49 +2343,51 @@ function build(ctx) {
       if (s.centSolved) centRotor.rotation.y += dt * 14.0;
       if (s.genStarted) genFlywheel.rotation.x += dt * 12.0;
 
+      // 하드모드: 나이트비전 배터리 소모 가속 (초당 1.15%)
       if (s.nvOn) {
-        s.battery = Math.max(0, s.battery - dt * 0.42);
+        s.battery = Math.max(0, s.battery - dt * 1.15);
         if (s.battery <= 0) {
           setNightVision(false);
-          ctx.ui.toast('캠코더 배터리가 모두 소모됐어요! 충전 독에서 충전하세요.');
+          ctx.ui.toast('캠코더 배터리가 모두 방전됐어요! 충전 독을 찾으세요.');
         }
       }
       hudTick += dt;
-      if (hudTick > 0.4) { hudTick = 0; updateCamHud(); }
+      if (hudTick > 0.35) { hudTick = 0; updateCamHud(); }
 
+      // 밝기 최적화 반영
       if (s.nvOn) {
         torch.color.set(0x62d882);
-        torch.angle = Math.PI / 3.4;
-        torch.penumbra = 0.82;
-        torch.intensity = (blackout > 0 ? 2 : 28) * nearSmooth;
+        torch.angle = Math.PI / 3.2;
+        torch.penumbra = 0.75;
+        torch.intensity = (blackout > 0 ? 4 : 52) * nearSmooth;
       } else {
-        torch.color.set(0xc8dad4);
-        torch.angle = Math.PI / 4.8;
-        torch.penumbra = 0.78;
-        torch.intensity = (blackout > 0 ? 0 : 22) * nearSmooth;
+        torch.color.set(0xd8e8e2);
+        torch.angle = Math.PI / 4.2;
+        torch.penumbra = 0.72;
+        torch.intensity = (blackout > 0 ? 0 : 42) * nearSmooth;
       }
 
       // 형광등 깜빡임
       flickT -= dt;
       if (flickT <= 0) {
-        flickT = 2.6 + Math.random() * 4.0;
+        flickT = 2.8 + Math.random() * 4.2;
         const L = lamps[Math.floor(Math.random() * lamps.length)];
         L.flick = 0.45 + Math.random() * 0.55;
       }
       lamps.forEach((L) => {
         if (L.flick > 0) L.flick = Math.max(0, L.flick - dt);
-        const drop = L.flick > 0 && Math.random() < 0.58 ? 0.08 : 1;
-        const powerMult = L.emergency && !s.genStarted ? 0.25 : 1.0;
+        const drop = L.flick > 0 && Math.random() < 0.55 ? 0.12 : 1;
+        const powerMult = L.emergency && !s.genStarted ? 0.3 : 1.0;
         const mult = blackout > 0 ? 0 : drop * powerMult;
         L.l.intensity = L.base * mult;
-        L.tubeMat.color.copy(L.origCol).multiplyScalar(Math.max(0.1, mult));
+        L.tubeMat.color.copy(L.origCol).multiplyScalar(Math.max(0.15, mult));
       });
 
       if (s.exit && shutterMesh.position.y < 3.6) {
         shutterMesh.position.y += dt * 2.1;
       }
 
-      // 180도 뒤돌아보기 4,072폴리곤 3D 환자 돌진 기습
+      // 180도 뒤돌아보기 3D 괴물 돌진 기습
       if (ambushArmed && performance.now() - ambushArmed.armedAt > 350) {
         camera.getWorldDirection(camDir);
         const dot = camDir.x * ambushArmed.initX + camDir.z * ambushArmed.initZ;
@@ -2514,7 +2398,7 @@ function build(ctx) {
           const fx = camDir.x / len, fz = camDir.z / len;
           startPatientRush({
             from: [camera.position.x + fx * cfg.dist, camera.position.z + fz * cfg.dist],
-            to: [camera.position.x + fx * 0.72, camera.position.z + fz * 0.72],
+            to: [camera.position.x + fx * 0.78, camera.position.z + fz * 0.78],
             dur: 0.55,
             msg: cfg.msg,
           });
@@ -2522,7 +2406,7 @@ function build(ctx) {
         }
       }
 
-      // 3D 정신병자 기습 이동 (가속 돌진 + 핏빛 비네팅 + 손전등 간섭 + 카메라 떨림)
+      // 3D 괴물 기습 돌진 애니메이션
       if (ghostMove) {
         ghostMove.elapsed += dt;
         const rawP = Math.min(1, ghostMove.elapsed / ghostMove.dur);
@@ -2530,11 +2414,11 @@ function build(ctx) {
         stalkerAmbush.group.position.x = ghostMove.from[0] + (ghostMove.to[0] - ghostMove.from[0]) * p;
         stalkerAmbush.group.position.z = ghostMove.from[1] + (ghostMove.to[1] - ghostMove.from[1]) * p;
         stalkerAmbush.group.lookAt(camera.position.x, 0, camera.position.z);
-        stalkerAmbush.animate(animClock, 1.9);
+        stalkerAmbush.animate(animClock, 1.85);
 
-        torch.intensity *= Math.random() < 0.38 ? 0.12 : 1.0;
-        camera.rotation.z = (Math.random() - 0.5) * 0.07 * rawP;
-        bloodVignette.style.opacity = String(0.35 + rawP * 0.55);
+        torch.intensity *= Math.random() < 0.35 ? 0.15 : 1.0;
+        camera.rotation.z = (Math.random() - 0.5) * 0.065 * rawP;
+        bloodVignette.style.opacity = String(0.3 + rawP * 0.55);
 
         if (rawP >= 1) {
           stalkerAmbush.group.visible = false;
@@ -2544,38 +2428,38 @@ function build(ctx) {
         }
       }
 
-      // 최종 4,072폴리곤 3D 정신병자 실시간 추격전 (불규칙 질주 + 근접 혈흔 비네팅 + 손전등 간섭)
+      // 최종 3D 괴물 실시간 추격전
       if (escapeChase && !s.exit) {
         const dx = camera.position.x - stalkerChaser.group.position.x;
         const dz = camera.position.z - stalkerChaser.group.position.z;
         const dist = Math.hypot(dx, dz) || 1;
 
-        const burst = Math.sin(animClock * 3.2) > 0.65 ? 2.48 : 1.78;
+        const burst = Math.sin(animClock * 3.2) > 0.62 ? 2.55 : 1.82;
         stalkerChaser.group.position.x += (dx / dist) * burst * dt;
         stalkerChaser.group.position.z += (dz / dist) * burst * dt;
         stalkerChaser.group.lookAt(camera.position.x, 0, camera.position.z);
-        stalkerChaser.animate(animClock, burst > 2.0 ? 1.9 : 1.15);
+        stalkerChaser.animate(animClock, burst > 2.0 ? 1.85 : 1.15);
 
         if (dist < 6.0) {
           const danger = 1 - dist / 6.0;
           const pulse = 0.5 + 0.5 * Math.sin(animClock * (8 + danger * 10));
-          bloodVignette.style.opacity = String(Math.min(0.92, danger * 0.72 + pulse * danger * 0.25));
-          if (Math.random() < danger * 0.48) torch.intensity *= 0.16;
-          camera.rotation.z = (Math.random() - 0.5) * 0.048 * danger;
+          bloodVignette.style.opacity = String(Math.min(0.9, danger * 0.68 + pulse * danger * 0.24));
+          if (Math.random() < danger * 0.45) torch.intensity *= 0.18;
+          camera.rotation.z = (Math.random() - 0.5) * 0.045 * danger;
         } else {
           camera.rotation.z = 0;
-          bloodVignette.style.opacity = '0.12';
+          bloodVignette.style.opacity = '0.1';
         }
 
-        chaseHud.textContent = `🩸 7번 환자 추격 중 — 거리: ${dist.toFixed(1)}m (남쪽 정문 7419!)`;
+        chaseHud.textContent = `⚠️ 7번 환자 추격 중 — 거리: ${dist.toFixed(1)}m (남쪽 정문 탈출!)`;
         if (dist < 1.15 && chaseCool <= 0) {
           chaseCool = 2.6;
           camera.rotation.z = 0;
-          triggerScare(780);
+          triggerScare(760);
           camera.position.set(checkpoint.x, 1.6, checkpoint.z);
           camera.rotation.y = checkpoint.yaw;
           stalkerChaser.group.position.set(0.0, 0, -2.2);
-          ctx.ui.toast(`7번 환자에게 붙잡혀 난도질당했어요! (${checkpoint.name} 체크포인트로 복귀)`);
+          ctx.ui.toast(`7번 환자에게 붙잡혔어요! (${checkpoint.name} 체크포인트로 복귀)`);
         }
       }
     },
