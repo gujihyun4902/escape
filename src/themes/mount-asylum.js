@@ -1,4 +1,4 @@
-// 마운트사이드 정신병원: 제7병동 (EXTREME HORROR / PBR & GLB VER. 6)
+// 마운트사이드 정신병원: 제7병동 (EXTREME HORROR / WATERPHONE & PSYCHO VER. 7)
 // (난이도: 극악 · 9구역 28×24m · 20개 물리장치 · 실사 공포 텍스처 5종 · monster.glb 정규화 · 예측불가 랜덤 출몰)
 //
 // ※ 필수 이미지 에셋 (assets/mount-asylum/ 폴더):
@@ -76,13 +76,76 @@ function createAsylumAudio() {
   let stopped = false;
   let unlocked = false;
   let chasing = false;
+  let wpCtx = null;
+  let wpTimer = null;
+
+  function startWaterphone() {
+    if (wpCtx || stopped) return;
+    try {
+      wpCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const master = wpCtx.createGain();
+      master.gain.value = 0.3;
+
+      const delay = wpCtx.createDelay();
+      delay.delayTime.value = 0.42;
+      const fb = wpCtx.createGain();
+      fb.gain.value = 0.48;
+      delay.connect(fb);
+      fb.connect(delay);
+      delay.connect(master);
+      master.connect(wpCtx.destination);
+
+      // 낮고 불길한 지하 드론음
+      const drone = wpCtx.createOscillator();
+      const droneGain = wpCtx.createGain();
+      drone.type = 'sawtooth';
+      drone.frequency.value = 46;
+      const lp = wpCtx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.value = 110;
+      droneGain.gain.value = 0.22;
+      drone.connect(lp);
+      lp.connect(droneGain);
+      droneGain.connect(master);
+      drone.start();
+
+      // 워터폰 특유의 비화성 금속 활주음 (랜덤 간격으로 울림)
+      const playBow = () => {
+        if (stopped || !wpCtx) return;
+        const now = wpCtx.currentTime;
+        const baseFreq = 260 + Math.random() * 520;
+        const dur = 2.6 + Math.random() * 3.2;
+        [1, 2.76, 5.4].forEach((ratio, idx) => {
+          const osc = wpCtx.createOscillator();
+          const g = wpCtx.createGain();
+          osc.type = idx === 0 ? 'sine' : 'triangle';
+          osc.frequency.setValueAtTime(baseFreq * ratio, now);
+          osc.frequency.exponentialRampToValueAtTime(
+            baseFreq * ratio * (0.88 + Math.random() * 0.26),
+            now + dur
+          );
+          g.gain.setValueAtTime(0.0001, now);
+          g.gain.linearRampToValueAtTime(idx === 0 ? 0.16 : 0.055, now + dur * 0.35);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+          osc.connect(g);
+          g.connect(delay);
+          g.connect(master);
+          osc.start(now);
+          osc.stop(now + dur + 0.1);
+        });
+        wpTimer = setTimeout(playBow, 3200 + Math.random() * 4800);
+      };
+      playBow();
+    } catch { /* 오디오 제한 시 무시 */ }
+  }
 
   const tryStart = () => {
     if (stopped || unlocked) return;
-    bgm.play().then(() => {
-      unlocked = true;
-      if (chasing && !stopped) heartbeat.play().catch(() => {});
-    }).catch(() => {});
+    unlocked = true;
+    startWaterphone();
+    bgm.volume = 0.18;
+    bgm.play().catch(() => {});
+    if (chasing && !stopped) heartbeat.play().catch(() => {});
   };
 
   const evs = ['pointerdown', 'keydown', 'click'];
@@ -114,6 +177,8 @@ function createAsylumAudio() {
     },
     stop() {
       stopped = true;
+      if (wpTimer) clearTimeout(wpTimer);
+      if (wpCtx) { wpCtx.close().catch(() => {}); wpCtx = null; }
       evs.forEach((ev) => window.removeEventListener(ev, tryStart));
       [bgm, heartbeat, ...Object.values(sfx)].forEach((a) => {
         try { a.pause(); a.currentTime = 0; } catch { /* 무시 */ }
@@ -257,11 +322,11 @@ function createReal3DPatient(THREE, atlasTex, scale = 1.0) {
 
   // 어둠 속에서도 괴물 얼굴·질감이 선명히 드러나는 점멸 붉은 조명 + 얼굴 전용 조명
   const auraLight = new THREE.PointLight(0xcc2222, 3.2, 7.5);
-  auraLight.position.set(0, 1.85, 0.85);
+  auraLight.position.set(0, 1.65, 0.85);
   root.add(auraLight);
 
   const faceLight = new THREE.PointLight(0xffe0dc, 1.4, 3.6);
-  faceLight.position.set(0, 1.85, 0.75);
+  faceLight.position.set(0, 1.65, 0.75);
   root.add(faceLight);
 
   let mixer = null;
@@ -308,7 +373,7 @@ function createReal3DPatient(THREE, atlasTex, scale = 1.0) {
         const box3 = new THREE.Box3().setFromObject(model);
         const size = box3.getSize(new THREE.Vector3());
         const hDim = Math.max(size.y, 0.001);
-        model.scale.setScalar(2.35 / hDim);
+        model.scale.setScalar(2.05 / hDim);
 
         // 3) 스케일 변경 후 반드시 다시 월드 행렬을 갱신해야 중심점/발바닥 좌표가 정확함
         model.updateMatrixWorld(true);
@@ -359,8 +424,8 @@ function build(ctx) {
   const { THREE, scene, camera, sound } = ctx;
   const B = builder(ctx, { H });
   const asylumAudio = createAsylumAudio();
-  
-  // [공포 추가 ①] Web Audio API 기반 좌우 스테레오 환청(문 두드림 / 금속 긁힘)
+
+  // 좌우 스테레오 환청 사운드 (철문 노크 / 금속 긁힘)
   let hallucCtx = null;
   function playHallucination(type = 'knock') {
     if (!ctx.scare) return;
@@ -369,11 +434,10 @@ function build(ctx) {
       if (hallucCtx.state === 'suspended') hallucCtx.resume();
       const now = hallucCtx.currentTime;
       const panner = hallucCtx.createStereoPanner();
-      panner.pan.value = Math.random() < 0.5 ? -0.85 : 0.85; // 왼쪽 또는 오른쪽 귀
+      panner.pan.value = Math.random() < 0.5 ? -0.85 : 0.85;
       panner.connect(hallucCtx.destination);
 
       if (type === 'knock') {
-        // 철문 3회 노크 (쿵, 쿵, 쿵)
         [0, 0.28, 0.56].forEach((offset) => {
           const osc = hallucCtx.createOscillator();
           const gain = hallucCtx.createGain();
@@ -388,7 +452,6 @@ function build(ctx) {
           osc.stop(now + offset + 0.16);
         });
       } else {
-        // 벽/철판 긁히는 기괴한 고주파 쇳소리
         const osc = hallucCtx.createOscillator();
         const gain = hallucCtx.createGain();
         osc.type = 'sawtooth';
@@ -632,6 +695,11 @@ function build(ctx) {
     'background:radial-gradient(circle, rgba(120,0,0,0) 45%, rgba(110,0,8,0.52) 80%, rgba(60,0,4,0.88) 100%);' +
     'box-shadow:inset 0 0 110px rgba(140,0,10,0.85);';
   uiRoot.appendChild(bloodVignette);
+
+  const flashOverlay = document.createElement('div');
+  flashOverlay.style.cssText =
+    'position:fixed;inset:0;pointer-events:none;z-index:9060;opacity:0;background:#ffffff;';
+  uiRoot.appendChild(flashOverlay);
 
   const nvOverlay = document.createElement('div');
   nvOverlay.style.cssText =
@@ -882,9 +950,8 @@ function build(ctx) {
   let noiseCool = 0;
   let randScareT = 35 + Math.random() * 45; // 첫 예측불가 출몰 35~80초
   let silentWatcher = null;                 // 등 뒤 무음 대기 / 복도 끝 엿보기
-  
-  let hallucT = 18 + Math.random() * 25; // 환청(노크/쇳소리) 랜덤 타이머
-  let glitchT = 0;                       // 캠코더 글리치 잔여 시간
+  let hallucT = 18 + Math.random() * 25;    // 환청(노크/쇳소리) 랜덤 타이머
+  let glitchT = 0;                          // 캠코더 글리치 잔여 시간
   const baseFov = camera.fov || 75;
 
   function startPatientRush(spec) {
@@ -906,23 +973,7 @@ function build(ctx) {
   function triggerNoisePenalty(msg) {
     sound.play('wrong');
     if (msg) ctx.ui.toast(msg);
-    if (!ctx.scare || noiseCool > 0 || ghostMove || escapeChase) return;
-    noiseCool = 8.0;
-    blackout = 0.75;
-    const d = new THREE.Vector3();
-    camera.getWorldDirection(d);
-    const len = Math.hypot(d.x, d.z) || 1;
-    const fx = d.x / len, fz = d.z / len;
-    later(300, () => {
-      startPatientRush({
-        from: [camera.position.x + fx * 4.5, camera.position.z + fz * 4.5],
-        to: [camera.position.x + fx * 1.05, camera.position.z + fz * 1.05],
-        dur: 0.86,
-        hold: 0.48,
-        msg: '경보 소음을 듣고 어둠 속에서 7번 환자가 덮쳐와요!!',
-      });
-      triggerScare(520);
-    });
+    blackout = 0.28; // 오답 시 뻔한 기습 대신 짧은 정전만 발생
   }
 
   function setNightVision(on) {
@@ -1323,12 +1374,12 @@ function build(ctx) {
       g.fillStyle = '#1C1E1C'; g.fillRect(0, 0, w, h);
       g.strokeStyle = '#8C7A52'; g.lineWidth = 8; g.strokeRect(6, 6, w - 12, h - 12);
       g.fillStyle = '#F2E6CE'; g.font = "bold 22px 'Gowun Dodum', sans-serif"; g.textAlign = 'center';
-      g.fillText('[격리 병동 보안 암호화 수칙]', w / 2, 46);
-      g.fillStyle = '#D8E2DC'; g.font = "19px 'Gowun Dodum', sans-serif";
-      g.fillText('기록실에 기재된 4자리 보안 코드는 유출 방지를 위해', w / 2, 96);
-      g.fillText('각 자리 숫자에 [+3]을 더해(시저 +3) 기록합니다.', w / 2, 130);
-      g.fillStyle = '#FDE047'; g.font = "18px 'Gowun Dodum', sans-serif";
-      g.fillText('복호화: 각 자리에서 3을 뺄 것 (0 미만 시 +10)', w / 2, 170);
+      g.fillText('[보안 코드 변환 기록 — 원문 → 암호]', w / 2, 46);
+      g.fillStyle = '#FDE047'; g.font = 'bold 28px monospace';
+      g.fillText('0294  →  3527', w / 2, 102);
+      g.fillText('7168  →  0491', w / 2, 148);
+      g.fillStyle = '#94A3B8'; g.font = "16px 'Gowun Dodum', sans-serif";
+      g.fillText('(동일한 규칙으로 로르샤흐 암호문을 역산할 것)', w / 2, 182);
     }),
     1.38, 0.66, 13.86, 1.75, 8.0, '-x'
   );
@@ -1337,7 +1388,7 @@ function build(ctx) {
     prompt: () => '보안 암호화 수칙 기록하기',
     use: () => {
       asylumAudio.play('beep');
-      recordClue('격리 병동 시저(-3) 복호화', '기재된 4자리 암호의 각 자리에서 3을 뺄 것 (예: 1 - 3 → 8)');
+      recordClue('보안 코드 변환 기록', '원문→암호 예시: 0294→3527 / 7168→0491 (규칙을 찾아 8417을 역산)');
       ctx.ui.toast('보안 암호화 수칙(시저 -3 복호화)을 수첩에 기록했어요! (N키)');
     },
   });
@@ -1411,6 +1462,7 @@ function build(ctx) {
     if (!s.reelSolved && s.reelSpeed === 2 && s.reelFilter === 2) {
       s.reelSolved = true;
       redrawReel();
+      if (Math.random() < 0.5) armTurnAmbush({ dist: 3.8 });
       sound.play('unlock');
       reelCab.open();
       recordClue('상담 녹음기 · 7번 환자 증언', '"선생님… 제 머리 속 [공포]와 어둠 속 [시각] 환시만 멈추게 해 주세요…"');
@@ -1596,6 +1648,7 @@ function build(ctx) {
           if (padStep === padAnswer.length) {
             s.padSolved = true;
             sound.play('unlock');
+            if (Math.random() < 0.5) armTurnAmbush({ dist: 3.8 });
             cellHatch.open();
             ctx.ui.toast('7단계 경로 일치! 북쪽 독방 보호 보관함이 열렸어요.');
           } else {
@@ -1700,8 +1753,8 @@ function build(ctx) {
   B.readable(
     ectFormulaNote,
     '7번 환자 신체·제세동 차트 읽기',
-    '[7번 환자 제세동(Defibrillation) 정밀 계산표]\n\n• 환자 체중: 88 kg\n• 피부 저항 보정값: 20 J\n• 권장 초기 서지 출력 공식:\n   (체중 × 2.5 J) - 피부 저항 보정값\n\n※ 전기충격 치료실 제세동기 다이얼은 위 공식 결과에 맞춘 뒤 방전할 것.',
-    () => recordClue('제세동기 정밀 공식', '(88kg × 2.5J) - 피부저항 보정(20J) = 권장 방전 출력')
+    '[제세동 임상 투여 기록표]\n\n• 3번 환자 (60 kg) : 130 J 방전 성공\n• 5번 환자 (80 kg) : 180 J 방전 성공\n• 7번 환자 (88 kg) : [ ??? J ]\n\n※ 체중과 출력의 비례 규칙을 계산해 전기충격실 제세동기를 설정할 것.',
+    () => recordClue('제세동 임상 투여 기록', '60kg→130J / 80kg→180J / 7번 환자 88kg→???J (직접 규칙 추론)')
   );
 
   // 장치 10: 2중 X선 라이트박스 (극악: 필름 A=90°, 필름 B=270° 각각 별도 회전 정합!)
@@ -1728,8 +1781,8 @@ function build(ctx) {
         g.fillText('이중 정합 완료 — 두 수치 합산값을 냉장고에 입력', w / 2, 420);
       } else {
         g.fillStyle = '#8CD4E8'; g.font = 'bold 34px monospace';
-        g.fillText(`FILM-A: ${s.xrayRotA * 90}° (${s.xrayRotA === 1 ? '수평 일치' : '어긋남'})`, w / 2, 210);
-        g.fillText(`FILM-B: ${s.xrayRotB * 90}° (${s.xrayRotB === 3 ? '수평 일치' : '어긋남'})`, w / 2, 275);
+        g.fillText(`FILM-A: ${s.xrayRotA * 90}°`, w / 2, 210);
+        g.fillText(`FILM-B: ${s.xrayRotB * 90}°`, w / 2, 275);
         g.fillStyle = '#9AC4CE'; g.font = "19px 'Gowun Dodum', sans-serif";
         g.fillText(s.sheet1In && s.sheet2In ? '두 필름이 모두 수평 일치할 때까지 회전하세요' : '필름 1장이 부족합니다', w / 2, 415);
       }
@@ -1868,6 +1921,7 @@ function build(ctx) {
         if (pillSlots[0] === 1 && pillSlots[1] === 2 && pillSlots[2] === 3 && pillSlots[3] === 4) {
           s.pillsSolved = true;
           sound.play('unlock');
+          if (Math.random() < 0.5) armTurnAmbush({ dist: 3.8 });
           pillSafe.open();
           ctx.ui.toast('5대 처방 논리 일치! 약제 보관함이 열려 원심분리 시료병이 나왔어요!');
         }
@@ -2150,6 +2204,7 @@ function build(ctx) {
         if (!phrenState[0] && phrenState[1] && !phrenState[2] && phrenState[3] && !phrenState[4]) {
           s.phrenSolved = true;
           sound.play('unlock');
+          if (Math.random() < 0.5) armTurnAmbush({ dist: 3.8 });
           phrenDrawer.open();
           ctx.ui.toast('딸깍! [공포]와 [시각] 진정 회로가 맞물리며 옆 연구 보관함이 열렸어요!');
         }
@@ -2491,23 +2546,22 @@ function build(ctx) {
       if (blackout > 0) blackout = Math.max(0, blackout - dt);
       if (chaseCool > 0) chaseCool = Math.max(0, chaseCool - dt);
       if (noiseCool > 0) noiseCool = Math.max(0, noiseCool - dt);
-	  // [공포 추가 ②] 안 볼 때만 플레이어를 향해 고개를 돌리는 구속복 마네킹
+
+      // 안 볼 때만 플레이어를 향해 고개를 돌리는 구속복 마네킹
       if (ctx.scare && !s.jacketSolved) {
         const mdx = camera.position.x - sjGroup.position.x;
         const mdz = camera.position.z - sjGroup.position.z;
         const mDist = Math.hypot(mdx, mdz);
         if (mDist < 7.5 && mDist > 1.2) {
           camera.getWorldDirection(camDir);
-          // 플레이어가 마네킹을 등지고 있을 때(dot < 0.2)만 조용히 회전
           const dotToMannequin = (-mdx / mDist) * camDir.x + (-mdz / mDist) * camDir.z;
           if (dotToMannequin < 0.2) {
-            const targetAngle = Math.atan2(mdx, mdz);
-            mannequinMesh.rotation.y = targetAngle;
+            mannequinMesh.rotation.y = Math.atan2(mdx, mdz);
           }
         }
       }
 
-      // [공포 추가 ③] 랜덤 스테레오 환청 + 복도 형광등 도미노 소등
+      // 랜덤 스테레오 환청(철문 노크/쇳소리) + 복도 형광등 도미노 소등
       if (ctx.scare && !s.exit && !escapeChase) {
         hallucT -= dt;
         if (hallucT <= 0) {
@@ -2519,7 +2573,6 @@ function build(ctx) {
             playHallucination('scrape');
             glitchT = 0.28;
           } else {
-            // 형광등 순차 깜빡임(도미노 소등)
             lamps.forEach((L, idx) => {
               later(idx * 140, () => { L.flick = 0.9; });
             });
@@ -2527,7 +2580,7 @@ function build(ctx) {
         }
       }
 
-      // [공포 추가 ④] 캠코더 글리치 & 위험 시 FOV 터널 비전 왜곡
+      // 캠코더 글리치 & 위험 시 FOV 터널 비전 왜곡
       const isDanger = !!(ghostMove || escapeChase || glitchT > 0);
       if (glitchT > 0) glitchT = Math.max(0, glitchT - dt);
       const targetFov = ghostMove ? baseFov - 9 : (glitchT > 0 ? baseFov - 4 : baseFov);
@@ -2592,12 +2645,12 @@ function build(ctx) {
       if (ctx.scare && !ghostMove && !escapeChase && !silentWatcher && !s.exit) {
         randScareT -= dt;
         if (randScareT <= 0) {
-          randScareT = 45 + Math.random() * 65;
+          randScareT = 28 + Math.random() * 42;
           camera.getWorldDirection(camDir);
           const len = Math.hypot(camDir.x, camDir.z) || 1;
           const fx = camDir.x / len, fz = camDir.z / len;
 
-          if (Math.random() < 0.55) {
+          if (Math.random() < 0.78) {
             const bx = Math.max(X0 + 1, Math.min(X1 - 1, camera.position.x - fx * 3.6));
             const bz = Math.max(Z0 + 1, Math.min(Z1 - 1, camera.position.z - fz * 3.6));
             stalkerAmbush.group.position.set(bx, 0, bz);
@@ -2685,14 +2738,27 @@ function build(ctx) {
         const animSpd = rawP < 0.35 ? 0.85 : (rawP < 1 ? 2.15 : 0.7);
         stalkerAmbush.animate(animClock, animSpd);
 
-        // 급가속 구간과 눈앞 응시 구간에서 얼굴 조명은 유지하면서 화면 미세 떨림 + 붉은 비네팅 강화
+        // 강한 화면 흔들림 (기울기 + 상하 진동)
+        const shake = rawP >= 0.35 ? (rawP >= 1 ? 0.085 : 0.055) : 0.015;
+        camera.rotation.z = (Math.random() - 0.5) * shake;
+        camera.position.y = 1.6 + (Math.random() - 0.5) * shake * 0.9;
+
+        // 백색/적색 섬광(Strobe) 효과
+        const strobe = Math.random();
+        if (rawP >= 0.35 && strobe < 0.22) {
+          flashOverlay.style.background = strobe < 0.11 ? '#ffffff' : '#990008';
+          flashOverlay.style.opacity = String(0.35 + Math.random() * 0.45);
+        } else {
+          flashOverlay.style.opacity = '0';
+        }
         torch.intensity *= Math.random() < 0.16 ? 0.52 : 1.0;
-        camera.rotation.z = rawP >= 0.65 ? (Math.random() - 0.5) * 0.038 : 0;
-        bloodVignette.style.opacity = String(0.22 + p * 0.68);
+        bloodVignette.style.opacity = String(0.25 + p * 0.68);
 
         if (ghostMove.elapsed >= ghostMove.dur + holdDur) {
           stalkerAmbush.group.visible = false;
           camera.rotation.z = 0;
+          camera.position.y = 1.6;
+          flashOverlay.style.opacity = '0';
           blackout = 0.22;
           if (!escapeChase && !scareTimer) bloodVignette.style.opacity = '0';
           ghostMove = null;
@@ -2740,6 +2806,11 @@ function build(ctx) {
       document.removeEventListener('keydown', onKeyDown);
       if (scareTimer) clearTimeout(scareTimer);
       timers.forEach(clearTimeout);
+      if (hallucCtx) { hallucCtx.close().catch(() => {}); hallucCtx = null; }
+      camera.rotation.z = 0;
+      camera.position.y = 1.6;
+      camera.fov = baseFov;
+      camera.updateProjectionMatrix();
       asylumAudio.stop();
       uiRoot.remove();
     },
