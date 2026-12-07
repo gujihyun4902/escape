@@ -359,6 +359,51 @@ function build(ctx) {
   const { THREE, scene, camera, sound } = ctx;
   const B = builder(ctx, { H });
   const asylumAudio = createAsylumAudio();
+  
+  // [공포 추가 ①] Web Audio API 기반 좌우 스테레오 환청(문 두드림 / 금속 긁힘)
+  let hallucCtx = null;
+  function playHallucination(type = 'knock') {
+    if (!ctx.scare) return;
+    try {
+      if (!hallucCtx) hallucCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (hallucCtx.state === 'suspended') hallucCtx.resume();
+      const now = hallucCtx.currentTime;
+      const panner = hallucCtx.createStereoPanner();
+      panner.pan.value = Math.random() < 0.5 ? -0.85 : 0.85; // 왼쪽 또는 오른쪽 귀
+      panner.connect(hallucCtx.destination);
+
+      if (type === 'knock') {
+        // 철문 3회 노크 (쿵, 쿵, 쿵)
+        [0, 0.28, 0.56].forEach((offset) => {
+          const osc = hallucCtx.createOscillator();
+          const gain = hallucCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(115, now + offset);
+          osc.frequency.exponentialRampToValueAtTime(38, now + offset + 0.12);
+          gain.gain.setValueAtTime(0.42, now + offset);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.14);
+          osc.connect(gain);
+          gain.connect(panner);
+          osc.start(now + offset);
+          osc.stop(now + offset + 0.16);
+        });
+      } else {
+        // 벽/철판 긁히는 기괴한 고주파 쇳소리
+        const osc = hallucCtx.createOscillator();
+        const gain = hallucCtx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(620 + Math.random() * 240, now);
+        osc.frequency.linearRampToValueAtTime(380, now + 0.75);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.07, now + 0.18);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.8);
+        osc.connect(gain);
+        gain.connect(panner);
+        osc.start(now);
+        osc.stop(now + 0.85);
+      }
+    } catch { /* 오디오 컨텍스트 제한 시 무시 */ }
+  }
 
   const texLoader = new THREE.TextureLoader();
   const loadTex = (name) => {
@@ -837,6 +882,10 @@ function build(ctx) {
   let noiseCool = 0;
   let randScareT = 35 + Math.random() * 45; // 첫 예측불가 출몰 35~80초
   let silentWatcher = null;                 // 등 뒤 무음 대기 / 복도 끝 엿보기
+  
+  let hallucT = 18 + Math.random() * 25; // 환청(노크/쇳소리) 랜덤 타이머
+  let glitchT = 0;                       // 캠코더 글리치 잔여 시간
+  const baseFov = camera.fov || 75;
 
   function startPatientRush(spec) {
     if (!ctx.scare) return;
@@ -2442,6 +2491,55 @@ function build(ctx) {
       if (blackout > 0) blackout = Math.max(0, blackout - dt);
       if (chaseCool > 0) chaseCool = Math.max(0, chaseCool - dt);
       if (noiseCool > 0) noiseCool = Math.max(0, noiseCool - dt);
+	  // [공포 추가 ②] 안 볼 때만 플레이어를 향해 고개를 돌리는 구속복 마네킹
+      if (ctx.scare && !s.jacketSolved) {
+        const mdx = camera.position.x - sjGroup.position.x;
+        const mdz = camera.position.z - sjGroup.position.z;
+        const mDist = Math.hypot(mdx, mdz);
+        if (mDist < 7.5 && mDist > 1.2) {
+          camera.getWorldDirection(camDir);
+          // 플레이어가 마네킹을 등지고 있을 때(dot < 0.2)만 조용히 회전
+          const dotToMannequin = (-mdx / mDist) * camDir.x + (-mdz / mDist) * camDir.z;
+          if (dotToMannequin < 0.2) {
+            const targetAngle = Math.atan2(mdx, mdz);
+            mannequinMesh.rotation.y = targetAngle;
+          }
+        }
+      }
+
+      // [공포 추가 ③] 랜덤 스테레오 환청 + 복도 형광등 도미노 소등
+      if (ctx.scare && !s.exit && !escapeChase) {
+        hallucT -= dt;
+        if (hallucT <= 0) {
+          hallucT = 22 + Math.random() * 34;
+          const r = Math.random();
+          if (r < 0.45) {
+            playHallucination('knock');
+          } else if (r < 0.8) {
+            playHallucination('scrape');
+            glitchT = 0.28;
+          } else {
+            // 형광등 순차 깜빡임(도미노 소등)
+            lamps.forEach((L, idx) => {
+              later(idx * 140, () => { L.flick = 0.9; });
+            });
+          }
+        }
+      }
+
+      // [공포 추가 ④] 캠코더 글리치 & 위험 시 FOV 터널 비전 왜곡
+      const isDanger = !!(ghostMove || escapeChase || glitchT > 0);
+      if (glitchT > 0) glitchT = Math.max(0, glitchT - dt);
+      const targetFov = ghostMove ? baseFov - 9 : (glitchT > 0 ? baseFov - 4 : baseFov);
+      if (Math.abs(camera.fov - targetFov) > 0.1) {
+        camera.fov += (targetFov - camera.fov) * Math.min(1, dt * 10);
+        camera.updateProjectionMatrix();
+      }
+      if (s.nvOn) {
+        nvOverlay.style.filter = (isDanger && Math.random() < 0.25)
+          ? 'contrast(1.6) brightness(1.35) hue-rotate(15deg)'
+          : 'none';
+      }
 
       const rSpd = [1.2, 2.4, 4.2, 6.5][s.reelSpeed] || 2.4;
       reelL.rotation.y += dt * rSpd;
